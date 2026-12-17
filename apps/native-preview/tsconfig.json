@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": [],
+    "paths": {
+      "@mihawksolutions/core": ["../../packages/core/src/index.ts"],
+      "@mihawksolutions/native": ["../../packages/native/src/index.ts"]
+    }
+  },
+  "include": ["App.tsx", "index.ts"]
+}

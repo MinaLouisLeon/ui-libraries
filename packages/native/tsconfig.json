@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM: React Native has no window or document.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

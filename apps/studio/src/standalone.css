@@ -1,0 +1,7 @@
+/* Only for the standalone web app (main.tsx). Not part of the Studio when merged. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}

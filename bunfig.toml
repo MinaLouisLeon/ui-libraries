@@ -1,0 +1,4 @@
+[install]
+# Peer dependencies (react-native, skia, reanimated) are supplied by the app that uses the
+# library, e.g. apps/native-preview. Do not install them into the workspace.
+peer = false

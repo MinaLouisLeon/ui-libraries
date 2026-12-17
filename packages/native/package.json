@@ -1,0 +1,33 @@
+{
+  "name": "@mihawksolutions/native",
+  "version": "0.0.0",
+  "description": "Mihawk UI for React Native: animated, token-driven components drawn with React Native Skia and Reanimated.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@mihawksolutions/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19.3.0",
+    "react-native": ">=0.88",
+    "@shopify/react-native-skia": ">=2.14.0",
+    "react-native-reanimated": ">=4.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1"
+  }
+}

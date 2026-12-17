@@ -1,0 +1,22 @@
+{
+  "name": "@mihawksolutions/core",
+  "version": "0.0.0",
+  "description": "Mihawk UI core: component and effect definitions, settings schemas and the look file format. Pure TypeScript, no UI.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

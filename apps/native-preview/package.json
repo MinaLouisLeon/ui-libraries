@@ -1,0 +1,27 @@
+{
+  "name": "mihawk-native-preview",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Expo app to try @mihawksolutions/native components on a phone. Not part of the Bun workspace: Expo pins its own React version.",
+  "license": "Apache-2.0",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@shopify/react-native-skia": "2.14.0",
+    "expo": "~58.1.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "~4.7.1",
+    "react-native-worklets": "0.13.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "typescript": "~6.0"
+  }
+}
