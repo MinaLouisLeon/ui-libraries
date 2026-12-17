@@ -1,0 +1,121 @@
+import { z } from "zod";
+import { EffectId, KeyName } from "./primitives";
+
+/** How an effect attaches to the UI (concept §3.1). */
+export const EffectKind = z.enum(["wrapper", "standalone", "group", "transition"]);
+export type EffectKind = z.infer<typeof EffectKind>;
+
+/** Where an implementation exists: "web" = @mihawksolutions/react, "native" = @mihawksolutions/native. */
+export const Platform = z.enum(["web", "native"]);
+export type Platform = z.infer<typeof Platform>;
+
+/** The settings of one effect, as a zod object shape. Every setting must have a default. */
+export type ParamsShape = Record<string, z.ZodType>;
+
+export type EffectDefinitionInput<Shape extends ParamsShape> = {
+  /** Kebab-case, unique, never changes once published. */
+  id: string;
+  name: string;
+  /** Plain-language description. Also shown to AI tools (MCP) later, so write it well. */
+  description: string;
+  kind: EffectKind;
+  params: Shape;
+  /** Named states for effects that have them (e.g. "thinking", "done"). */
+  states?: readonly string[];
+  platforms: readonly Platform[];
+};
+
+export type EffectDefinition<Shape extends ParamsShape = ParamsShape> = Readonly<
+  Omit<EffectDefinitionInput<Shape>, "params" | "states"> & {
+    states: readonly string[];
+    /** Strict object: unknown settings are errors. */
+    params: z.ZodObject<Shape, z.core.$strict>;
+    /** The default value of every setting. */
+    defaults: z.output<z.ZodObject<Shape, z.core.$strict>>;
+  }
+>;
+
+/** Settings as written in a look file or passed as props: every setting is optional. */
+export type EffectParamsInput<D extends EffectDefinition> = Partial<z.input<D["params"]>>;
+/** Settings after defaults are filled in. */
+export type EffectParams<D extends EffectDefinition> = z.output<D["params"]>;
+
+/** Props shared by every animated component, on web and native. */
+export type AnimationControlProps = {
+  /** Stop the animation (it stays on its current frame, or on `time` if given). */
+  paused?: boolean;
+  /** Show the frame at this time in milliseconds. Used for screenshots and the Studio scrubber. */
+  time?: number;
+};
+
+/** Props of a component that implements effect D. */
+export type EffectProps<D extends EffectDefinition> = EffectParamsInput<D> & AnimationControlProps;
+
+/**
+ * Turns component props into complete settings: drops props that aren't settings (children,
+ * paused, time, …), then fills in defaults. Invalid values fall back to the default for that
+ * setting, so a bad prop never breaks rendering; validation errors belong to look files.
+ */
+export function resolveParams<D extends EffectDefinition>(
+  definition: D,
+  props: Record<string, unknown>,
+): EffectParams<D> {
+  const resolved: Record<string, unknown> = { ...definition.defaults };
+  for (const key of Object.keys(definition.params.shape)) {
+    const value = props[key];
+    if (value === undefined) continue;
+    const field = definition.params.shape[key];
+    if (field?.safeParse(value).success) resolved[key] = value;
+  }
+  return resolved as EffectParams<D>;
+}
+
+export class EffectDefinitionError extends Error {
+  override name = "EffectDefinitionError";
+}
+
+/**
+ * Define an effect. Pure data: the React and React Native packages implement it.
+ * Throws if the definition is invalid (bad ID, a setting without a default, duplicate states).
+ */
+export function defineEffect<const Shape extends ParamsShape>(
+  input: EffectDefinitionInput<Shape>,
+): EffectDefinition<Shape> {
+  const id = EffectId.safeParse(input.id);
+  if (!id.success) {
+    throw new EffectDefinitionError(`Effect "${input.id}": ${id.error.issues[0]?.message}`);
+  }
+  if (input.platforms.length === 0) {
+    throw new EffectDefinitionError(`Effect "${input.id}": needs at least one platform`);
+  }
+
+  const states = input.states ?? [];
+  for (const state of states) {
+    if (!KeyName.safeParse(state).success) {
+      throw new EffectDefinitionError(`Effect "${input.id}": invalid state name "${state}"`);
+    }
+  }
+  if (new Set(states).size !== states.length) {
+    throw new EffectDefinitionError(`Effect "${input.id}": duplicate state names`);
+  }
+
+  const params = z.strictObject(input.params);
+  const defaults = params.safeParse({});
+  if (!defaults.success) {
+    const missing = defaults.error.issues.map((issue) => issue.path.join(".")).join(", ");
+    throw new EffectDefinitionError(
+      `Effect "${input.id}": every setting needs a default (missing: ${missing})`,
+    );
+  }
+
+  return Object.freeze({
+    id: input.id,
+    name: input.name,
+    description: input.description,
+    kind: input.kind,
+    platforms: Object.freeze([...input.platforms]),
+    states: Object.freeze([...states]),
+    params,
+    defaults: defaults.data,
+  });
+}

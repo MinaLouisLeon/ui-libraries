@@ -1,0 +1,6 @@
+dist
+coverage
+docs/plans
+node_modules
+bun.lock
+.expo

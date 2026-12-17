@@ -1,0 +1,21 @@
+/*
+ * Studio styles. Scoped so the Studio can later live inside mihawk-design (concept §5.3):
+ * - Tailwind classes are prefixed: write `ms:flex`, `ms:p-4`, …
+ * - No Preflight here (mihawk-design brings its own); base styles sit under `.mihawk-studio`.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(ms);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@layer base {
+  .mihawk-studio {
+    box-sizing: border-box;
+    font-family: "Inter Variable", system-ui, sans-serif;
+    color-scheme: light dark;
+  }
+  .mihawk-studio *,
+  .mihawk-studio *::before,
+  .mihawk-studio *::after {
+    box-sizing: inherit;
+  }
+}

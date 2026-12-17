@@ -1,0 +1,29 @@
+{
+  "lookVersion": 1,
+  "name": "Brand default",
+  "tokens": "./tokens.json",
+  "components": {
+    "button": {
+      "variants": {
+        "primary": {
+          "style": { "fill": "$color.primary", "radius": "$radius.full" },
+          "effects": [
+            {
+              "effect": "test-glow",
+              "params": { "mode": "focus", "color": "$color.primaryContainer" }
+            }
+          ]
+        },
+        "ghost": {
+          "style": { "fill": "transparent", "color": "$color.text" }
+        }
+      }
+    },
+    "test-spinner": {
+      "presets": {
+        "default": { "params": {} },
+        "compact": { "params": { "size": 16, "speed": 1.4 } }
+      }
+    }
+  }
+}

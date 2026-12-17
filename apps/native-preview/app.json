@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Mihawk UI Preview",
+    "slug": "mihawk-native-preview",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic"
+  }
+}

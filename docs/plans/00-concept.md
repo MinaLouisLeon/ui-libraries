@@ -210,6 +210,15 @@ ui-libraries/
 Bun workspaces, one version for the whole repo, and the same lint, format and test setup as
 mihawk-design.
 
+Found in step 1:
+- **`apps/native-preview` is outside the Bun workspace** (it has its own install). Expo pins an
+  exact React version (19.3.0 for Expo 58), and the workspace uses `^19.3.1` like mihawk-design.
+  In one workspace that would mean two copies of React. Its `metro.config.js` loads the library
+  packages straight from `packages/`, and React always comes from the app.
+- **Bun doesn't install peer dependencies** (`bunfig.toml`, `peer = false`). Otherwise React
+  Native, Skia and Reanimated would be installed into the workspace from `@mihawksolutions/native`'s
+  peers. Packages list what they need for typechecking as dev dependencies instead.
+
 **Publishing (decided):** the packages will be published on **public npm** later, under the
 **`@mihawksolutions`** scope, with the **Apache-2.0** licence. Until then they are used through
 the workspace. Because they will be public, from the start:
