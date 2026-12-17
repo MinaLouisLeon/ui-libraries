@@ -1,0 +1,268 @@
+# 00 — Concept: Mihawk UI library + Mihawk Studio
+
+Status: idea (not started); all open questions closed on 2026-12-18 (§9). Names: **Mihawk UI**
+(the component library) and **Mihawk Studio** (the app that decides how the components look).
+
+## 1. What we are building
+
+Three things, built in this order:
+
+1. **Mihawk UI**: our own library of animated, effect-rich UI components. Every component is
+   designed and written by us. libraries.dev is a reference for the *kind* of effects people want
+   (glow borders, thinking indicators, liquid surfaces, voice-reactive light, screen
+   transitions), not something we copy. Our components get their own names, shapes, motion and code.
+2. **Mihawk Studio**: an app for choosing how each component looks and moves: pick a component,
+   change its settings, compare versions, save the result as a **look**. For now the Studio only
+   decides looks. It doesn't build screens.
+3. **Connection to mihawk-design** (later): how mihawk-design projects use Mihawk UI components
+   and Studio looks. §8 lists the options. This document doesn't choose one, but the first two
+   parts are designed so every option stays open.
+
+## 2. Principles
+
+- **Original work.** No code, names, visual signatures or demo layouts taken from other libraries.
+  We can be inspired by an idea ("a light that travels along a border"), but we design our own
+  version of it.
+- **One description per component.** Every component's settings are written once, as a zod
+  schema in pure TypeScript. The library, the Studio's controls, saved looks and (later)
+  mihawk-design's validation and MCP tools are all built from that one description.
+- **Token-first.** Colours, radii, spacing and type use the same token names as mihawk-design's
+  starter kits (`$color.primary`, `$color.surface`, `$radius.md`, `$typography.label.md`, …). A
+  look made in the Studio therefore re-themes when a project's `tokens.json` changes.
+- **Pausable and seekable.** Every animated component accepts `paused` and `time` (ms), so it can
+  render one exact frame. mihawk-design takes screenshots with `html-to-image`, so we need this
+  from day one.
+- **Respect the user.** Every component handles `prefers-reduced-motion`, pauses when off-screen,
+  and keeps text readable.
+- **Cheapest technique that looks right.** Use CSS/SVG first, then Canvas 2D, then WebGL2 only when
+  the effect needs it. Browsers allow only about 16 WebGL contexts per page, so WebGL components
+  share one context or fall back.
+
+## 3. The component library (Mihawk UI)
+
+### 3.1 Kinds of components
+
+| Kind | What it is | Examples |
+|---|---|---|
+| **Base** | Plain UI pieces matching mihawk-design's kit list | button, icon button, text field, card, chip, badge, avatar, switch, toast, dialog |
+| **Effect wrapper** | Wraps any child and adds a visual effect | edge light, material surface, voice glow, reveal loader |
+| **Standalone animated** | A self-contained animated element | thinking indicator, voice ring |
+| **Group** | A container whose children affect each other | liquid merge group |
+| **Transition** | Motion between two views or states | screen wave transition, shared-element morph |
+
+Base components are styled only through tokens, so a project's kit can switch to Mihawk UI
+without changing its token names.
+
+### 3.2 First set of effect ideas (ours to design)
+
+Each item is an idea area, not a spec. The visual design is done in the Studio (§5).
+
+| Idea | Our take (draft) | Main settings | Web technique | React Native technique |
+|---|---|---|---|---|
+| **Edge light** | A light that moves along the edge of any element, with modes: travel, breathe, focus (lights up on focus/hover) | colour (token or gradient), speed, width, intensity, mode, trigger | CSS conic gradient + mask; SVG fallback | Skia |
+| **Thinking indicator** | A small animated mark for "AI is working", with a set of named states (idle, thinking, searching, writing, done, error) that blend into each other | state, size, colours, speed | Canvas 2D | Skia |
+| **Material surface** | Buttons and badges that look like a material (metal, glass, frosted, holographic) and react to the pointer (web) or phone tilt (native) | material, tint, reflection strength, pointer/tilt response | WebGL2 (shared context) with a static CSS fallback | Skia shader (SkSL) |
+| **Liquid group** | Children that melt together when close and separate smoothly | blur, threshold, fill, motion preset | SVG filter (blur + alpha threshold) | Skia (blur + colour-matrix) |
+| **Voice glow / voice ring** | Light that reacts to sound level: a glow under an element or a ring of its own | level source (mic / number), sensitivity, attack, release, colours, state | Canvas 2D + Web Audio | Skia + an audio-level module |
+| **Reveal loader** | A placeholder that animates while an image loads, then resolves into the image | pattern (pixels, noise, sweep), speed, reveal duration | WebGL2 or Canvas 2D | Skia shader |
+| **Screen wave** | A screen transition that starts from the pressed element and sweeps to the next view | origin, direction, colour, duration, easing | WebGL2 with a crossfade fallback | Skia shader + Reanimated |
+
+Mascot avatars were considered and dropped (2026-12-18).
+
+**First set (decided):** **Edge light**, **Thinking indicator**, **Material surface** and
+**Liquid group**, each built for both React and React Native. Together they cover every technique
+(CSS, Canvas 2D, GPU shader, SVG filter) and every kind (wrapper, standalone, group), so the whole
+system is proven before the rest are added.
+
+On React Native every effect is drawn with
+[React Native Skia](https://shopify.github.io/react-native-skia/) and animated with Reanimated.
+Skia also runs on the web (CanvasKit), which can let the Studio preview the native version of an
+effect in the browser. This needs a check in step 2.
+
+### 3.3 Shape of one component definition
+
+```ts
+// packages/core/src/effects/edgeLight.ts (pure TS: no React, no DOM)
+export const edgeLight = defineEffect({
+  id: "edge-light",
+  name: "Edge light",
+  kind: "wrapper",
+  params: z.object({
+    mode: z.enum(["travel", "breathe", "focus"]).default("travel"),
+    color: ColorOrGradientRef.default("$color.primary"),
+    width: z.number().min(0.5).max(8).default(1.5),
+    speed: z.number().min(0).max(4).default(1),
+    intensity: z.number().min(0).max(1).default(0.7),
+    trigger: z.enum(["always", "hover", "focus", "active"]).default("always"),
+  }),
+  states: [],                    // named states, for components that have them
+  platforms: ["web", "native"],  // where an implementation exists
+});
+
+// packages/react/src/EdgeLight.tsx: the React (web) implementation of that definition
+export function EdgeLight(props: EffectProps<typeof edgeLight> & { children: ReactNode }) { … }
+
+// packages/native/src/EdgeLight.tsx: the React Native implementation, same props
+export function EdgeLight(props: EffectProps<typeof edgeLight> & { children: ReactNode }) { … }
+```
+
+Both implementations take the same props from the same definition, so a look made in the Studio
+works the same on web and native. A shared test checks that each platform accepts every param the
+definition declares.
+
+The `core` package holds every definition and has no UI. mihawk-design's `src/schema` must stay
+pure TypeScript (its architecture rule 1), and `core` follows the same rule so mihawk-design can
+import it later.
+
+## 4. The "look" format: the contract between everything
+
+A **look** is the Studio's saved output: a JSON file that says how components look and move.
+Everything else reads it: the library applies it, the Studio edits it, and mihawk-design will
+store or reference it.
+
+```jsonc
+// looks/brand-default.look.json
+{
+  "lookVersion": 1,
+  "name": "Brand default",
+  "tokens": "./tokens.json",          // optional; same format as mihawk-design tokens.json
+  "components": {
+    "button": {
+      "variants": {
+        "primary": {
+          "style": { "fill": "$color.primary", "radius": "$radius.full" },
+          "effects": [
+            { "effect": "edge-light", "params": { "mode": "focus", "color": "$color.primaryContainer" } }
+          ]
+        }
+      }
+    },
+    "thinking-indicator": {
+      "presets": {
+        "default": { "params": { "size": 32, "speed": 1 } },
+        "compact": { "params": { "size": 16, "speed": 1.4 } }
+      }
+    }
+  }
+}
+```
+
+Rules:
+- Every `params` block is validated against that effect's zod schema. Unknown effects and
+  invalid values are errors, with the exact path, as in mihawk-design's validation.
+- Values may be tokens (`$color.primary`) or raw values.
+- `lookVersion` is bumped and a migration added whenever the format changes. This is the same
+  process mihawk-design uses for `schemaVersion`.
+
+## 5. Mihawk Studio (look decisions only, for now)
+
+### 5.1 Main screens
+
+1. **Gallery**: every component and effect as a live tile, filtered by kind.
+2. **Editor**: one component, large, in the middle:
+   - **Inspector** (right): controls generated from the zod schema (slider for a number with
+     min/max, dropdown for an enum, colour picker that offers tokens first, toggle for a boolean).
+   - **State bar**: switch named states (thinking → done) and triggers (hover, focus, pressed).
+   - **Playback**: play/pause, speed, scrub through `time`, a "reduced motion" preview.
+   - **Stage**: light/dark mode, background (plain, image, busy content), size, RTL toggle, and the
+     component placed on real content (a card, a form) as well as alone.
+   - **Inputs**: microphone, or a fake level slider for voice effects.
+3. **Compare**: two to four versions of the same component side by side to choose between.
+4. **Looks**: save, rename, duplicate and export look files, and import a mihawk-design
+   `tokens.json` to preview a look with a project's colours.
+
+### 5.2 What the Studio does not do (now)
+
+No screen building, no code export to app projects, and no AI chat. Those belong to
+mihawk-design or come later.
+
+### 5.3 Studio technology
+
+The same stack as mihawk-design, so the two can merge or share code later: Bun, Vite, React 19,
+TypeScript, zod 4, Tailwind 4, Vitest (+ browser mode for visual tests).
+
+**Decided:** the Studio is a **web app** (`bun run dev`), with no Tauri of its own. It will
+later be **merged into mihawk-design** as part of the desktop app (§8, option D). To keep that
+merge easy:
+- Studio screens take file access through an `api` prop (load/save look, import tokens), like
+  mihawk-design's rule 8. In the web app that `api` uses browser downloads/uploads and local
+  storage. After the merge it becomes mihawk-design's Tauri API.
+- Every change to a look goes through one `looks/ops.ts` module, like mihawk-design's `ops.ts`
+  rule.
+- No global CSS that could clash: Studio styles are scoped so they can live inside the
+  mihawk-design shell.
+
+## 6. Repository layout (this repo)
+
+```
+ui-libraries/
+  packages/
+    core/        # @mihawksolutions/core: pure TS definitions, zod params, look format + migrations
+    react/       # @mihawksolutions/react: React (web) implementations
+    native/      # @mihawksolutions/native: React Native implementations (Skia + Reanimated)
+  apps/
+    studio/      # Mihawk Studio (web app)
+    native-preview/  # small Expo app to try the native components on a real phone
+  docs/plans/    # this document and later plans
+  LICENSE        # Apache-2.0
+```
+
+Bun workspaces, one version for the whole repo, and the same lint, format and test setup as
+mihawk-design.
+
+**Publishing (decided):** the packages will be published on **public npm** later, under the
+**`@mihawksolutions`** scope, with the **Apache-2.0** licence. Until then they are used through
+the workspace. Because they will be public, from the start:
+- each package has its own README, `exports` map, typings and a `CHANGELOG`;
+- public APIs follow semver, and breaking changes are listed in the changelog;
+- the npm org `mihawksolutions` should be registered early so the name is held.
+
+## 7. Build order
+
+1. **Setup**: workspaces, `core` with `defineEffect` and the look format, the `react` and `native`
+   packages, an empty Studio and the Expo preview app, plus the Apache-2.0 licence. Done when a test
+   validates a sample look file.
+2. **First four effects**: Edge light, Thinking indicator, Material surface and Liquid group, each
+   in React and React Native, with `paused`/`time`, reduced-motion support and a screenshot test.
+   Build each one web-first, then native, before starting the next.
+3. **Studio editor**: gallery, auto-generated inspector, state bar, playback, stage options.
+4. **Looks**: save, load and export look files; import tokens.json; compare view.
+5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
+6. **The remaining effects** from §3.2, one at a time.
+7. **First public release** of the `@mihawksolutions/*` packages on npm.
+8. **Connection plan** (§8): write the plan for merging into mihawk-design.
+
+## 8. Connecting to mihawk-design (later)
+
+**Decided:** the Studio will be merged into mihawk-design (option D). How components and looks are
+used inside projects (options A–C) is decided after step 4. Each option builds on the definitions
+in `core` and the look format.
+
+| Option | How it works | Changes in mihawk-design |
+|---|---|---|
+| **A. Effects in the design schema** | Nodes and components get an `effects` field (`[{ effect, params }]`) validated by `core`; the renderer draws them with `react` | Schema bump + migration, renderer support, `docs/plans/03` update, MCP tools to list and apply effects |
+| **B. Looks as project files** | A project folder holds `looks/*.look.json` from the Studio; screens reference a look by id | New project file type with its own version and migration, the same as `decisions/` |
+| **C. Mihawk UI as a starter kit** | A fourth kit built from Mihawk UI base components | Kit builder entry; no schema change |
+| **D. Studio inside mihawk-design** (decided) | The Studio becomes a panel in the desktop app | Larger merge; easy because both share the stack and the Studio follows its rules (§5.3) |
+
+A likely path for A–C is C, then A + B.
+
+Things to keep in mind whichever option we choose:
+- mihawk-design has **one renderer** for the canvas, preview and screenshots, so effects must work
+  inside it and give a fixed frame for screenshots (`paused` + `time`).
+- AI tools use the MCP, so each effect's zod schema doubles as its MCP description and needs good
+  `.describe()` text from the start.
+- mihawk-design designs can target iOS, Android and web. Mihawk UI covers web (React) and mobile
+  (React Native). Each definition lists its `platforms`, and implementers on other stacks (SwiftUI,
+  Flutter, …) get a plain-language description of the motion.
+
+## 9. Decisions (closed 2026-12-18)
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Names | **Mihawk UI** (library) and **Mihawk Studio** (look editor) |
+| 2 | Publishing | **Public npm later**, scope **`@mihawksolutions/*`** |
+| 3 | Licence | **Apache-2.0** |
+| 4 | Platforms | **React (web) + React Native** from the start; others described in plain language |
+| 5 | Studio type | **Web app** now, **merged into mihawk-design** later |
+| 6 | First effects | **Edge light, Thinking indicator, Material surface, Liquid group**; mascot avatars dropped |
