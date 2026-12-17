@@ -1,6 +1,9 @@
 export * from "./primitives";
 export * from "./effect";
 export * from "./registry";
+export * from "./tokens";
+export * from "./color";
+export * from "./effects";
 export * from "./look/schema";
 export * from "./look/validate";
 export { LOOK_VERSION } from "./look/version";

@@ -114,6 +114,28 @@ The `core` package holds every definition and has no UI. mihawk-design's `src/sc
 pure TypeScript (its architecture rule 1), and `core` follows the same rule so mihawk-design can
 import it later.
 
+### 3.4 Built so far
+
+**Edge light** (step 2a):
+- Settings: mode, color, width, glow, length, speed, intensity, radius, trigger.
+- The motion is pure maths in `core` (`edgeLightFrame`, `edgeLightStops`), so web and native show
+  the same frame for the same `time`. Both components also take `engaged` to force the triggered
+  state (for the Studio and screenshots).
+- Web: CSS conic gradient with a ring mask, drawn outside React renders (no re-render per frame).
+  It pauses when off screen.
+- Native: Skia `RoundedRect` stroke with a `SweepGradient` on the UI thread (Reanimated).
+  - The canvas reaches past the view so the glow isn't cut off.
+  - Triggers: "hover" follows a pointer and "press" follows touch. Phones have no focus ring, so
+    "focus" only follows `engaged`.
+- Checks:
+  - Each platform package has a `parity.typetest.ts`; typecheck fails if a component stops
+    accepting every setting of its definition.
+  - The React package's browser tests are left out of its typecheck. Bun installs several copies
+    of vitest, and the screenshot matcher types attach to another copy. Vitest still runs them.
+- Not checked yet:
+  - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
+  - The Skia-on-web (CanvasKit) preview check from §3.2 is put off to the Studio editor (step 3).
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
