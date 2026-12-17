@@ -1,3 +1,4 @@
+import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
@@ -19,6 +20,29 @@ export default defineConfig({
           root: "./apps/studio",
           include: ["src/**/*.test.{ts,tsx}"],
           environment: "node",
+        },
+      },
+      {
+        // Real-browser tests: rendered frames and screenshots of the web components (Chromium via
+        // Playwright). Reference screenshots are per platform (…-chromium-win32.png / -linux.png)
+        // because rendering differs between operating systems. Local only, like mihawk-design.
+        plugins: [react()],
+        test: {
+          name: "browser",
+          root: "./packages/react",
+          include: ["src/**/*.browser.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium", viewport: { width: 800, height: 600 } }],
+            expect: {
+              toMatchScreenshot: {
+                comparatorName: "pixelmatch",
+                comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.001 },
+              },
+            },
+          },
         },
       },
     ],

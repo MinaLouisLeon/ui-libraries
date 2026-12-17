@@ -70,6 +70,19 @@ export function resolveParams<D extends EffectDefinition>(
   return resolved as EffectParams<D>;
 }
 
+/**
+ * Type-level parity check (concept §3.3): `true` when a component's props accept every setting of
+ * effect D with the definition's own types, plus `paused` and `time`. Each platform package has a
+ * `parity.typetest.ts` that fails typecheck when a component falls out of step with its definition.
+ */
+export type ImplementsEffect<D extends EffectDefinition, Props> = [
+  Required<EffectProps<D>>,
+] extends [Required<Pick<Props, Extract<keyof EffectProps<D>, keyof Props>>>]
+  ? keyof EffectProps<D> extends keyof Props
+    ? true
+    : false
+  : false;
+
 export class EffectDefinitionError extends Error {
   override name = "EffectDefinitionError";
 }
