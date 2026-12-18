@@ -135,6 +135,7 @@ import it later.
 - Not checked yet:
   - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
   - The Skia-on-web (CanvasKit) preview check from §3.2 is put off to the Studio editor (step 3).
+    CanvasKit already runs in Node tests (see Material surface).
 
 **Thinking indicator** (step 2b):
 - A group of dots (5–12) with six states:
@@ -157,6 +158,35 @@ import it later.
 - Accessibility: both expose the state as a status label ("Thinking", "Done", …), which can be
   changed with `label`.
 - The native version is typechecked and bundled, but not yet run on a phone.
+
+**Material surface** (step 2c):
+- A surface behind any element in four materials: metal (brushed, with a sliding highlight),
+  glass (almost clear, lit edges, a streak of light), frosted (milky and grainy, a soft glow) and
+  holo (a pastel rainbow film).
+- Settings: material, tint, tintAmount, reflection, response, speed, radius, rim. Plus `light` to
+  fix the light's direction (for the Studio and screenshots).
+- Decisions:
+  - **Glass and frosted don't blur what's behind them.** They are self-contained looks, so web,
+    native and screenshots match; `html-to-image` probably can't capture a real background blur.
+    A real blur (CSS `backdrop-filter`, Skia `BackdropBlur`) can be added later as an option.
+  - **One shader, two platforms.** The shading function is written once, in the subset that both
+    GLSL ES 3.00 (WebGL2) and SkSL (Skia) accept, and lives in `core` as text. Each platform adds
+    a small entry point; the GLSL one flips y. Squares use `x * x`, because `pow()` is undefined
+    for negative numbers in both languages; this caused hard edges in the first version.
+  - **One shared WebGL2 context on web**, as §2 promised. Each surface draws through it and copies
+    the frame into its own 2D canvas, which page captures can read. Without WebGL2, or while the
+    GPU context is lost, a static CSS look is shown.
+  - **Light:** on web it follows the pointer anywhere on the page. On native it follows the
+    phone's tilt (Reanimated rotation sensor). The sensor is only on while the surface animates
+    (not when paused, at a fixed `time`, with reduced motion or a fixed `light`).
+- Checks:
+  - The SkSL shader is compiled and drawn with CanvasKit 0.41.0 in a Node test. That is the
+    version React Native Skia ships for web; the Skia inside the phone build can differ slightly.
+  - The same pixels from CanvasKit (Skia) and from WebGL in Chromium match within rounding for all
+    four materials.
+  - Browser tests check that WebGL2 is really used, that frames can be read from the 2D canvas,
+    that 20 surfaces share one context, and that the CSS fallback works.
+- Not checked yet: running on a phone, including the tilt sensor.
 
 ## 4. The "look" format: the contract between everything
 
