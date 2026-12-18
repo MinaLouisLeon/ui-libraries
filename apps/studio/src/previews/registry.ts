@@ -3,6 +3,7 @@ import {
   EdgeLightPreview,
   LiquidPreview,
   MaterialPreview,
+  RevealPreview,
   ThinkingPreview,
   VoiceGlowPreview,
   VoiceRingPreview,
@@ -16,4 +17,5 @@ export const PREVIEWS: Readonly<Record<string, Preview>> = {
   "liquid-group": LiquidPreview,
   "voice-glow": VoiceGlowPreview,
   "voice-ring": VoiceRingPreview,
+  "reveal-loader": RevealPreview,
 };

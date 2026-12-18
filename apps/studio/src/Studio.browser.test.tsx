@@ -219,6 +219,20 @@ describe("State bar and playback", () => {
     expect(screen.queryByRole("group", { name: "Level" })).toBeNull();
   });
 
+  it("plays the reveal from the state bar, and covers again for loading", async () => {
+    const { onLookChange } = await renderStudio("reveal-loader");
+    const layer = () =>
+      screen.getByTestId("stage").querySelector('[data-mihawk-layer="reveal-loader"]');
+    expect(layer()).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "revealed" }));
+    expect(layer()).not.toBeNull();
+    await waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
+    expect(screen.getByRole("img", { name: "Sample picture" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "loading" }));
+    expect(layer()).not.toBeNull();
+    expect(onLookChange).not.toHaveBeenCalled();
+  });
+
   it("applies stage options", async () => {
     await renderStudio("material-surface");
     const stage = screen.getByTestId("stage");
