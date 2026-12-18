@@ -38,6 +38,8 @@ export { VoiceGlow } from "./VoiceGlow";
 export type { VoiceGlowProps } from "./VoiceGlow";
 export { VoiceRing } from "./VoiceRing";
 export type { VoiceRingProps } from "./VoiceRing";
+export { RevealLoader } from "./RevealLoader";
+export type { RevealLoaderProps } from "./RevealLoader";
 export { MihawkThemeProvider, useMihawkTheme } from "./theme";
 export type { MihawkTheme } from "./theme";
 export { useEffectParams } from "./useEffectParams";

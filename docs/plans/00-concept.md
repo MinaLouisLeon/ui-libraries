@@ -64,7 +64,7 @@ Each item is an idea area, not a spec. The visual design is done in the Studio (
 | **Material surface** | Buttons and badges that look like a material (metal, glass, frosted, holographic) and react to the pointer (web) or phone tilt (native) | material, tint, reflection strength, pointer/tilt response | WebGL2 (shared context) with a static CSS fallback | Skia shader (SkSL) |
 | **Liquid group** | Children that melt together when close and separate smoothly | blur, threshold, fill, motion preset | SVG filter (blur + alpha threshold) | Skia (blur + colour-matrix) |
 | **Voice glow / voice ring** | Light that reacts to sound level: a glow under an element or a ring of its own | level source (mic / number), sensitivity, attack, release, colours, state | Canvas 2D + Web Audio | Skia + an audio-level module |
-| **Reveal loader** | A placeholder that animates while an image loads, then resolves into the image | pattern (pixels, noise, sweep), speed, reveal duration | WebGL2 or Canvas 2D | Skia shader |
+| **Reveal loader** | A placeholder that animates while an image loads, then resolves into the image | pattern (pixels, noise, sweep), speed, reveal duration | Canvas 2D (built: no WebGL context per image) | Skia picture of the same cells |
 | **Screen wave** | A screen transition that starts from the pressed element and sweeps to the next view | origin, direction, colour, duration, easing | WebGL2 with a crossfade fallback | Skia shader + Reanimated |
 
 Mascot avatars were considered and dropped (2026-12-18).
@@ -682,6 +682,43 @@ import it later.
   typecheck with parity, a preview section (made-up voice or the phone's microphone) and the
   Android bundle. Not yet run on a phone.
 
+**Reveal loader** (step 6, second of three):
+- **Core:** `revealLoader` (wrapper, states loading and revealed) in `effects/reveal.ts`.
+  Settings: pattern (pixels, noise, sweep), cell size, sweep direction, colour and highlight,
+  speed, reveal duration, radius. It can't go on components in a look: its state comes from
+  the app (the content's load event).
+  - The area is split into cells. Each cell has a threshold from 0 to 1 and stays covered
+    until the reveal passes it, with a soft edge; the patterns differ only in how thresholds
+    are laid out (a fixed hash per cell for pixels, smooth value noise for noise, the position
+    along the direction for sweep). The loading highlight is a twinkle, drifting clouds or a
+    passing shimmer. No `Math.random`: the same cells on every platform and in screenshots.
+  - `revealFrame` gives every cell's cover and highlight; `revealProgress` eases the reveal over
+    `duration`. With reduced motion nothing moves while loading and the reveal is a plain fade.
+  - Cells grow on large areas so there are never many more than 2,400 (`REVEAL_MAX_CELLS`): a
+    frame costs under 1 ms even for a 1200 × 800 image (about 13 ms without the cap).
+- **Timing:** a change to "revealed" plays the reveal from then; back to "loading" covers the
+  content at once; "revealed" on mount shows the content straight away. With `time`, loading
+  shows that frame of its animation and revealed shows that point of the reveal, so the
+  Studio's scrubber steps through it. When the reveal ends the placeholder is removed and its
+  frame loop stops.
+- **The content needs its size before it loads** (an image's width and height, or an
+  `aspect-ratio`): the placeholder takes the content's size, and a 0 × 0 image would show none.
+- **Web:** Canvas 2D over the children (`aria-hidden`), with `aria-busy` on the wrapper while
+  loading. Each frame is one pixel per cell in a small canvas, scaled up in a single draw
+  (sharp for pixels, smoothed for noise and sweep), so there are no seams between see-through
+  cells. Canvas 2D, not WebGL: a page of images would run out of WebGL contexts.
+- **Native:** a Skia picture of the same cells over the children, on the UI thread, with cell
+  edges on whole pixels; `accessibilityState.busy` while loading.
+- **Studio:** a CSS-drawn sample picture (nothing to load). The tile loads and reveals in turn;
+  on the stage the state bar plays it ("revealed") or covers it again ("loading").
+- Checks: core tests (fixed hash, progress, all covered at 0 and none at 1, direction, motion,
+  reduced motion); React browser tests (covered and busy while loading, revealed on mount,
+  part-way at a given time, live reveal then removed, covered again, a real image's load event,
+  reduced motion with no seams) and a
+  screenshot of every pattern loading and halfway; Studio browser test for the state bar.
+  Native: typecheck with parity, a preview section and the Android bundle. Not yet run on a
+  phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -823,7 +860,7 @@ the workspace. Because they will be public, from the start:
    Done: all 18 of mihawk-design's kit components (5a–5d).
    Then: components in the Studio (show, edit, effects on components): done.
 6. **The remaining effects** from §3.2, one at a time: Voice glow and ring (done), Reveal
-   loader, Screen wave.
+   loader (done), Screen wave.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.
 

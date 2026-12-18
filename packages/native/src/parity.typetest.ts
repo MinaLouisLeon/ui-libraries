@@ -27,6 +27,7 @@ import type {
   thinkingIndicator,
   voiceGlow,
   voiceRing,
+  revealLoader,
 } from "@mihawksolutions/core";
 import type { ComponentProps } from "react";
 import type { Dialog, SidebarItem, TabBar, TopBar } from "./Navigation";
@@ -44,6 +45,7 @@ import type { TextField } from "./TextField";
 import type { ThinkingIndicator } from "./ThinkingIndicator";
 import type { VoiceGlow } from "./VoiceGlow";
 import type { VoiceRing } from "./VoiceRing";
+import type { RevealLoader } from "./RevealLoader";
 
 type Assert<T extends true> = T;
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -53,6 +55,7 @@ export type Parity = [
   Assert<ImplementsEffect<typeof thinkingIndicator, ComponentProps<typeof ThinkingIndicator>>>,
   Assert<ImplementsEffect<typeof voiceGlow, ComponentProps<typeof VoiceGlow>>>,
   Assert<ImplementsEffect<typeof voiceRing, ComponentProps<typeof VoiceRing>>>,
+  Assert<ImplementsEffect<typeof revealLoader, ComponentProps<typeof RevealLoader>>>,
   Assert<ImplementsEffect<typeof materialSurface, ComponentProps<typeof MaterialSurface>>>,
   Assert<ImplementsEffect<typeof liquidGroup, ComponentProps<typeof LiquidGroup>>>,
   // Item geometry isn't an effect setting, but both platforms' LiquidItem take exactly this.

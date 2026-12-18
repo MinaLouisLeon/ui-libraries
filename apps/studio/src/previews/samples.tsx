@@ -4,6 +4,7 @@ import type {
   EdgeLightProps,
   LiquidGroupProps,
   MaterialSurfaceProps,
+  RevealLoaderProps,
   ThinkingIndicatorProps,
   VoiceGlowProps,
   VoiceRingProps,
@@ -13,6 +14,7 @@ import {
   LiquidGroup,
   LiquidItem,
   MaterialSurface,
+  RevealLoader,
   ThinkingIndicator,
   VoiceGlow,
   VoiceRing,
@@ -194,5 +196,31 @@ export const VoiceRingPreview: Preview = ({ params, paused, time, size, level })
       {...play(paused, time)}
       level={usePreviewLevel(level, time)}
     />
+  );
+};
+
+/**
+ * A picture behind the reveal: a sunset-coloured scene drawn in CSS, so nothing loads. The tile
+ * loads and reveals in turn; the stage follows the state bar (choose "revealed" to play it).
+ */
+export const RevealPreview: Preview = ({ params, paused, time, size }) => {
+  const tileRevealed = useToggle(size === "tile", 2200);
+  const setting = params as RevealLoaderProps;
+  const state = size === "tile" ? (tileRevealed ? "revealed" : "loading") : setting.state;
+  const large = size === "stage";
+  return (
+    <RevealLoader {...setting} state={state} radius={10} {...play(paused, time)}>
+      <div
+        role="img"
+        aria-label="Sample picture"
+        style={{
+          width: large ? 320 : 180,
+          height: large ? 200 : 112,
+          borderRadius: 10,
+          background:
+            "radial-gradient(circle at 70% 35%, #FDE68A 0 10%, transparent 11%), linear-gradient(180deg, #F97316 0%, #DB2777 55%, #4C1D95 100%)",
+        }}
+      />
+    </RevealLoader>
   );
 };

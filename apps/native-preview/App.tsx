@@ -2,6 +2,7 @@ import type { LookFile } from "@mihawksolutions/core";
 import {
   LOOK_VERSION,
   MATERIALS,
+  REVEAL_PATTERNS,
   THINKING_STATES,
   VOICE_RING_STATES,
   simulatedLevel,
@@ -23,6 +24,7 @@ import {
   MihawkThemeProvider,
   Radio,
   RadioGroup,
+  RevealLoader,
   SearchField,
   Sidebar,
   SidebarItem,
@@ -37,7 +39,7 @@ import {
 } from "@mihawksolutions/native";
 import { useMicrophoneLevel } from "@mihawksolutions/native/microphone";
 import { useEffect, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Image, Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
 
 /** A two-tone 8 × 8 picture for the avatar demo (built in: the preview loads nothing online). */
 const PICTURE =
@@ -264,6 +266,29 @@ function VoiceDemo() {
   );
 }
 
+/** Each pattern loads and reveals in turn, over a picture built into the app. */
+function RevealDemo() {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const timer = setInterval(() => setLoaded((value) => !value), 2600);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <View style={styles.row}>
+      {REVEAL_PATTERNS.map((pattern) => (
+        <RevealLoader
+          key={pattern}
+          pattern={pattern}
+          state={loaded ? "revealed" : "loading"}
+          radius={10}
+        >
+          <Image source={{ uri: PICTURE }} style={styles.picture} />
+        </RevealLoader>
+      ))}
+    </View>
+  );
+}
+
 function DemoCard({ label }: { label: string }) {
   return (
     <View style={styles.card}>
@@ -317,6 +342,8 @@ export default function App() {
         </View>
         <Text style={styles.title}>Voice glow and ring</Text>
         <VoiceDemo />
+        <Text style={styles.title}>Reveal loader</Text>
+        <RevealDemo />
         <Text style={styles.title}>Material surface · tilt the phone</Text>
         {MATERIALS.map((material) => (
           <MaterialSurface key={material} material={material} radius={14}>
@@ -336,6 +363,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   voice: { gap: 20, alignItems: "center" },
+  picture: { width: 96, height: 72, borderRadius: 10 },
   root: { padding: 32, gap: 28, alignItems: "center", backgroundColor: "#0B1120", flexGrow: 1 },
   title: { fontSize: 20, fontWeight: "600", color: "#F1F5F9", marginTop: 40 },
   card: {
