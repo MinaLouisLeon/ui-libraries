@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_sidebar",
+  "name": "Sidebar",
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "App"
+    }
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Sidebar",
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.xs",
+      "padding": "$spacing.sm"
+    },
+    "size": {
+      "width": 240,
+      "height": "fill"
+    },
+    "style": {
+      "fill": "$color.surface",
+      "border": {
+        "width": 1,
+        "color": "$color.border"
+      }
+    },
+    "children": [
+      {
+        "id": "c_title",
+        "type": "text",
+        "text": "App",
+        "bind": {
+          "text": "title"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "style": {
+          "typography": "$typography.heading.md",
+          "color": "$color.text"
+        }
+      },
+      {
+        "id": "c_items",
+        "type": "slot",
+        "name": "items",
+        "size": {
+          "width": "fill"
+        }
+      }
+    ]
+  }
+}

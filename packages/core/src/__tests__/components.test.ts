@@ -4,7 +4,14 @@ import { describe, expect, it } from "vitest";
 import type { ComponentDefinition, IconRole, KitId, PartStyle } from "../index";
 import {
   DEFAULT_TOKENS,
+  DIALOG_ACTIONS,
+  GLYPHS,
   avatar,
+  dialog,
+  sidebar,
+  sidebarItem,
+  tabBar,
+  topBar,
   badge,
   listItem,
   toast,
@@ -43,6 +50,9 @@ type KitNode = {
   align?: string;
   mirrorInRtl?: boolean;
   bind?: Record<string, string>;
+  /** An instance of another kit component, in this variant. */
+  component?: string;
+  variant?: Record<string, string>;
   size?: number | { width?: unknown; height?: unknown; minHeight?: unknown };
   layout?: { padding?: unknown; gap?: unknown };
   style?: Record<string, unknown>;
@@ -120,7 +130,8 @@ function kitParts(
   }
   const parts: Record<string, PartStyle> = {};
   for (const node of nodes(kit.base)) {
-    if (node.type === "slot") continue;
+    // Slots hold the app's content; instances are other components (checked on their own).
+    if (node.type === "slot" || node.type === "instance") continue;
     parts[node.id.replace(/^c_/, "")] = flatten(deepMerge(node, overrides[node.id] ?? {}), roles);
   }
   return parts;
@@ -179,19 +190,58 @@ const definitions = [
   avatar,
   listItem,
   toast,
+  topBar,
+  tabBar,
+  sidebar,
+  sidebarItem,
+  dialog,
 ] as unknown as ComponentDefinition[];
 
+const inKit = (definition: ComponentDefinition, kitId: KitId) =>
+  definition.kits === undefined || definition.kits.includes(kitId);
+
 const cases = KIT_IDS.flatMap((kitId) =>
-  definitions.map((definition) => {
-    const kit = KIT_FILES[kitId].components.find((file) => file.id === definition.kitId);
-    return [`${kitId} ${definition.id}`, kitId, definition, kit] as const;
-  }),
+  definitions
+    .filter((definition) => inKit(definition, kitId))
+    .map((definition) => {
+      const kit = KIT_FILES[kitId].components.find((file) => file.id === definition.kitId);
+      return [`${kitId} ${definition.id}`, kitId, definition, kit] as const;
+    }),
 );
 
 describe("base components match mihawk-design's starter kits", () => {
   it.each(KIT_IDS)("%s: every kit file has a definition", (kitId) => {
-    const kitIds = definitions.map((definition) => definition.kitId);
+    const kitIds = definitions.filter((d) => inKit(d, kitId)).map((d) => d.kitId);
     for (const file of KIT_FILES[kitId].components) expect(kitIds).toContain(file.id);
+  });
+
+  it.each(KIT_IDS)("%s: components the kit leaves out have no kit file", (kitId) => {
+    const files = KIT_FILES[kitId].components.map((file) => file.id);
+    for (const definition of definitions.filter((d) => !inKit(d, kitId))) {
+      expect(files).not.toContain(definition.kitId);
+    }
+  });
+
+  it.each(KIT_IDS)("%s: the dialog's buttons are the kit's Button variants", (kitId) => {
+    const file = KIT_FILES[kitId].components.find((c) => c.id === "cmp_dialog");
+    const instances = file ? nodes(file.base).filter((node) => node.type === "instance") : [];
+    expect(instances.map((node) => [node.id, node.component, node.variant])).toEqual([
+      ["c_cancel", "cmp_button", DIALOG_ACTIONS.cancel],
+      ["c_confirm", "cmp_button", DIALOG_ACTIONS.confirm],
+    ]);
+  });
+
+  it.each(KIT_IDS)("%s: every built-in icon has a glyph", (kitId) => {
+    for (const definition of definitions) {
+      for (const variant of combinations(definition.axes)) {
+        for (const [name, part] of Object.entries(
+          componentParts(definition, variant, KITS[kitId]),
+        )) {
+          if (part.icon !== undefined)
+            expect(GLYPHS[part.icon], `${definition.id} ${name}`).toBeDefined();
+        }
+      }
+    }
   });
 
   it.each(cases)("%s has the kit's variant axes", (_, __, definition, kit) => {

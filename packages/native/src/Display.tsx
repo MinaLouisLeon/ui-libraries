@@ -16,7 +16,6 @@ import {
   toast,
   toastVariant,
 } from "@mihawksolutions/core";
-import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import type { PressableProps, StyleProp, ViewProps, ViewStyle } from "react-native";
 import {
@@ -29,19 +28,10 @@ import {
   View,
 } from "react-native";
 import { Glyph } from "./Glyph";
+import type { AppIcon } from "./IconSlot";
+import { IconSlot } from "./IconSlot";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
-
-/** An icon the app passes in: a node, or a function given the kit's icon colour and size. */
-type AppIcon = ReactNode | ((color: string, size: number) => ReactNode);
-
-function IconSlot({ icon, color, size }: { icon: AppIcon; color: string; size: number }) {
-  return (
-    <View style={{ width: size, height: size }} importantForAccessibility="no">
-      {typeof icon === "function" ? icon(color, size) : icon}
-    </View>
-  );
-}
 
 export type BadgeProps = BadgeOptions & ViewProps & { label: string };
 

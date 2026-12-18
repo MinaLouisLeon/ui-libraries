@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_tab_bar",
+  "name": "Navigation bar",
+  "props": {
+    "label1": {
+      "type": "string",
+      "default": "Home"
+    },
+    "label2": {
+      "type": "string",
+      "default": "Explore"
+    },
+    "label3": {
+      "type": "string",
+      "default": "Profile"
+    }
+  },
+  "variants": {
+    "active": ["first", "second", "third"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "active": "first"
+      },
+      "overrides": {
+        "c_icon1": {
+          "color": "$color.text"
+        },
+        "c_label1": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_indicator1": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "active": "second"
+      },
+      "overrides": {
+        "c_icon2": {
+          "color": "$color.text"
+        },
+        "c_label2": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_indicator2": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "active": "third"
+      },
+      "overrides": {
+        "c_icon3": {
+          "color": "$color.text"
+        },
+        "c_label3": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_indicator3": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Tab bar",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "align": "center"
+    },
+    "size": {
+      "width": "fill",
+      "height": 80
+    },
+    "style": {
+      "fill": "$color.surface",
+      "border": {
+        "width": 1,
+        "color": "$color.surfaceVariant"
+      }
+    },
+    "children": [
+      {
+        "id": "c_tab1",
+        "type": "frame",
+        "name": "Tab 1",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "gap": "$spacing.xs",
+          "align": "center",
+          "justify": "center"
+        },
+        "size": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_indicator1",
+            "type": "frame",
+            "name": "Indicator",
+            "layout": {
+              "mode": "stack",
+              "direction": "row",
+              "align": "center",
+              "justify": "center"
+            },
+            "size": {
+              "width": 64,
+              "height": 32
+            },
+            "style": {
+              "fill": "$color.clear",
+              "radius": "$radius.full"
+            },
+            "children": [
+              {
+                "id": "c_icon1",
+                "type": "icon",
+                "icon": "material:home",
+                "size": 24,
+                "color": "$color.textMuted"
+              }
+            ]
+          },
+          {
+            "id": "c_label1",
+            "type": "text",
+            "text": "Home",
+            "bind": {
+              "text": "label1"
+            },
+            "style": {
+              "typography": "$typography.caption",
+              "color": "$color.textMuted"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_tab2",
+        "type": "frame",
+        "name": "Tab 2",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "gap": "$spacing.xs",
+          "align": "center",
+          "justify": "center"
+        },
+        "size": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_indicator2",
+            "type": "frame",
+            "name": "Indicator",
+            "layout": {
+              "mode": "stack",
+              "direction": "row",
+              "align": "center",
+              "justify": "center"
+            },
+            "size": {
+              "width": 64,
+              "height": 32
+            },
+            "style": {
+              "fill": "$color.clear",
+              "radius": "$radius.full"
+            },
+            "children": [
+              {
+                "id": "c_icon2",
+                "type": "icon",
+                "icon": "material:explore",
+                "size": 24,
+                "color": "$color.textMuted"
+              }
+            ]
+          },
+          {
+            "id": "c_label2",
+            "type": "text",
+            "text": "Explore",
+            "bind": {
+              "text": "label2"
+            },
+            "style": {
+              "typography": "$typography.caption",
+              "color": "$color.textMuted"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_tab3",
+        "type": "frame",
+        "name": "Tab 3",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "gap": "$spacing.xs",
+          "align": "center",
+          "justify": "center"
+        },
+        "size": {
+          "width": "fill",
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_indicator3",
+            "type": "frame",
+            "name": "Indicator",
+            "layout": {
+              "mode": "stack",
+              "direction": "row",
+              "align": "center",
+              "justify": "center"
+            },
+            "size": {
+              "width": 64,
+              "height": 32
+            },
+            "style": {
+              "fill": "$color.clear",
+              "radius": "$radius.full"
+            },
+            "children": [
+              {
+                "id": "c_icon3",
+                "type": "icon",
+                "icon": "material:person",
+                "size": 24,
+                "color": "$color.textMuted"
+              }
+            ]
+          },
+          {
+            "id": "c_label3",
+            "type": "text",
+            "text": "Profile",
+            "bind": {
+              "text": "label3"
+            },
+            "style": {
+              "typography": "$typography.caption",
+              "color": "$color.textMuted"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

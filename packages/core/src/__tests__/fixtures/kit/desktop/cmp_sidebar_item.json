@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_sidebar_item",
+  "name": "Sidebar item",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Item"
+    },
+    "icon": {
+      "type": "icon",
+      "default": "lucide:folder"
+    }
+  },
+  "variants": {
+    "state": ["default", "active"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "state": "active"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        },
+        "c_icon": {
+          "color": "$color.primary"
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Sidebar item",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": "$spacing.sm"
+    },
+    "size": {
+      "width": "fill"
+    },
+    "style": {
+      "fill": "$color.clear",
+      "radius": "$radius.md"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:folder",
+        "size": 18,
+        "color": "$color.textMuted",
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Item",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
+}

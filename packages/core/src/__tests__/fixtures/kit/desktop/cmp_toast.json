@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_toast",
   "name": "Toast",
   "props": {
@@ -10,47 +10,6 @@
   },
   "variants": {
     "tone": ["neutral", "success", "error"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Toast",
-    "size": {
-      "width": "hug"
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "row",
-      "gap": "$spacing.sm",
-      "padding": ["$spacing.sm", "$spacing.md", "$spacing.sm", "$spacing.md"],
-      "align": "center"
-    },
-    "style": {
-      "fill": "$color.text",
-      "radius": "$radius.md",
-      "shadow": "$shadow.overlay"
-    },
-    "children": [
-      {
-        "id": "c_icon",
-        "type": "icon",
-        "icon": "lucide:info",
-        "color": "$color.background",
-        "size": 16
-      },
-      {
-        "id": "c_message",
-        "type": "text",
-        "text": "Saved",
-        "style": {
-          "color": "$color.background",
-          "typography": "$typography.body.sm"
-        },
-        "bind": {
-          "text": "message"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -75,5 +34,46 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Toast",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": ["$spacing.sm", "$spacing.md", "$spacing.sm", "$spacing.md"]
+    },
+    "size": {
+      "width": "hug"
+    },
+    "style": {
+      "fill": "$color.text",
+      "radius": "$radius.md",
+      "shadow": "$shadow.overlay"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:info",
+        "size": 16,
+        "color": "$color.background"
+      },
+      {
+        "id": "c_message",
+        "type": "text",
+        "text": "Saved",
+        "bind": {
+          "text": "message"
+        },
+        "style": {
+          "typography": "$typography.body.sm",
+          "color": "$color.background"
+        }
+      }
+    ]
+  }
 }

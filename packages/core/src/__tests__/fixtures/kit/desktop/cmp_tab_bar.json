@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_tab_bar",
+  "name": "Tabs",
+  "props": {
+    "label1": {
+      "type": "string",
+      "default": "Home"
+    },
+    "label2": {
+      "type": "string",
+      "default": "Explore"
+    },
+    "label3": {
+      "type": "string",
+      "default": "Profile"
+    }
+  },
+  "variants": {
+    "active": ["first", "second", "third"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "active": "first"
+      },
+      "overrides": {
+        "c_label1": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_line1": {
+          "visible": true
+        }
+      }
+    },
+    {
+      "when": {
+        "active": "second"
+      },
+      "overrides": {
+        "c_label2": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_line2": {
+          "visible": true
+        }
+      }
+    },
+    {
+      "when": {
+        "active": "third"
+      },
+      "overrides": {
+        "c_label3": {
+          "style": {
+            "color": "$color.text"
+          }
+        },
+        "c_line3": {
+          "visible": true
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Tabs",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.lg",
+      "align": "end"
+    },
+    "size": {
+      "width": "fill",
+      "height": 44
+    },
+    "children": [
+      {
+        "id": "c_tab1",
+        "type": "frame",
+        "name": "Tab 1",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "justify": "center",
+          "gap": "$spacing.xs"
+        },
+        "size": {
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_label1",
+            "type": "text",
+            "text": "Home",
+            "bind": {
+              "text": "label1"
+            },
+            "style": {
+              "typography": "$typography.label.md",
+              "color": "$color.textMuted"
+            }
+          },
+          {
+            "id": "c_line1",
+            "type": "frame",
+            "name": "Underline",
+            "visible": false,
+            "size": {
+              "width": "fill",
+              "height": 2
+            },
+            "style": {
+              "fill": "$color.primary"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_tab2",
+        "type": "frame",
+        "name": "Tab 2",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "justify": "center",
+          "gap": "$spacing.xs"
+        },
+        "size": {
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_label2",
+            "type": "text",
+            "text": "Explore",
+            "bind": {
+              "text": "label2"
+            },
+            "style": {
+              "typography": "$typography.label.md",
+              "color": "$color.textMuted"
+            }
+          },
+          {
+            "id": "c_line2",
+            "type": "frame",
+            "name": "Underline",
+            "visible": false,
+            "size": {
+              "width": "fill",
+              "height": 2
+            },
+            "style": {
+              "fill": "$color.primary"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_tab3",
+        "type": "frame",
+        "name": "Tab 3",
+        "layout": {
+          "mode": "stack",
+          "direction": "column",
+          "justify": "center",
+          "gap": "$spacing.xs"
+        },
+        "size": {
+          "height": "fill"
+        },
+        "children": [
+          {
+            "id": "c_label3",
+            "type": "text",
+            "text": "Profile",
+            "bind": {
+              "text": "label3"
+            },
+            "style": {
+              "typography": "$typography.label.md",
+              "color": "$color.textMuted"
+            }
+          },
+          {
+            "id": "c_line3",
+            "type": "frame",
+            "name": "Underline",
+            "visible": false,
+            "size": {
+              "width": "fill",
+              "height": 2
+            },
+            "style": {
+              "fill": "$color.primary"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

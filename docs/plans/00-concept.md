@@ -417,8 +417,7 @@ import it later.
   own small Skia canvas (fine for a form, worth checking in long lists).
 
 **Kit display components: Badge, Avatar, List item, Toast** (step 5c):
-- **Scope:** four more kit components, made the same way. Still to come: top bar, tabs, sidebar,
-  sidebar item and dialog (5d).
+- **Scope:** four more kit components, made the same way. The last five follow in 5d.
 - **Kit test:** all 13 components so far are checked in every kit and variant. Parts can now
   also say `mirrorInRtl` (the list item's chevron), and the test compares it. The avatar's
   picture is a part placed at 0, 0 over the initials, as in the kit file; the test caught that
@@ -451,6 +450,61 @@ import it later.
   (the pointer is moved away first, so no row shows its hover tint). Native: typecheck with
   parity, preview app section (with a built-in picture, so the preview loads nothing online),
   and the Android bundle. Not yet run on a phone.
+
+**Kit navigation components: Top bar, Tab bar, Sidebar, Sidebar item, Dialog** (step 5d):
+- **Scope:** the last five kit components, so all 18 of mihawk-design's kit components now have
+  a definition. The kit fixtures were refreshed from mihawk-design's current kit code (schema 6;
+  the Desktop files were schema 5 before, with the same content).
+- **Kit test:**
+  - A definition can name the `kits` that have it: Sidebar and Sidebar item are in the Desktop
+    / Web kit only, and the test checks that the other kits really have no such file. They
+    still draw in any kit.
+  - The tab bar's parts depend on the kit, as in the kit files. Desktop has top tabs with an
+    underline (`tab`, `label`, `line`). Phones have a bottom bar with an icon in an indicator
+    (`tab`, `indicator`, `icon`, `label`), and Material tints the indicator when active. The kit
+    numbers its three tabs, and the definition keeps that numbering so the test compares the
+    whole file. `resolveTabBar` gives platforms one active and one inactive tab, so any number
+    of tabs can be drawn.
+  - The dialog's buttons are Button instances in the kit (ghost and primary, small). The test
+    checks `DIALOG_ACTIONS` against them, and both platforms use it.
+  - A new test checks that every built-in icon of every component, in every kit and variant,
+    has a glyph. New glyphs: `back`, `more`, `home`, `explore`, `person`.
+- **Props, the same on both platforms** (`TopBarOptions`, `TabBarOptions`, `SidebarItemOptions`,
+  `DialogOptions`):
+  - Top bar: `leading` (back, none; default back when `onBack` is given), plus `title`,
+    `onBack`, `onMore` (shows the kit's more button), `actions` (the app's own buttons
+    instead), `backLabel` and `moreLabel`.
+  - Tab bar: `active` (an index), plus `tabs` (label, and an icon on phones; the kit's icons
+    by default), `onChange` and `defaultActive` (the bar keeps its own selection when `active`
+    isn't given, like Checkbox's `defaultChecked`).
+  - Sidebar: `title` and the items as children. Sidebar item: `active`, plus `label`, `icon`
+    and `href` or `onClick` (web) / `onPress` (native).
+  - Dialog: `open`, plus `title`, `message`, children, `confirmLabel`, `cancelLabel`,
+    `onConfirm` and `onCancel`.
+- **Our additions to the kit:**
+  - The top bar's back and more icons become round buttons. They take presses slightly beyond
+    the icon without moving the kit's layout.
+  - The kit always draws the more icon. When an iOS top bar has a back button and nothing at
+    the end, an empty space of the same width keeps the centred title in the middle.
+  - The dialog opens as a modal over a dimmed page (black at 40%). The kit draws only the
+    panel. On the web it is a `<dialog>` opened with `showModal()`: focus moves in and stays
+    there, and Escape or a press on the dimmed page cancels. On native it is a transparent
+    `Modal`, where Android's back button cancels. The app closes it by setting `open` to false.
+  - As in mihawk-design's renderer, a hidden part takes no space. A desktop tab's label
+    therefore sits slightly higher when its underline shows.
+- **Accessibility:** The top bar is a `<header>`, and its title is the page's `<h1>` (a header
+  on native). The tab bar is a `tablist` of `tab`s in every kit: one tab stop, with arrow keys
+  (mirrored in RTL), Home and End moving and selecting. Sidebar is a `<nav>` named by its
+  title, and its active item is `aria-current="page"` (selected on native). Dialog is named by
+  its title and described by its message.
+- Checks: core kit test for all 18 components (and that every built-in icon has a glyph);
+  browser tests (top bar heading, buttons, iOS centred title (also with nothing at the end), back chevron flipped in RTL; tab
+  list roles, selection, keyboard and RTL keys, uncontrolled, keys still moving when the app
+  holds the selection back, desktop underline, Material indicator and
+  default icons; sidebar navigation, link and current page; dialog hidden until open, modal,
+  focus, Escape, Cancel, OK, press on the dimmed page, button variants) and screenshots in light
+  and dark, in the iOS and Material kits, and of the dialog. Native: typecheck with parity,
+  preview app section and the Android bundle. Not yet run on a phone.
 
 ## 4. The "look" format: the contract between everything
 

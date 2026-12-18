@@ -6,6 +6,10 @@ import type {
   ButtonOptions,
   ListItemOptions,
   ToastOptions,
+  TopBarOptions,
+  TabBarOptions,
+  SidebarItemOptions,
+  DialogOptions,
   CardOptions,
   CheckboxOptions,
   ChipOptions,
@@ -27,6 +31,10 @@ import type { Avatar } from "./Avatar";
 import type { Badge } from "./Badge";
 import type { ListItem } from "./ListItem";
 import type { Toast } from "./Toast";
+import type { TopBar } from "./TopBar";
+import type { TabBar } from "./TabBar";
+import type { SidebarItem } from "./Sidebar";
+import type { Dialog } from "./Dialog";
 import type { Button } from "./Button";
 import type { Card } from "./Card";
 import type { Checkbox } from "./Checkbox";
@@ -65,4 +73,8 @@ export type Parity = [
   Assert<ImplementsOptions<AvatarOptions, ComponentProps<typeof Avatar>>>,
   Assert<ImplementsOptions<ListItemOptions, ComponentProps<typeof ListItem>>>,
   Assert<ImplementsOptions<ToastOptions, ComponentProps<typeof Toast>>>,
+  Assert<ImplementsOptions<TopBarOptions, ComponentProps<typeof TopBar>>>,
+  Assert<ImplementsOptions<TabBarOptions, ComponentProps<typeof TabBar>>>,
+  Assert<ImplementsOptions<SidebarItemOptions, ComponentProps<typeof SidebarItem>>>,
+  Assert<ImplementsOptions<DialogOptions, ComponentProps<typeof Dialog>>>,
 ];

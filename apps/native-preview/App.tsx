@@ -6,6 +6,7 @@ import {
   Card,
   Checkbox,
   Chip,
+  Dialog,
   EdgeLight,
   IconButton,
   LiquidGroup,
@@ -16,10 +17,14 @@ import {
   Radio,
   RadioGroup,
   SearchField,
+  Sidebar,
+  SidebarItem,
   Switch,
+  TabBar,
   TextField,
   ThinkingIndicator,
   Toast,
+  TopBar,
 } from "@mihawksolutions/native";
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
@@ -55,6 +60,9 @@ function LiquidDemo() {
  */
 function BaseDemo() {
   const [email, setEmail] = useState("");
+  const [tab, setTab] = useState(0);
+  const [page, setPage] = useState(0);
+  const [asking, setAsking] = useState(false);
   const invalid = email !== "" && !email.includes("@");
   return (
     <MihawkThemeProvider mode="dark" kit={Platform.OS === "ios" ? "ios" : "material"}>
@@ -126,6 +134,33 @@ function BaseDemo() {
         <Toast message="Saved" />
         <Toast message="Uploaded" tone="success" />
         <Toast message="Upload failed" tone="error" />
+        <TopBar title="Inbox" onBack={() => {}} onMore={() => setAsking(true)} />
+        <TabBar
+          tabs={[{ label: "Home" }, { label: "Explore" }, { label: "Profile" }]}
+          active={tab}
+          onChange={setTab}
+        />
+        <View style={{ height: 160 }}>
+          <Sidebar title="Mihawk">
+            {["Files", "Shared"].map((label, index) => (
+              <SidebarItem
+                key={label}
+                label={label}
+                active={page === index}
+                onPress={() => setPage(index)}
+              />
+            ))}
+          </Sidebar>
+        </View>
+        <Button label="Open dialog" onPress={() => setAsking(true)} />
+        <Dialog
+          open={asking}
+          title="Delete file?"
+          message="This can't be undone."
+          confirmLabel="Delete"
+          onConfirm={() => setAsking(false)}
+          onCancel={() => setAsking(false)}
+        />
       </View>
     </MihawkThemeProvider>
   );

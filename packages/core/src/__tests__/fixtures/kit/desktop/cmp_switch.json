@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_switch",
   "name": "Switch",
   "props": {
@@ -11,6 +11,26 @@
   "variants": {
     "checked": ["off", "on"]
   },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_track": {
+          "style": {
+            "fill": "$color.primary"
+          }
+        },
+        "c_knob": {
+          "x": 18,
+          "style": {
+            "fill": "$color.onPrimary"
+          }
+        }
+      }
+    }
+  ],
   "base": {
     "id": "c_root",
     "type": "frame",
@@ -26,27 +46,27 @@
         "id": "c_label",
         "type": "text",
         "text": "Label",
+        "bind": {
+          "text": "label"
+        },
         "size": {
           "width": "fill"
         },
         "style": {
-          "color": "$color.text",
-          "typography": "$typography.body.md"
-        },
-        "bind": {
-          "text": "label"
+          "typography": "$typography.body.md",
+          "color": "$color.text"
         }
       },
       {
         "id": "c_track",
         "type": "frame",
         "name": "Track",
+        "layout": {
+          "mode": "free"
+        },
         "size": {
           "width": 36,
           "height": 20
-        },
-        "layout": {
-          "mode": "free"
         },
         "style": {
           "fill": "$color.surfaceVariant",
@@ -73,25 +93,5 @@
         ]
       }
     ]
-  },
-  "variantOverrides": [
-    {
-      "when": {
-        "checked": "on"
-      },
-      "overrides": {
-        "c_track": {
-          "style": {
-            "fill": "$color.primary"
-          }
-        },
-        "c_knob": {
-          "x": 18,
-          "style": {
-            "fill": "$color.onPrimary"
-          }
-        }
-      }
-    }
-  ]
+  }
 }

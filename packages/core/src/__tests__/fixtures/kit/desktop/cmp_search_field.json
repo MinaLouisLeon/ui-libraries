@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_search_field",
   "name": "Search field",
   "props": {
@@ -12,16 +12,16 @@
     "id": "c_root",
     "type": "frame",
     "name": "Search field",
-    "size": {
-      "width": "fill",
-      "height": 36
-    },
     "layout": {
       "mode": "stack",
       "direction": "row",
       "gap": "$spacing.sm",
-      "padding": [0, "$spacing.md", 0, "$spacing.md"],
-      "align": "center"
+      "align": "center",
+      "padding": [0, "$spacing.md", 0, "$spacing.md"]
+    },
+    "size": {
+      "width": "fill",
+      "height": 36
     },
     "style": {
       "fill": "$color.surfaceVariant",
@@ -32,23 +32,23 @@
         "id": "c_icon",
         "type": "icon",
         "icon": "lucide:search",
-        "color": "$color.textMuted",
-        "size": 16
+        "size": 16,
+        "color": "$color.textMuted"
       },
       {
         "id": "c_input",
         "type": "input",
         "inputType": "search",
         "placeholder": "Search",
+        "bind": {
+          "placeholder": "placeholder"
+        },
         "size": {
           "width": "fill"
         },
         "style": {
-          "color": "$color.text",
-          "typography": "$typography.body.md"
-        },
-        "bind": {
-          "placeholder": "placeholder"
+          "typography": "$typography.body.md",
+          "color": "$color.text"
         }
       }
     ]

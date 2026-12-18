@@ -15,6 +15,16 @@ export type { ChipProps } from "./Chip";
 export { Glyph } from "./Glyph";
 export { Avatar, Badge, ListItem, Toast } from "./Display";
 export type { AvatarProps, BadgeProps, ListItemProps, ToastProps } from "./Display";
+export { Dialog, Sidebar, SidebarItem, TabBar, TopBar } from "./Navigation";
+export type {
+  DialogProps,
+  SidebarItemProps,
+  SidebarProps,
+  TabBarProps,
+  TabBarTab,
+  TopBarProps,
+} from "./Navigation";
+export type { AppIcon } from "./IconSlot";
 export { textStyle, typographyStyle, viewStyle } from "./partStyle";
 export { EdgeLight } from "./EdgeLight";
 export type { EdgeLightProps } from "./EdgeLight";

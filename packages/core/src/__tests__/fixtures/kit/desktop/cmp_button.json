@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_button",
   "name": "Button",
   "props": {
@@ -16,51 +16,6 @@
     "kind": ["primary", "secondary", "ghost", "danger"],
     "size": ["md", "sm"],
     "state": ["default", "disabled"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Button",
-    "size": {
-      "width": "hug",
-      "height": 36
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "row",
-      "gap": "$spacing.sm",
-      "padding": [0, "$spacing.lg", 0, "$spacing.lg"],
-      "align": "center",
-      "justify": "center"
-    },
-    "style": {
-      "fill": "$color.primary",
-      "radius": "$radius.md"
-    },
-    "children": [
-      {
-        "id": "c_icon",
-        "type": "icon",
-        "icon": "lucide:plus",
-        "color": "$color.onPrimary",
-        "size": 16,
-        "bind": {
-          "icon": "icon"
-        }
-      },
-      {
-        "id": "c_label",
-        "type": "text",
-        "text": "Button",
-        "style": {
-          "color": "$color.onPrimary",
-          "typography": "$typography.label.md"
-        },
-        "bind": {
-          "text": "label"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -147,5 +102,50 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Button",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "padding": [0, "$spacing.lg", 0, "$spacing.lg"],
+      "align": "center",
+      "justify": "center"
+    },
+    "size": {
+      "width": "hug",
+      "height": 36
+    },
+    "style": {
+      "fill": "$color.primary",
+      "radius": "$radius.md"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:plus",
+        "size": 16,
+        "color": "$color.onPrimary",
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Button",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.label.md",
+          "color": "$color.onPrimary"
+        }
+      }
+    ]
+  }
 }
