@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Inspector } from "../inspector/Inspector";
 import { effectParams, resetEffect, resetParam, setParam, storedParams } from "../looks/ops";
 import { EffectPreview } from "../previews/EffectPreview";
+import { useLevelInput } from "./LevelBar";
 import { Playback, StateBar } from "./Playback";
 import type { PlaybackState } from "./playbackState";
 import { DEFAULT_PLAYBACK } from "./playbackState";
@@ -66,6 +67,8 @@ export function Editor({ definition, look, onLookChange, tokens }: EditorProps) 
     return typeof initial === "string" ? initial : definition.states[0];
   });
   const [engaged, setEngaged] = useState<boolean | undefined>(undefined);
+  const levelInput = useLevelInput();
+  const hasLevel = definition.inputs.includes("level");
 
   const params: Record<string, unknown> = effectParams(look, definition);
   const changed = new Set(Object.keys(storedParams(look, definition.id)));
@@ -139,6 +142,7 @@ export function Editor({ definition, look, onLookChange, tokens }: EditorProps) 
                 time={playback.time}
                 engaged={engaged}
                 size="stage"
+                level={hasLevel ? levelInput.level : undefined}
               />
             </Stage>
           </MihawkMotionProvider>
@@ -152,6 +156,7 @@ export function Editor({ definition, look, onLookChange, tokens }: EditorProps) 
             onEngaged={setEngaged}
             hasTrigger={hasTrigger}
           />
+          {hasLevel && levelInput.bar}
           <Playback playback={playback} onChange={setPlayback} />
         </div>
       </section>

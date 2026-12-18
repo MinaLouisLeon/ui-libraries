@@ -185,15 +185,15 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
             });
             return use;
           }
-          if (effect.kind !== "wrapper") {
+          if (!effect.onComponents) {
             const wrappers = registry
               .list()
-              .filter((candidate) => candidate.kind === "wrapper")
+              .filter((candidate) => candidate.onComponents)
               .map((candidate) => candidate.id);
             issues.push({
               code: "not-a-wrapper",
               path: [...usePath, "effect"],
-              message: `"${use.effect}" can't go on a component: only wrapper effects can (${wrappers.join(", ")})`,
+              message: `"${use.effect}" can't go on a component: only these effects can (${wrappers.join(", ")})`,
             });
             return use;
           }

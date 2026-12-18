@@ -3,11 +3,13 @@ import { edgeLight } from "./edgeLight";
 import { liquidGroup } from "./liquidGroup";
 import { materialSurface } from "./materialSurface";
 import { thinkingIndicator } from "./thinkingIndicator";
+import { voiceGlow, voiceRing } from "./voice";
 
 export * from "./edgeLight";
 export * from "./thinkingIndicator";
 export * from "./materialSurface";
 export * from "./liquidGroup";
+export * from "./voice";
 
 /** Every effect Mihawk UI ships, in the order the Studio shows them. */
 export const builtInEffects: readonly EffectDefinition[] = [
@@ -15,4 +17,6 @@ export const builtInEffects: readonly EffectDefinition[] = [
   thinkingIndicator,
   materialSurface,
   liquidGroup,
+  voiceGlow,
+  voiceRing,
 ];

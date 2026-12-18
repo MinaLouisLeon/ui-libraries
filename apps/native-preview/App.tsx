@@ -1,5 +1,11 @@
 import type { LookFile } from "@mihawksolutions/core";
-import { LOOK_VERSION, MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
+import {
+  LOOK_VERSION,
+  MATERIALS,
+  THINKING_STATES,
+  VOICE_RING_STATES,
+  simulatedLevel,
+} from "@mihawksolutions/core";
 import {
   Avatar,
   Badge,
@@ -26,7 +32,10 @@ import {
   ThinkingIndicator,
   Toast,
   TopBar,
+  VoiceGlow,
+  VoiceRing,
 } from "@mihawksolutions/native";
+import { useMicrophoneLevel } from "@mihawksolutions/native/microphone";
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
 
@@ -228,6 +237,33 @@ function ThinkingDemo() {
   );
 }
 
+/** A made-up voice, read every frame on the JS thread (a plain getter, not a shared value). */
+const SIMULATED = { get: () => simulatedLevel(Date.now()) };
+
+/** Voice glow and ring on a made-up voice, or on the phone's microphone. */
+function VoiceDemo() {
+  const microphone = useMicrophoneLevel();
+  const live = microphone.status === "on";
+  const level = live ? microphone.level : SIMULATED;
+  return (
+    <View style={styles.voice}>
+      <VoiceGlow level={level} radius={12}>
+        <DemoCard label={live ? "microphone" : "made-up voice"} />
+      </VoiceGlow>
+      <View style={styles.row}>
+        {VOICE_RING_STATES.map((state) => (
+          <VoiceRing key={state} state={state} level={level} size={56} />
+        ))}
+      </View>
+      <Button
+        label={live ? "Stop microphone" : "Use microphone"}
+        onPress={() => (live ? microphone.stop() : void microphone.start())}
+      />
+      {microphone.error !== undefined && <Text style={styles.cardText}>{microphone.error}</Text>}
+    </View>
+  );
+}
+
 function DemoCard({ label }: { label: string }) {
   return (
     <View style={styles.card}>
@@ -279,6 +315,8 @@ export default function App() {
             <ThinkingIndicator key={state} state={state} size={36} />
           ))}
         </View>
+        <Text style={styles.title}>Voice glow and ring</Text>
+        <VoiceDemo />
         <Text style={styles.title}>Material surface · tilt the phone</Text>
         {MATERIALS.map((material) => (
           <MaterialSurface key={material} material={material} radius={14}>
@@ -297,6 +335,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  voice: { gap: 20, alignItems: "center" },
   root: { padding: 32, gap: 28, alignItems: "center", backgroundColor: "#0B1120", flexGrow: 1 },
   title: { fontSize: 20, fontWeight: "600", color: "#F1F5F9", marginTop: 40 },
   card: {

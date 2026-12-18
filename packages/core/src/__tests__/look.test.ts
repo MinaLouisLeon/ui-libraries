@@ -174,7 +174,7 @@ describe("validateLook", () => {
       {
         code: "not-a-wrapper",
         path: ["components", "button", "overrides", 2, "effects", 0, "effect"],
-        message: `"test-spinner" can't go on a component: only wrapper effects can (test-glow)`,
+        message: `"test-spinner" can't go on a component: only these effects can (test-glow)`,
       },
     ]);
   });

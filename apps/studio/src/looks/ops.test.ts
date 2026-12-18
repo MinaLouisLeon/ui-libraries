@@ -271,7 +271,9 @@ describe("effects on components", () => {
 
   it("refuses effects that aren't wrappers, a second copy and invalid settings", () => {
     const look = addComponentEffect(emptyLook(), "button", {}, edge);
-    expect(() => addComponentEffect(look, "button", {}, spinner)).toThrow(/only wrapper/);
+    expect(() => addComponentEffect(look, "button", {}, spinner)).toThrow(
+      /can't go on a component/,
+    );
     expect(() => addComponentEffect(look, "button", {}, edge)).toThrow(/already/);
     expect(() => setComponentEffectParam(look, "button", {}, edge, "width", 100)).toThrow();
     expect(overrideEffects(look, "button", {})).toEqual([{ effect: "edge-light" }]);

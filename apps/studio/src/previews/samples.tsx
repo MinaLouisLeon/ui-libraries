@@ -1,10 +1,12 @@
-import type { ColorMode } from "@mihawksolutions/core";
-import { resolveColor } from "@mihawksolutions/core";
+import type { ColorMode, LevelInput } from "@mihawksolutions/core";
+import { resolveColor, simulatedLevel } from "@mihawksolutions/core";
 import type {
   EdgeLightProps,
   LiquidGroupProps,
   MaterialSurfaceProps,
   ThinkingIndicatorProps,
+  VoiceGlowProps,
+  VoiceRingProps,
 } from "@mihawksolutions/react";
 import {
   EdgeLight,
@@ -12,10 +14,12 @@ import {
   LiquidItem,
   MaterialSurface,
   ThinkingIndicator,
+  VoiceGlow,
+  VoiceRing,
   useMihawkTheme,
 } from "@mihawksolutions/react";
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 /** What every preview gets: the effect's complete settings plus how to play them. */
 export type PreviewProps = {
@@ -27,6 +31,8 @@ export type PreviewProps = {
   engaged: boolean | undefined;
   /** "tile" in the gallery, "stage" in the editor. */
   size: "tile" | "stage";
+  /** Sound level for effects with a "level" input. Unset plays a made-up voice. */
+  level?: LevelInput | undefined;
 };
 
 export type Preview = (props: PreviewProps) => ReactNode;
@@ -155,5 +161,38 @@ export const LiquidPreview: Preview = ({ params, paused, time, size }) => {
         <span style={{ ...label, fontSize: 22 }}>+</span>
       </LiquidItem>
     </LiquidGroup>
+  );
+};
+
+/** The level a voice preview shows: the editor's, or a made-up voice (that frame of it at `time`). */
+function usePreviewLevel(level: LevelInput | undefined, time: number | undefined): LevelInput {
+  const voice = useMemo<LevelInput>(
+    () =>
+      time === undefined ? { get: () => simulatedLevel(performance.now()) } : simulatedLevel(time),
+    [time],
+  );
+  return level ?? voice;
+}
+
+export const VoiceGlowPreview: Preview = ({ params, paused, time, size, level }) => (
+  <VoiceGlow
+    {...(params as VoiceGlowProps)}
+    {...play(paused, time)}
+    level={usePreviewLevel(level, time)}
+  >
+    <SampleButton label="Listening…" large={size === "stage"} />
+  </VoiceGlow>
+);
+
+export const VoiceRingPreview: Preview = ({ params, paused, time, size, level }) => {
+  const setting = params as VoiceRingProps;
+  // Tiles use a fixed size so the grid stays even; the stage shows the real size setting.
+  return (
+    <VoiceRing
+      {...setting}
+      size={size === "tile" ? 72 : setting.size}
+      {...play(paused, time)}
+      level={usePreviewLevel(level, time)}
+    />
   );
 };

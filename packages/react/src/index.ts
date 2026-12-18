@@ -42,6 +42,16 @@ export { MaterialSurface } from "./MaterialSurface";
 export type { MaterialSurfaceProps } from "./MaterialSurface";
 export { ThinkingIndicator } from "./ThinkingIndicator";
 export type { ThinkingIndicatorProps } from "./ThinkingIndicator";
+export { VoiceGlow } from "./VoiceGlow";
+export type { VoiceGlowProps } from "./VoiceGlow";
+export { VoiceRing } from "./VoiceRing";
+export type { VoiceRingProps } from "./VoiceRing";
+export { useMicrophoneLevel } from "./useMicrophoneLevel";
+export type {
+  MicrophoneLevel,
+  MicrophoneLevelOptions,
+  MicrophoneStatus,
+} from "./useMicrophoneLevel";
 export type { EdgeLightProps } from "./EdgeLight";
 export { MihawkMotionProvider } from "./motion";
 export { useMihawkMotion } from "./motionContext";

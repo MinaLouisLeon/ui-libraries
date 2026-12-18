@@ -16,6 +16,7 @@ export const edgeLight = defineEffect({
   description:
     "A light along the edge of any element. 'travel' sends a lit arc round the edge, 'breathe' slowly brightens and dims the whole edge, 'focus' lights the edge while the element is engaged.",
   kind: "wrapper",
+  onComponents: true,
   platforms: ["web", "native"],
   params: {
     mode: z.enum(["travel", "breathe", "focus"]).default("travel").describe("How the light moves."),

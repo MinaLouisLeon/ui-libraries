@@ -42,7 +42,7 @@ export function EffectsSection(props: EffectsSectionProps) {
   const { definition, when, look, onLookChange, registry, tokens, mode } = props;
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const uses = overrideEffects(look, definition.id, when);
-  const wrappers = registry.list().filter((effect) => effect.kind === "wrapper");
+  const wrappers = registry.list().filter((effect) => effect.onComponents);
   const addable = wrappers.filter((effect) => !uses.some((use) => use.effect === effect.id));
 
   if (definition.id === "tab-bar" && "active" in when) {

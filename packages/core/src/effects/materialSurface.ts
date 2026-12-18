@@ -20,6 +20,7 @@ export const materialSurface = defineEffect({
   description:
     "A surface behind any element that looks like a material and catches the light: brushed metal, glass, frosted glass or holographic film. The light follows the pointer (web) or the phone's tilt (native).",
   kind: "wrapper",
+  onComponents: true,
   platforms: ["web", "native"],
   params: {
     material: z.enum(MATERIALS).default("metal").describe("Which material."),
