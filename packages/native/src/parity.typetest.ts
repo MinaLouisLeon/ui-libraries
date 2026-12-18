@@ -1,7 +1,11 @@
 // Fails typecheck when a component stops accepting every setting of its effect definition.
 // Not exported; checked by `bun run typecheck`.
 import type {
+  AvatarOptions,
+  BadgeOptions,
   ButtonOptions,
+  ListItemOptions,
+  ToastOptions,
   CardOptions,
   CheckboxOptions,
   ChipOptions,
@@ -19,6 +23,7 @@ import type {
   thinkingIndicator,
 } from "@mihawksolutions/core";
 import type { ComponentProps } from "react";
+import type { Avatar, Badge, ListItem, Toast } from "./Display";
 import type { Button } from "./Button";
 import type { Card } from "./Card";
 import type { Chip } from "./Chip";
@@ -51,4 +56,8 @@ export type Parity = [
   Assert<ImplementsOptions<SwitchOptions, ComponentProps<typeof Switch>>>,
   Assert<ImplementsOptions<RadioOptions, ComponentProps<typeof Radio>>>,
   Assert<ImplementsOptions<ChipOptions, ComponentProps<typeof Chip>>>,
+  Assert<ImplementsOptions<BadgeOptions, ComponentProps<typeof Badge>>>,
+  Assert<ImplementsOptions<AvatarOptions, ComponentProps<typeof Avatar>>>,
+  Assert<ImplementsOptions<ListItemOptions, ComponentProps<typeof ListItem>>>,
+  Assert<ImplementsOptions<ToastOptions, ComponentProps<typeof Toast>>>,
 ];

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_list_item",
+  "name": "List item",
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "Title"
+    },
+    "subtitle": {
+      "type": "string",
+      "optional": true
+    },
+    "icon": {
+      "type": "icon",
+      "optional": true
+    }
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "List item",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.md",
+      "align": "center",
+      "padding": ["$spacing.sm", "$spacing.md", "$spacing.sm", "$spacing.md"]
+    },
+    "size": {
+      "width": "fill",
+      "minHeight": 56
+    },
+    "style": {
+      "fill": "$color.surface"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:star",
+        "size": 22,
+        "color": "$color.primary",
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_texts",
+        "type": "frame",
+        "name": "Texts",
+        "layout": {
+          "mode": "stack",
+          "direction": "column"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "c_title",
+            "type": "text",
+            "text": "Title",
+            "bind": {
+              "text": "title"
+            },
+            "style": {
+              "typography": "$typography.body.md",
+              "color": "$color.text"
+            }
+          },
+          {
+            "id": "c_subtitle",
+            "type": "text",
+            "text": "Subtitle",
+            "bind": {
+              "text": "subtitle"
+            },
+            "maxLines": 1,
+            "style": {
+              "typography": "$typography.body.sm",
+              "color": "$color.textMuted"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_chevron",
+        "type": "icon",
+        "icon": "lucide:chevron-right",
+        "size": 18,
+        "color": "$color.textMuted",
+        "mirrorInRtl": true
+      }
+    ]
+  }
+}

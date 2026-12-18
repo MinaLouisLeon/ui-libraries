@@ -4,6 +4,10 @@ import { describe, expect, it } from "vitest";
 import type { ComponentDefinition, IconRole, KitId, PartStyle } from "../index";
 import {
   DEFAULT_TOKENS,
+  avatar,
+  badge,
+  listItem,
+  toast,
   KITS,
   KIT_TOKENS,
   Tokens,
@@ -37,6 +41,7 @@ type KitNode = {
   x?: number;
   y?: number;
   align?: string;
+  mirrorInRtl?: boolean;
   bind?: Record<string, string>;
   size?: number | { width?: unknown; height?: unknown; minHeight?: unknown };
   layout?: { padding?: unknown; gap?: unknown };
@@ -94,6 +99,7 @@ function flatten(node: KitNode, roles: Record<string, IconRole>): PartStyle {
     x: node.x,
     y: node.y,
     align: node.align,
+    mirrorInRtl: node.mirrorInRtl,
   };
   return Object.fromEntries(Object.entries(part).filter(([, value]) => value !== undefined));
 }
@@ -169,6 +175,10 @@ const definitions = [
   switchControl,
   radio,
   chip,
+  badge,
+  avatar,
+  listItem,
+  toast,
 ] as unknown as ComponentDefinition[];
 
 const cases = KIT_IDS.flatMap((kitId) =>

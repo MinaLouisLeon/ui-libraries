@@ -1,5 +1,7 @@
 import { MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
 import {
+  Avatar,
+  Badge,
   Button,
   Card,
   Checkbox,
@@ -7,6 +9,7 @@ import {
   EdgeLight,
   IconButton,
   LiquidGroup,
+  ListItem,
   LiquidItem,
   MaterialSurface,
   MihawkThemeProvider,
@@ -16,9 +19,14 @@ import {
   Switch,
   TextField,
   ThinkingIndicator,
+  Toast,
 } from "@mihawksolutions/native";
 import { useEffect, useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+
+/** A two-tone 8 × 8 picture for the avatar demo (built in: the preview loads nothing online). */
+const PICTURE =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAGElEQVR4nGM45MiDFTFQUeLvrhKsiIoSAJCXZ0EGKesnAAAAAElFTkSuQmCC";
 
 /** Opens and closes a small menu so the blobs can be seen melting apart and back. */
 function LiquidDemo() {
@@ -98,6 +106,26 @@ function BaseDemo() {
         <Switch label="Wi-Fi" defaultChecked />
         <Switch label="Bluetooth" />
         <Switch label="Disabled" disabled />
+        <View style={styles.wrap}>
+          <Badge label="New" />
+          <Badge label="Primary" tone="primary" />
+          <Badge label="Success" tone="success" />
+          <Badge label="Danger" tone="danger" />
+        </View>
+        <View style={[styles.wrap, { alignItems: "center" }]}>
+          <Avatar initials="AB" size="sm" />
+          <Avatar initials="MS" />
+          <Avatar initials="LG" size="lg" />
+          <Avatar initials="IM" image={PICTURE} label="Photo" />
+        </View>
+        <View>
+          <ListItem title="Profile" subtitle="Name, photo and email" onPress={() => {}} />
+          <ListItem title="Plain row" subtitle="No action" />
+          <ListItem title="Disabled" onPress={() => {}} disabled />
+        </View>
+        <Toast message="Saved" />
+        <Toast message="Uploaded" tone="success" />
+        <Toast message="Upload failed" tone="error" />
       </View>
     </MihawkThemeProvider>
   );

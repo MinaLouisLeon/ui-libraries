@@ -13,6 +13,8 @@ export type { CheckboxProps, RadioGroupProps, RadioProps, SwitchProps } from "./
 export { Chip } from "./Chip";
 export type { ChipProps } from "./Chip";
 export { Glyph } from "./Glyph";
+export { Avatar, Badge, ListItem, Toast } from "./Display";
+export type { AvatarProps, BadgeProps, ListItemProps, ToastProps } from "./Display";
 export { textStyle, typographyStyle, viewStyle } from "./partStyle";
 export { EdgeLight } from "./EdgeLight";
 export type { EdgeLightProps } from "./EdgeLight";

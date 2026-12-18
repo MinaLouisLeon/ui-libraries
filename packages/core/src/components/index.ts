@@ -9,3 +9,4 @@ export * from "./iconButton";
 export * from "./searchField";
 export * from "./toggles";
 export * from "./chip";
+export * from "./display";

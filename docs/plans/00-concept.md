@@ -416,6 +416,42 @@ import it later.
   knob slides by animating its `start` position with Reanimated, and each built-in glyph is its
   own small Skia canvas (fine for a form, worth checking in long lists).
 
+**Kit display components: Badge, Avatar, List item, Toast** (step 5c):
+- **Scope:** four more kit components, made the same way. Still to come: top bar, tabs, sidebar,
+  sidebar item and dialog (5d).
+- **Kit test:** all 13 components so far are checked in every kit and variant. Parts can now
+  also say `mirrorInRtl` (the list item's chevron), and the test compares it. The avatar's
+  picture is a part placed at 0, 0 over the initials, as in the kit file; the test caught that
+  offset when it was first left out. New glyphs: `chevron`, `info`, `success`, `error`.
+- **Props, the same on both platforms** (`BadgeOptions`, `AvatarOptions`, `ListItemOptions`,
+  `ToastOptions`):
+  - Badge: `tone` (neutral, primary, success, danger), plus `label`.
+  - Avatar: `size` (md 40, sm 32, lg 56), plus `initials`, `image` (a URL) and `label` (who it
+    is; default the initials). The initials show when there is no picture or it fails to load.
+  - List item: `disabled`, plus `title`, `subtitle` (one line, cut with an ellipsis), `icon`,
+    `chevron` and `onClick` (web) or `onPress` (native).
+  - Toast: `tone` (neutral, success, error), plus `message` and `icon` (replaces the status
+    icon).
+- **Our additions to the kit:**
+  - A list item is a button only when it can be pressed (`onClick` / `onPress`): it then shows
+    the chevron by default, tints on hover and press, and shows the keyboard focus ring.
+    Without one it is a plain row with no chevron, since a chevron promises an action.
+  - Disabled list items fade to `DISABLED_OPACITY`.
+  - The chevron flips in right-to-left layouts (web: CSS `:dir(rtl)`, via one shared style
+    React adds once; native: `I18nManager.isRTL`).
+  - Toast is only the message. Showing, stacking and hiding toasts is left to the app for now.
+- **Accessibility:** Avatar is one image named by `label` (the initials and picture are hidden
+  from screen readers). Toast is a live region: `role="status"` on web, or `alert` for errors.
+  On native, Android uses a live region (assertive for errors) and iOS announces the message.
+  List item is a button only when pressable.
+- Checks: core kit test for all 13 components; browser tests (badge tones, avatar sizes,
+  picture and fallback when it fails to load, list item as row or button, height and colours
+  per kit, one-line subtitle, chevron flipped in RTL, disabled, toast status and alert roles,
+  tone icon colour) and screenshots in light and dark and in the iOS and Material kits
+  (the pointer is moved away first, so no row shows its hover tint). Native: typecheck with
+  parity, preview app section (with a built-in picture, so the preview loads nothing online),
+  and the Android bundle. Not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.

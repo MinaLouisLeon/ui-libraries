@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_toast",
+  "name": "Toast",
+  "props": {
+    "message": {
+      "type": "string",
+      "default": "Saved"
+    }
+  },
+  "variants": {
+    "tone": ["neutral", "success", "error"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Toast",
+    "size": {
+      "width": "hug"
+    },
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "padding": ["$spacing.sm", "$spacing.md", "$spacing.sm", "$spacing.md"],
+      "align": "center"
+    },
+    "style": {
+      "fill": "$color.text",
+      "radius": "$radius.md",
+      "shadow": "$shadow.overlay"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:info",
+        "color": "$color.background",
+        "size": 16
+      },
+      {
+        "id": "c_message",
+        "type": "text",
+        "text": "Saved",
+        "style": {
+          "color": "$color.background",
+          "typography": "$typography.body.sm"
+        },
+        "bind": {
+          "text": "message"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "tone": "success"
+      },
+      "overrides": {
+        "c_icon": {
+          "icon": "lucide:circle-check",
+          "color": "$color.success"
+        }
+      }
+    },
+    {
+      "when": {
+        "tone": "error"
+      },
+      "overrides": {
+        "c_icon": {
+          "icon": "lucide:circle-alert",
+          "color": "$color.danger"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_toast",
+  "name": "Toast",
+  "props": {
+    "message": {
+      "type": "string",
+      "default": "Saved"
+    }
+  },
+  "variants": {
+    "tone": ["neutral", "success", "error"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "tone": "success"
+      },
+      "overrides": {
+        "c_icon": {
+          "icon": "material:check_circle",
+          "color": "$color.success"
+        }
+      }
+    },
+    {
+      "when": {
+        "tone": "error"
+      },
+      "overrides": {
+        "c_icon": {
+          "icon": "material:error",
+          "color": "$color.danger"
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Toast",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": ["$spacing.sm", "$spacing.md", "$spacing.sm", "$spacing.md"]
+    },
+    "size": {
+      "width": "hug"
+    },
+    "style": {
+      "fill": "$color.text",
+      "radius": "$radius.md",
+      "shadow": "$shadow.overlay"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "material:info",
+        "size": 22,
+        "color": "$color.background"
+      },
+      {
+        "id": "c_message",
+        "type": "text",
+        "text": "Saved",
+        "bind": {
+          "text": "message"
+        },
+        "style": {
+          "typography": "$typography.body.sm",
+          "color": "$color.background"
+        }
+      }
+    ]
+  }
+}
