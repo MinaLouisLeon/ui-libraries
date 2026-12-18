@@ -306,6 +306,65 @@ import it later.
 - Next: §8 says how looks are used inside mihawk-design projects is decided after this step, so
   that choice (options A–C) is now due.
 
+**Base components: Button, Card, Text field** (step 5a):
+- **Scope:** the first three of mihawk-design's 18 starter-kit components. The rest (icon button,
+  chip, badge, avatar, checkbox, radio, switch, search field, list item, tabs, top bar, sidebar,
+  sidebar item, toast, dialog) follow in later parts of step 5.
+- **One definition in core, two implementations.** `defineComponent` (`core/src/components/`)
+  describes a component the way the kit file does: the same variant axes and values
+  (Button: kind × size × state; Card: style; Text field: state), a style per part (the kit's
+  named nodes: root, icon, label, box, input, helper) with token references, and overrides that
+  apply when variants match, in order. `resolveComponent` turns one variant into raw colours and
+  pixels; `@mihawksolutions/react` writes them as CSS (the way mihawk-design's renderer does:
+  logical padding, `lineHeight` as a multiple, `box-shadow`), and `@mihawksolutions/native` as
+  RN styles (`boxShadow` layers, line height in pixels).
+- **Kits:** mihawk-design has three starter kits, iOS, Android (Material 3) and Desktop / Web,
+  made by the same code. They share token names and differ only in their tokens and a few
+  measurements: control height (50 / 40 / 36), button radius (Material: pill), field radius,
+  icon size and the text field's style (iOS: filled, others: outlined). Core has these as `KITS`
+  and each kit's tokens as `KIT_TOKENS`, and a definition's styles are built per kit.
+  `MihawkThemeProvider` takes `kit` ("ios", "material" or "desktop"; default "desktop"), and
+  without `tokens` uses that kit's tokens.
+- **Tokens:** core's `Tokens` now also reads `spacing`, `typography` and `shadow`
+  (`resolveSpacing`, `resolveTypography`, `resolveShadow`). They're optional, so older tokens
+  files still read. `DEFAULT_TOKENS` holds the starter kit's values for all five groups.
+- **The kit files are the test.** The `cmp_button.json`, `cmp_card.json`, `cmp_text_field.json`
+  and `tokens.json` of all three kits, as mihawk-design's own kit code writes them, are core
+  fixtures (the Desktop / Web files are also what a new project from that kit contains). A test
+  applies each file's base and overrides for every variant combination, merged the way
+  mihawk-design merges them, and checks our definition gives the same style per part in that
+  kit, and that `KIT_TOKENS` equals each kit's tokens.
+- **Props, the same on both platforms** (`ButtonOptions`, `CardOptions`, `TextFieldOptions` in
+  core; `ImplementsOptions` in each `parity.typetest.ts`):
+  - Button: `kind`, `size`, `disabled` (the kit's `state`), plus `label` and `icon`.
+  - Card: `variant` for the kit's `style` axis, as `style` is already the platforms' style prop.
+  - Text field: `label`, `helper`, `error` (true, or a message shown in place of the helper),
+    `disabled`. Disabled wins over error.
+  - Like effect states, hover, focus and press come from real interaction, not props.
+- **Our additions to the kit** (the kit is a still design and doesn't say): hover and press tint
+  a button with its label colour (8% / 16%); keyboard focus shows a 2px primary ring (web); a text
+  field's border turns primary while typing; the placeholder is the muted text colour (native).
+- **Accessibility:** web Button is a real `<button type="button">`; Text field's label is linked
+  to the input, the helper or error describes it (`aria-describedby`) and errors set
+  `aria-invalid`. Native uses Pressable with the button role and disabled state, and the text
+  input gets the label as its name and the helper or error as its hint.
+- **Fonts:** web asks for the token's family under mihawk-design's bundled name first ("Inter
+  Variable", "Roboto Variable"), then the family, then the system UI font (generic names
+  unquoted); no font files are bundled. Native leaves the family to the platform (an app that loads Inter can pass it
+  through `style`).
+- **Not in this step:** editing base components in the Studio, and styling them from a look's
+  `components.button.variants` (style + effects). Both depend on how looks are used in
+  mihawk-design projects (§8, options A–C), which is still to be decided. Keeping the kit's names
+  and axes keeps option C open. Base components can already sit inside effect wrappers
+  (`<EdgeLight><Button/></EdgeLight>`).
+- Checks: core tests (kit parity for every variant, token resolvers, resolved values, font
+  fallbacks); browser tests (button role and type, disabled, kit colours and sizes, keyboard-only
+  focus ring and none after a click, font fallbacks, card shadow and border, label/helper/error
+  wiring, typing, sizes per kit) and screenshots of every button kind and size, both cards and
+  every text field state, in light and dark, plus each kit side by side. Native: typecheck with
+  parity, a "Base components" section in the preview app (in the phone's kit), and the Android
+  bundle (`expo export`). Not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -429,6 +488,7 @@ the workspace. Because they will be public, from the start:
 3. **Studio editor**: gallery, auto-generated inspector, state bar, playback, stage options.
 4. **Looks**: save, load and export look files; import tokens.json; compare view.
 5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
+   Done so far: Button, Card, Text field (5a).
 6. **The remaining effects** from §3.2, one at a time.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.

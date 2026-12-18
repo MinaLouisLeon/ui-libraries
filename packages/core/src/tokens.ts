@@ -4,17 +4,43 @@ import { RawColor } from "./primitives";
 
 /**
  * The parts of a mihawk-design `tokens.json` that Mihawk UI reads: colours (one value, or one per
- * mode) and radii. Other groups (typography, spacing, shadow, platforms) are allowed and kept.
+ * mode), radii, spacing, typography and shadows. Other groups (platforms, …) are allowed and kept.
+ * Everything but colours is optional, so older or smaller tokens files still read.
  */
 export const ColorTokenValue = z.union([RawColor, z.record(z.string(), RawColor)]);
+
+/** One text style, as mihawk-design writes it. `lineHeight` is a multiple of the font size. */
+export const TypographyValue = z.looseObject({
+  fontFamily: z.string().optional(),
+  fontSize: z.number().positive(),
+  fontWeight: z.number().min(1).max(1000).optional(),
+  lineHeight: z.number().positive().optional(),
+  letterSpacing: z.number().optional(),
+  italic: z.boolean().optional(),
+});
+
+/** One shadow layer. `color` may be a colour token. */
+export const ShadowLayer = z.looseObject({
+  x: z.number(),
+  y: z.number(),
+  blur: z.number().min(0),
+  spread: z.number().optional(),
+  color: z.string(),
+  inset: z.boolean().optional(),
+});
 
 export const Tokens = z.looseObject({
   modes: z.array(z.string()).optional(),
   color: z.record(z.string(), ColorTokenValue),
   radius: z.record(z.string(), z.number().min(0)).optional(),
+  spacing: z.record(z.string(), z.number()).optional(),
+  typography: z.record(z.string(), TypographyValue).optional(),
+  shadow: z.record(z.string(), z.array(ShadowLayer)).optional(),
 });
 
 export type ColorTokenValue = z.infer<typeof ColorTokenValue>;
+export type TypographyValue = z.infer<typeof TypographyValue>;
+export type ShadowLayer = z.infer<typeof ShadowLayer>;
 export type Tokens = z.infer<typeof Tokens>;
 export type ColorMode = "light" | "dark";
 
@@ -40,6 +66,21 @@ export const DEFAULT_TOKENS: Tokens = {
     clear: "#00000000",
   },
   radius: { sm: 4, md: 6, lg: 10, full: 9999 },
+  spacing: { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32 },
+  typography: {
+    "title.lg": { fontFamily: "Inter", fontSize: 28, fontWeight: 700, lineHeight: 1.25 },
+    "heading.md": { fontFamily: "Inter", fontSize: 18, fontWeight: 600, lineHeight: 1.35 },
+    "body.md": { fontFamily: "Inter", fontSize: 14, fontWeight: 400, lineHeight: 1.5 },
+    "body.sm": { fontFamily: "Inter", fontSize: 13, fontWeight: 400, lineHeight: 1.45 },
+    "label.md": { fontFamily: "Inter", fontSize: 14, fontWeight: 500, lineHeight: 1.4 },
+    "label.sm": { fontFamily: "Inter", fontSize: 12, fontWeight: 500, lineHeight: 1.3 },
+    caption: { fontFamily: "Inter", fontSize: 11, fontWeight: 500, lineHeight: 1.3 },
+  },
+  shadow: {
+    none: [],
+    card: [{ x: 0, y: 1, blur: 2, spread: 0, color: "#0F172A14" }],
+    overlay: [{ x: 0, y: 16, blur: 40, spread: -8, color: "#0F172A40" }],
+  },
 };
 
 /** Fallback when a token can't be found, so a typo shows up as an obvious colour. */
@@ -79,4 +120,24 @@ export function resolveStops(
     color: resolveColor(stop.color, tokens, mode),
     position: stop.position,
   }));
+}
+
+/** A spacing token or number → pixels. Unknown tokens give 0. */
+export function resolveSpacing(ref: string | number, tokens: Tokens): number {
+  if (typeof ref === "number") return ref;
+  const name = tokenName(ref, "spacing");
+  return (name !== undefined ? tokens.spacing?.[name] : undefined) ?? 0;
+}
+
+/** A typography token → its text style; undefined when the token is unknown. */
+export function resolveTypography(ref: string, tokens: Tokens): TypographyValue | undefined {
+  const name = tokenName(ref, "typography");
+  return name !== undefined ? tokens.typography?.[name] : undefined;
+}
+
+/** A shadow token → its layers with raw colours. Unknown tokens give no shadow. */
+export function resolveShadow(ref: string, tokens: Tokens, mode: ColorMode): ShadowLayer[] {
+  const name = tokenName(ref, "shadow");
+  const layers = (name !== undefined ? tokens.shadow?.[name] : undefined) ?? [];
+  return layers.map((layer) => ({ ...layer, color: resolveColor(layer.color, tokens, mode) }));
 }

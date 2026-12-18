@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_card",
+  "name": "Card",
+  "variants": {
+    "style": ["raised", "outlined"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "style": "outlined"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "shadow": "$shadow.none",
+            "border": {
+              "width": 1,
+              "color": "$color.border"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Card",
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.sm",
+      "padding": "$spacing.md"
+    },
+    "size": {
+      "width": "fill"
+    },
+    "style": {
+      "fill": "$color.surface",
+      "radius": "$radius.lg",
+      "shadow": "$shadow.card"
+    },
+    "children": [
+      {
+        "id": "c_content",
+        "type": "slot",
+        "name": "content",
+        "size": {
+          "width": "fill"
+        }
+      }
+    ]
+  }
+}
