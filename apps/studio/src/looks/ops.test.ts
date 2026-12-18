@@ -2,8 +2,13 @@ import { builtInEffects, createRegistry, validateLook } from "@mihawksolutions/c
 import { describe, expect, it } from "vitest";
 import { MIXED_LOOK, MIXED_LOOK_V1 } from "./fixtures";
 import {
+  addComponentEffect,
+  overrideEffects,
+  removeComponentEffect,
+  resetComponentEffectParam,
+  setComponentEffectParam,
   componentOverrides,
-  resetOverrideStyles,
+  removeOverride,
   resetPartField,
   setPartField,
   storedPart,
@@ -212,16 +217,17 @@ describe("component overrides", () => {
     look = setPartField(look, "chip", { selected: "on" }, "root", "radius", 0);
     look = resetPartField(look, "chip", { selected: "on" }, "label", "color");
     expect(storedPart(look, "chip", { selected: "on" }, "label")).toEqual({});
-    expect(resetOverrideStyles(look, "chip", { selected: "on" }).components).toEqual({});
+    expect(removeOverride(look, "chip", { selected: "on" }).components).toEqual({});
   });
 
-  it("keeps an override's effects when its styles are reset", () => {
+  it("removes a whole override, styles and effects, leaving the others", () => {
     const read = readLook(structuredClone(MIXED_LOOK), registry);
     if (!read.ok) throw new Error("bad fixture");
-    const reset = resetOverrideStyles(read.look, "button", { kind: "primary" });
-    expect(componentOverrides(reset, "button")).toEqual([
-      { when: { kind: "primary" }, effects: [{ effect: "edge-light", params: { mode: "focus" } }] },
-    ]);
+    const before = componentOverrides(read.look, "button");
+    const removed = removeOverride(read.look, "button", { kind: "primary" });
+    expect(componentOverrides(removed, "button")).toEqual(
+      before.filter((override) => override.when?.["kind"] !== "primary"),
+    );
   });
 
   it("reads a format 1 look as format 2", () => {
@@ -230,5 +236,52 @@ describe("component overrides", () => {
     expect(read.migratedFrom).toBe(1);
     expect(read.look.lookVersion).toBe(2);
     expect(read.look.components["button"]).toEqual(MIXED_LOOK.components.button);
+  });
+});
+
+describe("effects on components", () => {
+  const edge = registry.get("edge-light");
+  const surface = registry.get("material-surface");
+  const spinner = registry.get("thinking-indicator");
+  if (!edge || !surface || !spinner) throw new Error("built-in effects");
+
+  it("adds wrapper effects with their defaults, storing only changed settings", () => {
+    let look = addComponentEffect(emptyLook(), "button", { kind: "primary" }, edge);
+    look = addComponentEffect(look, "button", { kind: "primary" }, surface);
+    look = setComponentEffectParam(look, "button", { kind: "primary" }, edge, "width", 3);
+    look = setComponentEffectParam(look, "button", { kind: "primary" }, edge, "glow", 8); // default
+    expect(overrideEffects(look, "button", { kind: "primary" })).toEqual([
+      { effect: "edge-light", params: { width: 3 } },
+      { effect: "material-surface" },
+    ]);
+    expect(validateLook(look, registry).ok).toBe(true);
+  });
+
+  it("shares the override with the styles for the same variants", () => {
+    let look = setPartField(emptyLook(), "chip", { selected: "on" }, "root", "radius", 0);
+    look = addComponentEffect(look, "chip", { selected: "on" }, edge);
+    expect(componentOverrides(look, "chip")).toEqual([
+      {
+        when: { selected: "on" },
+        parts: { root: { radius: 0 } },
+        effects: [{ effect: "edge-light" }],
+      },
+    ]);
+  });
+
+  it("refuses effects that aren't wrappers, a second copy and invalid settings", () => {
+    const look = addComponentEffect(emptyLook(), "button", {}, edge);
+    expect(() => addComponentEffect(look, "button", {}, spinner)).toThrow(/only wrapper/);
+    expect(() => addComponentEffect(look, "button", {}, edge)).toThrow(/already/);
+    expect(() => setComponentEffectParam(look, "button", {}, edge, "width", 100)).toThrow();
+    expect(overrideEffects(look, "button", {})).toEqual([{ effect: "edge-light" }]);
+  });
+
+  it("drops settings, effects and the override when they're reset or removed", () => {
+    let look = addComponentEffect(emptyLook(), "card", {}, edge);
+    look = setComponentEffectParam(look, "card", {}, edge, "mode", "breathe");
+    look = resetComponentEffectParam(look, "card", {}, "edge-light", "mode");
+    expect(overrideEffects(look, "card", {})).toEqual([{ effect: "edge-light" }]);
+    expect(removeComponentEffect(look, "card", {}, "edge-light").components).toEqual({});
   });
 });

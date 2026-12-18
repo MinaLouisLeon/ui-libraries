@@ -1,6 +1,7 @@
 import type {
   ColorMode,
   ComponentDefinition,
+  EffectRegistry,
   KitId,
   LookFile,
   PartStyle,
@@ -10,10 +11,11 @@ import { KITS, PART_LOOK_FIELDS, componentParts } from "@mihawksolutions/core";
 import { useState } from "react";
 import type { FieldControl } from "../inspector/fields";
 import { Control } from "../inspector/controls";
+import { EffectsSection } from "./EffectsSection";
 import type { PartField, When } from "../looks/ops";
 import {
   componentOverrides,
-  resetOverrideStyles,
+  removeOverride,
   resetPartField,
   setPartField,
   storedPart,
@@ -24,6 +26,8 @@ export type StylePanelProps = {
   kit: KitId;
   look: LookFile;
   onLookChange: (look: LookFile) => void;
+  /** The wrapper effects offered come from here. */
+  registry: EffectRegistry;
   tokens: Tokens;
   mode: ColorMode;
 };
@@ -86,7 +90,8 @@ function startValue(field: PartField, tokens: Tokens): unknown {
 }
 
 /** Style changes to one base component in the open look: pick the variants, then a part. */
-export function StylePanel({ definition, kit, look, onLookChange, tokens, mode }: StylePanelProps) {
+export function StylePanel(props: StylePanelProps) {
+  const { definition, kit, look, onLookChange, registry, tokens, mode } = props;
   const [whenDraft, setWhen] = useState<Record<string, string>>({});
   const when: When = Object.fromEntries(
     Object.entries(whenDraft).filter(([axis, value]) => value !== ANY && axis in definition.axes),
@@ -111,7 +116,7 @@ export function StylePanel({ definition, kit, look, onLookChange, tokens, mode }
     (field) => field in shown || field in stored || added.includes(field),
   ).filter(usable);
   const addable = PART_LOOK_FIELDS.filter((field) => !fields.includes(field) && usable(field));
-  const overrides = componentOverrides(look, definition.id).filter((o) => o.parts);
+  const overrides = componentOverrides(look, definition.id).filter((o) => o.parts ?? o.effects);
 
   function change(field: PartField, value: unknown) {
     try {
@@ -253,6 +258,16 @@ export function StylePanel({ definition, kit, look, onLookChange, tokens, mode }
         )}
       </div>
 
+      <EffectsSection
+        definition={definition}
+        when={when}
+        look={look}
+        onLookChange={onLookChange}
+        registry={registry}
+        tokens={tokens}
+        mode={mode}
+      />
+
       <div className="ms:border-t ms:border-neutral-200 ms:px-4 ms:py-3">
         <h3 className="ms:m-0 ms:mb-1.5 ms:text-[12px] ms:font-medium ms:text-neutral-800">
           Changes in this look
@@ -276,13 +291,18 @@ export function StylePanel({ definition, kit, look, onLookChange, tokens, mode }
                     {label}
                   </button>
                   <span className="ms:text-neutral-500">
-                    {Object.keys(override.parts ?? {}).join(", ")}
+                    {[
+                      ...Object.keys(override.parts ?? {}),
+                      ...(override.effects ?? []).map(
+                        (use) => registry.get(use.effect)?.name ?? use.effect,
+                      ),
+                    ].join(", ")}
                   </span>
                   <button
                     type="button"
                     aria-label={`Reset ${label}`}
                     onClick={() =>
-                      onLookChange(resetOverrideStyles(look, definition.id, override.when ?? {}))
+                      onLookChange(removeOverride(look, definition.id, override.when ?? {}))
                     }
                     className="ms:text-[11px] ms:text-neutral-500 ms:hover:text-neutral-900"
                   >

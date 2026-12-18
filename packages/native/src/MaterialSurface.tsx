@@ -65,7 +65,29 @@ function TiltSource({ target }: { target: SharedValue<LightDirection | null> }) 
  * The light follows the phone's tilt and drifts slowly on its own.
  */
 export function MaterialSurface(props: MaterialSurfaceProps) {
-  const { children, style, paused = false, time, light: forcedLight } = props;
+  const { children, style } = props;
+  const params = useEffectParams(materialSurface, props);
+  const { tokens } = useMihawkTheme();
+  const radius = resolveRadius(params.radius, tokens);
+  return (
+    <View style={[styles.root, { borderRadius: radius }, style]}>
+      <MaterialSurfaceLayer {...props} />
+      {children}
+    </View>
+  );
+}
+
+export type MaterialSurfaceLayerProps = Omit<MaterialSurfaceProps, "children" | "style"> & {
+  /** Corner radius in pixels, over the `radius` setting (a component's own radius). */
+  cornerRadius?: number | undefined;
+};
+
+/**
+ * The surface alone, filling its parent view: put it first, behind the content. Used by
+ * MaterialSurface and by base components that a look gives a material surface.
+ */
+export function MaterialSurfaceLayer(props: MaterialSurfaceLayerProps) {
+  const { paused = false, time, light: forcedLight, cornerRadius } = props;
   const params = useEffectParams(materialSurface, props);
   const { tokens, mode } = useMihawkTheme();
   const reducedMotion = useReducedMotion();
@@ -78,7 +100,7 @@ export function MaterialSurface(props: MaterialSurfaceProps) {
   };
 
   const tint = resolveColor(params.tint, tokens, mode);
-  const radius = resolveRadius(params.radius, tokens);
+  const radius = cornerRadius ?? resolveRadius(params.radius, tokens);
   const motion = useMemo(
     () => ({
       material: params.material,
@@ -133,7 +155,7 @@ export function MaterialSurface(props: MaterialSurfaceProps) {
   });
 
   return (
-    <View style={[styles.root, { borderRadius: radius }, style]} onLayout={onLayout}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={onLayout}>
       {running && !reducedMotion && !forcedLight && params.response > 0 && (
         <TiltSource target={tilt} />
       )}
@@ -144,7 +166,6 @@ export function MaterialSurface(props: MaterialSurfaceProps) {
           </Fill>
         </Canvas>
       )}
-      {children}
     </View>
   );
 }

@@ -5,6 +5,7 @@ import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useControlled } from "./controlled";
 import { textStyle, viewStyle } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ChipProps = ChipOptions &
@@ -31,7 +32,9 @@ export function Chip({
   ...rest
 }: ChipProps) {
   const [on, setOn] = useControlled(selected, defaultSelected, onSelectedChange);
-  const parts = useComponentParts(chip, chipVariant({ selected: on }));
+  const effectsVariant = chipVariant({ selected: on });
+  const parts = useComponentParts(chip, effectsVariant);
+  const effects = useComponentEffects(chip, effectsVariant, parts);
   const iconColor = parts.icon.color ?? "#000000";
   const iconSize = parts.icon.iconSize ?? 18;
 
@@ -54,6 +57,7 @@ export function Chip({
     >
       {({ pressed }) => (
         <>
+          {effects.under}
           {pressed && !disabled && (
             <View
               pointerEvents="none"
@@ -75,6 +79,7 @@ export function Chip({
           <Text style={textStyle(parts.label)} numberOfLines={1}>
             {label}
           </Text>
+          {effects.over({ pressed })}
         </>
       )}
     </Pressable>

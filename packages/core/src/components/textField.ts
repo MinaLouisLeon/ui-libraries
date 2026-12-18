@@ -4,6 +4,7 @@ import { defineComponent } from "./component";
 /** mihawk-design kit's Text field (cmp_text_field): a label, an input box and helper text. */
 export const textField = defineComponent({
   id: "text-field",
+  effectPart: "box",
   name: "Text field",
   description: "A one-line text input with a label and optional helper or error text.",
   kitId: "cmp_text_field",

@@ -8,7 +8,7 @@ import {
   resolveStops,
 } from "@mihawksolutions/core";
 import type { CSSProperties, ReactNode } from "react";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { conicGradient } from "./gradient";
 import { useMihawkTheme } from "./theme";
 import { useEffectParams } from "./useEffectParams";
@@ -35,16 +35,47 @@ const ringMask: CSSProperties = {
 
 /** Wraps any element and draws a light along its edge. */
 export function EdgeLight(props: EdgeLightProps) {
-  const { children, className, style, paused = false, time, engaged: forced } = props;
+  const { children, className, style } = props;
+  const params = useEffectParams(edgeLight, props);
+  const { tokens } = useMihawkTheme();
+  const radius = resolveRadius(params.radius, tokens);
+  return (
+    <div
+      data-mihawk-effect="edge-light"
+      className={className}
+      style={{ position: "relative", display: "inline-block", borderRadius: radius, ...style }}
+    >
+      {children}
+      <EdgeLightLayers {...props} />
+    </div>
+  );
+}
+
+export type EdgeLightLayersProps = Omit<EdgeLightProps, "children" | "className" | "style"> & {
+  /** Corner radius in pixels, over the `radius` setting (a component's own radius). */
+  cornerRadius?: number | undefined;
+};
+
+/**
+ * The light alone, drawn over its parent element, which must be positioned. The trigger listens
+ * on the component the parent belongs to (a checkbox's light is drawn round its box, but focus
+ * goes to its hidden input), or on the parent itself. Used by EdgeLight and by base components
+ * that a look gives an edge light.
+ */
+export function EdgeLightLayers(props: EdgeLightLayersProps) {
+  const { paused = false, time, engaged: forced, cornerRadius } = props;
   const params = useEffectParams(edgeLight, props);
   const { tokens, mode } = useMihawkTheme();
   const reducedMotion = useReducedMotion();
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const hostRef = useRef<HTMLElement | null>(null);
   const ringRef = useRef<HTMLSpanElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
   const glowRingRef = useRef<HTMLSpanElement>(null);
-  const onScreen = useOnScreen(rootRef);
+  useLayoutEffect(() => {
+    hostRef.current = ringRef.current?.parentElement ?? null;
+  }, []);
+  const onScreen = useOnScreen(hostRef);
 
   // How engaged the trigger is (0–1), eased towards its target in the frame loop.
   const [interacting, setInteracting] = useState(false);
@@ -55,7 +86,7 @@ export function EdgeLight(props: EdgeLightProps) {
     () => resolveStops(params.color, tokens, mode),
     [params.color, tokens, mode],
   );
-  const radius = resolveRadius(params.radius, tokens);
+  const radius = cornerRadius ?? resolveRadius(params.radius, tokens);
 
   const draw = useCallback(
     (timeMs: number) => {
@@ -88,23 +119,37 @@ export function EdgeLight(props: EdgeLightProps) {
     draw(time ?? timeRef.current);
   }, [draw, time, target, timeRef]);
 
+  // The trigger, on the whole component (focus events bubble from what is inside it).
   const trigger = params.trigger;
-  const handlers =
-    forced !== undefined || trigger === "always"
-      ? {}
-      : trigger === "hover"
-        ? {
-            onPointerEnter: () => setInteracting(true),
-            onPointerLeave: () => setInteracting(false),
-          }
+  useEffect(() => {
+    const parent = hostRef.current;
+    const host = parent?.closest("[data-mihawk-component], [data-mihawk-effect]") ?? parent;
+    if (!host || forced !== undefined || trigger === "always") return;
+    const on = () => setInteracting(true);
+    const off = () => setInteracting(false);
+    const events: [string, () => void][] =
+      trigger === "hover"
+        ? [
+            ["pointerenter", on],
+            ["pointerleave", off],
+          ]
         : trigger === "focus"
-          ? { onFocus: () => setInteracting(true), onBlur: () => setInteracting(false) }
-          : {
-              onPointerDown: () => setInteracting(true),
-              onPointerUp: () => setInteracting(false),
-              onPointerLeave: () => setInteracting(false),
-              onPointerCancel: () => setInteracting(false),
-            };
+          ? [
+              ["focusin", on],
+              ["focusout", off],
+            ]
+          : [
+              ["pointerdown", on],
+              ["pointerup", off],
+              ["pointerleave", off],
+              ["pointercancel", off],
+            ];
+    for (const [name, listener] of events) host.addEventListener(name, listener);
+    return () => {
+      for (const [name, listener] of events) host.removeEventListener(name, listener);
+      setInteracting(false);
+    };
+  }, [trigger, forced]);
 
   const layer: CSSProperties = {
     position: "absolute",
@@ -115,18 +160,12 @@ export function EdgeLight(props: EdgeLightProps) {
   };
 
   return (
-    <div
-      ref={rootRef}
-      data-mihawk-effect="edge-light"
-      className={className}
-      style={{ position: "relative", display: "inline-block", borderRadius: radius, ...style }}
-      {...handlers}
-    >
-      {children}
+    <>
       {params.glow > 0 && (
         <span
           ref={glowRef}
           aria-hidden
+          data-mihawk-layer="edge-light"
           style={{ ...layer, filter: `blur(${params.glow}px)`, opacity: 0 }}
         >
           <span
@@ -138,8 +177,9 @@ export function EdgeLight(props: EdgeLightProps) {
       <span
         ref={ringRef}
         aria-hidden
+        data-mihawk-layer="edge-light"
         style={{ ...layer, padding: params.width, opacity: 0, ...ringMask }}
       />
-    </div>
+    </>
   );
 }

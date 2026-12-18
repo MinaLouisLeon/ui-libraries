@@ -3,6 +3,7 @@ import { avatar, avatarVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes } from "react";
 import { useState } from "react";
 import { partCss } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type AvatarProps = AvatarOptions &
@@ -20,7 +21,9 @@ export type AvatarProps = AvatarOptions &
  * no picture or it fails to load. Screen readers hear it as one image named by `label`.
  */
 export function Avatar({ size, initials, image, label, style, ...rest }: AvatarProps) {
-  const parts = useComponentParts(avatar, avatarVariant({ size }));
+  const variantValues = avatarVariant({ size });
+  const parts = useComponentParts(avatar, variantValues);
+  const effects = useComponentEffects(avatar, variantValues, parts);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const showImage = image !== undefined && failed !== image;
 
@@ -31,6 +34,7 @@ export function Avatar({ size, initials, image, label, style, ...rest }: AvatarP
       aria-label={label ?? initials}
       data-mihawk-component="avatar"
       style={{
+        ...effects.hostStyle,
         position: "relative",
         boxSizing: "border-box",
         display: "inline-flex",
@@ -61,6 +65,7 @@ export function Avatar({ size, initials, image, label, style, ...rest }: AvatarP
           }}
         />
       )}
+      {effects.layers}
     </span>
   );
 }

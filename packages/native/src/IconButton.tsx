@@ -5,6 +5,7 @@ import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Glyph } from "./Glyph";
 import { viewStyle } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type IconButtonProps = IconButtonOptions &
@@ -18,7 +19,9 @@ export type IconButtonProps = IconButtonOptions &
 
 /** mihawk-design kit's Icon button: a round Pressable named by `label`. */
 export function IconButton({ kind, disabled, label, icon, style, ...rest }: IconButtonProps) {
-  const parts = useComponentParts(iconButton, iconButtonVariant({ kind }));
+  const effectsVariant = iconButtonVariant({ kind });
+  const parts = useComponentParts(iconButton, effectsVariant);
+  const effects = useComponentEffects(iconButton, effectsVariant, parts);
   const color = parts.icon.color ?? "#000000";
   const size = parts.icon.iconSize ?? 18;
 
@@ -38,6 +41,7 @@ export function IconButton({ kind, disabled, label, icon, style, ...rest }: Icon
     >
       {({ pressed }) => (
         <>
+          {effects.under}
           {pressed && !disabled && (
             <View
               pointerEvents="none"
@@ -54,6 +58,7 @@ export function IconButton({ kind, disabled, label, icon, style, ...rest }: Icon
               {typeof icon === "function" ? icon(color, size) : icon}
             </View>
           )}
+          {effects.over({ pressed })}
         </>
       )}
     </Pressable>

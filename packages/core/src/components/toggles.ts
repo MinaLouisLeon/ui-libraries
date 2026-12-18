@@ -10,6 +10,7 @@ const label = { color: "$color.text", typography: "$typography.body.md" } as con
 
 export const checkbox = defineComponent({
   id: "checkbox",
+  effectPart: "box",
   name: "Checkbox",
   description: "A square box that shows a check mark when on, with a label.",
   kitId: "cmp_checkbox",
@@ -48,6 +49,7 @@ function trackSize(kitId: string): [number, number] {
 
 export const switchControl = defineComponent({
   id: "switch",
+  effectPart: "track",
   name: "Switch",
   description: "An on/off switch: a knob that slides along a track, after a label.",
   kitId: "cmp_switch",
@@ -87,6 +89,7 @@ export const switchControl = defineComponent({
 
 export const radio = defineComponent({
   id: "radio",
+  effectPart: "outer",
   name: "Radio",
   description: "A round button for picking one of several options, with a label.",
   kitId: "cmp_radio",

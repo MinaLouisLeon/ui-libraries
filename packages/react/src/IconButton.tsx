@@ -6,6 +6,7 @@ import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type IconButtonProps = IconButtonOptions &
@@ -34,7 +35,9 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(iconButton, iconButtonVariant({ kind }));
+  const variantValues = iconButtonVariant({ kind });
+  const parts = useComponentParts(iconButton, variantValues);
+  const effects = useComponentEffects(iconButton, variantValues, parts);
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,
@@ -56,6 +59,7 @@ export function IconButton({
       title={title ?? label}
       data-mihawk-component="icon-button"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "inline-flex",
         alignItems: "center",
@@ -78,6 +82,7 @@ export function IconButton({
           {icon}
         </IconSlot>
       )}
+      {effects.layers}
     </button>
   );
 }

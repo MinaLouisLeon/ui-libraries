@@ -19,6 +19,7 @@ import Animated, {
 import { useControlled } from "./controlled";
 import { Glyph } from "./Glyph";
 import { textStyle, viewStyle } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 /** How long the switch's knob takes to slide. */
@@ -48,7 +49,9 @@ export function Checkbox({
   ...rest
 }: CheckboxProps) {
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = useComponentParts(checkbox, toggleVariant({ checked: on }));
+  const effectsVariant = toggleVariant({ checked: on });
+  const parts = useComponentParts(checkbox, effectsVariant);
+  const effects = useComponentEffects(checkbox, effectsVariant, parts);
 
   return (
     <Pressable
@@ -64,6 +67,7 @@ export function Checkbox({
       style={[row, viewStyle(parts.root), disabled ? { opacity: DISABLED_OPACITY } : null, style]}
     >
       <View style={[{ alignItems: "center", justifyContent: "center" }, viewStyle(parts.box)]}>
+        {effects.under}
         {parts.check.visible !== false && parts.check.icon && (
           <Glyph
             role={parts.check.icon}
@@ -71,6 +75,7 @@ export function Checkbox({
             color={parts.check.color ?? "#ffffff"}
           />
         )}
+        {effects.over()}
       </View>
       {label !== undefined && <Text style={textStyle(parts.label)}>{label}</Text>}
     </Pressable>
@@ -94,7 +99,9 @@ export function Switch({
   ...rest
 }: SwitchProps) {
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = useComponentParts(switchControl, toggleVariant({ checked: on }));
+  const effectsVariant = toggleVariant({ checked: on });
+  const parts = useComponentParts(switchControl, effectsVariant);
+  const effects = useComponentEffects(switchControl, effectsVariant, parts);
   const reducedMotion = useReducedMotion();
   const { x = 0, y = 0, ...knob } = parts.knob;
   const start = useSharedValue(x);
@@ -120,7 +127,9 @@ export function Switch({
         <Text style={[{ flexShrink: 1 }, textStyle(parts.label)]}>{label}</Text>
       )}
       <View style={viewStyle(parts.track)}>
+        {effects.under}
         <Animated.View style={[{ position: "absolute", top: y }, viewStyle(knob), slide]} />
+        {effects.over()}
       </View>
     </Pressable>
   );
@@ -188,7 +197,9 @@ export function Radio({ value, checked, disabled, label, style, onPress, ...rest
   const group = useContext(GroupContext);
   const on = checked ?? group?.value === value;
   const off = Boolean(disabled ?? group?.disabled);
-  const parts = useComponentParts(radio, toggleVariant({ checked: on }));
+  const effectsVariant = toggleVariant({ checked: on });
+  const parts = useComponentParts(radio, effectsVariant);
+  const effects = useComponentEffects(radio, effectsVariant, parts);
 
   return (
     <Pressable
@@ -204,7 +215,9 @@ export function Radio({ value, checked, disabled, label, style, onPress, ...rest
       style={[row, viewStyle(parts.root), off ? { opacity: DISABLED_OPACITY } : null, style]}
     >
       <View style={[{ alignItems: "center", justifyContent: "center" }, viewStyle(parts.outer)]}>
+        {effects.under}
         {parts.dot.visible !== false && <View style={viewStyle(parts.dot)} />}
+        {effects.over()}
       </View>
       {label !== undefined && <Text style={textStyle(parts.label)}>{label}</Text>}
     </Pressable>

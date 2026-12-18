@@ -142,6 +142,7 @@ describe("Component page", () => {
           projectTokens={undefined}
           look={emptyLook()}
           onLookChange={() => {}}
+          registry={registry}
         />,
       );
       expect(
@@ -218,5 +219,58 @@ describe("Component styles panel", () => {
     expect(panel().getByRole("list", { name: "Changes in this look" }).textContent).toContain(
       "every variant",
     );
+  });
+
+  const layersIn = (label: string, effect: string) =>
+    sample(label).querySelectorAll(`[data-mihawk-layer="${effect}"]`);
+
+  it("puts effects on the chosen variants, sets them up and takes them off", async () => {
+    await renderStudio("/component/button");
+    fireEvent.change(panel().getByRole("combobox", { name: "kind" }), {
+      target: { value: "primary" },
+    });
+    fireEvent.change(panel().getByRole("combobox", { name: "Add an effect" }), {
+      target: { value: "edge-light" },
+    });
+    await waitFor(() => expect(layersIn("primary · md · default", "edge-light").length).toBe(2));
+    expect(layersIn("primary · sm · disabled", "edge-light").length).toBe(2);
+    expect(layersIn("secondary · md · default", "edge-light").length).toBe(0);
+
+    // Glow 0 draws the ring alone. The corner radius isn't offered: it follows the button.
+    const edge = within(panel().getByRole("region", { name: "Edge light" }));
+    expect(edge.queryByLabelText("Radius")).toBeNull();
+    fireEvent.change(edge.getByRole("spinbutton", { name: /glow/i }), { target: { value: "0" } });
+    await waitFor(() => expect(layersIn("primary · md · default", "edge-light").length).toBe(1));
+    expect(edge.getByRole("button", { name: "Reset Edge light Glow" })).toBeTruthy();
+    expect(panel().getByRole("list", { name: "Changes in this look" }).textContent).toContain(
+      "Edge light",
+    );
+
+    fireEvent.click(edge.getByRole("button", { name: "Remove Edge light" }));
+    await waitFor(() => expect(layersIn("primary · md · default", "edge-light").length).toBe(0));
+    expect(panel().getByText("None yet.")).toBeTruthy();
+  });
+
+  it("draws a material surface on all sixteen buttons from one WebGL context", async () => {
+    await renderStudio("/component/button");
+    fireEvent.change(panel().getByRole("combobox", { name: "Add an effect" }), {
+      target: { value: "material-surface" },
+    });
+    await waitFor(() => {
+      const surfaces = document.querySelectorAll<HTMLElement>(
+        '[aria-label="Variants"] [data-mihawk-layer="material-surface"]',
+      );
+      expect(surfaces).toHaveLength(16);
+      for (const surface of surfaces) expect(surface.dataset["renderer"]).toBe("webgl");
+    });
+  });
+
+  it("keeps tab bar effects on the whole bar", async () => {
+    await renderStudio("/component/tab-bar");
+    fireEvent.change(panel().getByRole("combobox", { name: "active" }), {
+      target: { value: "second" },
+    });
+    expect(panel().getByText(/Effects go round the whole tab bar/)).toBeTruthy();
+    expect(panel().queryByRole("combobox", { name: "Add an effect" })).toBeNull();
   });
 });

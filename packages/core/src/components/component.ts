@@ -1,5 +1,5 @@
 import type { Platform } from "../effect";
-import type { LookFile } from "../look/schema";
+import type { EffectUse, LookFile } from "../look/schema";
 import type { IconRole } from "./icons";
 import type { KitId, KitMetrics } from "./kit";
 import { DEFAULT_KIT } from "./kit";
@@ -80,6 +80,11 @@ export type ComponentDefinition<A extends VariantAxes = VariantAxes, P extends s
   /** The styles for a kit: kits share token names and differ only in a few measurements. */
   readonly build: (kit: KitMetrics) => ComponentStyles<A, P>;
   readonly platforms: readonly Platform[];
+  /**
+   * The part a look's effects go around (`"root"` when absent): the visible control, where the
+   * root also holds a label, e.g. a text field's box or a switch's track.
+   */
+  readonly effectPart?: NoInfer<P>;
 };
 
 /** A base style per part, and overrides applied when the variant matches, in order. */
@@ -134,6 +139,29 @@ export function componentParts<A extends VariantAxes, P extends string>(
     apply(override.when ?? {}, override.parts ?? {});
   }
   return parts;
+}
+
+/**
+ * The effects a look puts on one variant of a base component: those of every override whose
+ * `when` matches, in file order. An effect named by more than one matching override is drawn
+ * once, where it first appears, with the later overrides' settings over the earlier ones (so a
+ * narrower `when` listed later can tune it). Pass a look that `validateLook` accepted.
+ */
+export function componentEffects<A extends VariantAxes, P extends string>(
+  definition: ComponentDefinition<A, P>,
+  variant: Partial<Variant<A>> = {},
+  look?: LookFile,
+): EffectUse[] {
+  const full = { ...definition.defaults, ...variant } as Record<string, string>;
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const override of look?.components[definition.id]?.overrides ?? []) {
+    const when = override.when ?? {};
+    if (!Object.entries(when).every(([axis, value]) => full[axis] === value)) continue;
+    for (const use of override.effects ?? []) {
+      byId.set(use.effect, { ...byId.get(use.effect), ...use.params });
+    }
+  }
+  return [...byId].map(([effect, params]) => ({ effect, params }));
 }
 
 /** A part's style with every token resolved: raw colours and pixels, ready for CSS or RN. */

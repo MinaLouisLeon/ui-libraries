@@ -5,6 +5,7 @@ import { IconSlot } from "./Button";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
@@ -19,13 +20,16 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
  * its parent, with the app's name over its items. It draws the same in the phone kits.
  */
 export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
-  const parts = useComponentParts(sidebar, sidebarVariant());
+  const variantValues = sidebarVariant();
+  const parts = useComponentParts(sidebar, variantValues);
+  const effects = useComponentEffects(sidebar, variantValues, parts);
   return (
     <nav
       aria-label={title}
       {...rest}
       data-mihawk-component="sidebar"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
@@ -37,6 +41,7 @@ export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
     >
       <div style={partCss(parts.title)}>{title}</div>
       {children}
+      {effects.layers}
     </nav>
   );
 }
@@ -72,7 +77,9 @@ export function SidebarItem({
   ...rest
 }: SidebarItemProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(sidebarItem, sidebarItemVariant({ active }));
+  const variantValues = sidebarItemVariant({ active });
+  const parts = useComponentParts(sidebarItem, variantValues);
+  const itemEffects = useComponentEffects(sidebarItem, variantValues, parts);
   const { handlers, feedback } = useInteraction<HTMLElement>({
     onFocus,
     onBlur,
@@ -83,6 +90,7 @@ export function SidebarItem({
   });
 
   const rootStyle: CSSProperties = {
+    ...itemEffects.hostStyle,
     boxSizing: "border-box",
     display: "flex",
     flexDirection: "row",
@@ -105,6 +113,7 @@ export function SidebarItem({
         </IconSlot>
       )}
       <span style={{ flex: "1 1 0", minWidth: 0, ...partCss(parts.label) }}>{label}</span>
+      {itemEffects.layers}
     </>
   );
   const shared = {

@@ -5,6 +5,7 @@ import type { StyleProp, TextInputProps, ViewStyle } from "react-native";
 import { Text, TextInput, View } from "react-native";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type TextFieldProps = TextFieldOptions &
@@ -31,7 +32,9 @@ export function TextField({
   ...input
 }: TextFieldProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(textField, textFieldVariant({ error, disabled }));
+  const effectsVariant = textFieldVariant({ error, disabled });
+  const parts = useComponentParts(textField, effectsVariant);
+  const effects = useComponentEffects(textField, effectsVariant, parts);
   const [focused, setFocused] = useState(false);
   const message = typeof error === "string" && error !== "" ? error : helper;
   const invalid = Boolean(error) && !disabled;
@@ -46,6 +49,7 @@ export function TextField({
         {label}
       </Text>
       <View style={[{ flexDirection: "row", alignItems: "center" }, box]}>
+        {effects.under}
         <TextInput
           placeholderTextColor={resolveColor("$color.textMuted", tokens, mode)}
           {...input}
@@ -63,6 +67,7 @@ export function TextField({
           }}
           style={[{ flex: 1, padding: 0, margin: 0 }, textStyle(parts.input)]}
         />
+        {effects.over()}
       </View>
       {message ? (
         <Text style={textStyle(parts.helper)} importantForAccessibility="no">

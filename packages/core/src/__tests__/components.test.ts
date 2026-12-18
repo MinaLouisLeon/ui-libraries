@@ -13,8 +13,11 @@ import {
   KITS,
   KIT_TOKENS,
   Tokens,
+  builtInEffects,
   button,
   card,
+  componentEffects,
+  createRegistry,
   componentParts,
   fontFamilies,
   resolveComponent,
@@ -22,6 +25,7 @@ import {
   resolveSpacing,
   resolveTypography,
   textField,
+  validateLook,
 } from "../index";
 
 // The fixtures are the component, token and icon files of mihawk-design's three starter kits,
@@ -279,6 +283,48 @@ describe("looks restyle components", () => {
     expect(bar.active.label.color).toBe(resolveColor("$color.danger", DEFAULT_TOKENS, "light"));
     expect(bar.inactive.label.color).toBe(
       resolveColor("$color.textMuted", DEFAULT_TOKENS, "light"),
+    );
+  });
+});
+
+describe("looks put effects on components", () => {
+  const look: LookFile = {
+    lookVersion: 2,
+    name: "Effects",
+    components: {
+      button: {
+        overrides: [
+          { when: { kind: "primary" }, effects: [{ effect: "edge-light", params: { width: 2 } }] },
+          { when: { kind: "ghost" }, effects: [{ effect: "material-surface" }] },
+          {
+            when: { kind: "primary", size: "sm" },
+            effects: [
+              { effect: "material-surface", params: { material: "glass" } },
+              { effect: "edge-light", params: { glow: 0 } },
+            ],
+          },
+        ],
+      },
+    },
+  };
+
+  it("collects the matching overrides' effects, once each, later settings winning", () => {
+    expect(componentEffects(button, { kind: "primary" }, look)).toEqual([
+      { effect: "edge-light", params: { width: 2 } },
+    ]);
+    expect(componentEffects(button, { kind: "primary", size: "sm" }, look)).toEqual([
+      { effect: "edge-light", params: { width: 2, glow: 0 } },
+      { effect: "material-surface", params: { material: "glass" } },
+    ]);
+    expect(componentEffects(button, { kind: "secondary" }, look)).toEqual([]);
+    expect(componentEffects(button, { kind: "primary" })).toEqual([]);
+  });
+
+  it("merges the same way in a look that validateLook accepted", () => {
+    const validated = validateLook(look, createRegistry(builtInEffects));
+    if (!validated.ok) throw new Error(JSON.stringify(validated.issues));
+    expect(componentEffects(button, { kind: "primary", size: "sm" }, validated.look)).toEqual(
+      componentEffects(button, { kind: "primary", size: "sm" }, look),
     );
   });
 });

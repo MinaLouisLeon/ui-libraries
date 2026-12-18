@@ -1,4 +1,5 @@
-import { MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
+import type { LookFile } from "@mihawksolutions/core";
+import { LOOK_VERSION, MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
 import {
   Avatar,
   Badge,
@@ -166,6 +167,51 @@ function BaseDemo() {
   );
 }
 
+const EFFECTS_LOOK: LookFile = {
+  lookVersion: LOOK_VERSION,
+  name: "Effects",
+  components: {
+    button: {
+      overrides: [
+        { when: { kind: "primary" }, effects: [{ effect: "edge-light", params: { glow: 8 } }] },
+        {
+          when: { kind: "secondary" },
+          effects: [{ effect: "material-surface", params: { material: "holo" } }],
+        },
+        {
+          when: { kind: "ghost" },
+          effects: [{ effect: "edge-light", params: { trigger: "press" } }],
+        },
+      ],
+    },
+    "text-field": {
+      overrides: [{ effects: [{ effect: "edge-light", params: { mode: "breathe" } }] }],
+    },
+    card: {
+      overrides: [{ effects: [{ effect: "material-surface", params: { material: "frosted" } }] }],
+    },
+  },
+};
+
+/** A look that puts effects on base components: they take each component's own corners. */
+function LookEffectsDemo() {
+  return (
+    <MihawkThemeProvider look={EFFECTS_LOOK} kit={Platform.OS === "ios" ? "ios" : "material"}>
+      <View style={styles.base}>
+        <View style={styles.wrap}>
+          <Button label="Edge light" />
+          <Button kind="secondary" label="Holo surface" />
+          <Button kind="ghost" label="Lit while pressed" />
+        </View>
+        <TextField label="Breathing field" />
+        <Card>
+          <Text>Frosted card</Text>
+        </Card>
+      </View>
+    </MihawkThemeProvider>
+  );
+}
+
 /** Steps through every state so the morphs can be seen. */
 function ThinkingDemo() {
   const [index, setIndex] = useState(0);
@@ -198,6 +244,8 @@ export default function App() {
       <ScrollView contentContainerStyle={styles.root}>
         <Text style={styles.title}>Base components</Text>
         <BaseDemo />
+        <Text style={styles.title}>Effects from a look</Text>
+        <LookEffectsDemo />
         <Text style={styles.title}>Edge light</Text>
         <EdgeLight radius={12} width={2} glow={10}>
           <DemoCard label="travel" />

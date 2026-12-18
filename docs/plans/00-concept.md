@@ -512,7 +512,7 @@ import it later.
   1. **Show** (PR 1): every base component in the Studio, live.
   2. **Edit** (PR 2): a look can restyle components, the library applies it on both platforms, and the
      Studio edits it.
-  3. **Effects on components:** a look attaches effects (Edge light, Material surface, …) to
+  3. **Effects on components** (PR 3): a look attaches effects (Edge light, Material surface, …) to
      component variants, applied on both platforms and edited in the Studio.
 - **Variant entries in looks (decided for PRs 2 and 3):** a look file names a variant the way
   mihawk-design's kit files do: with a `when` object of axis values, e.g.
@@ -589,6 +589,48 @@ import it later.
   retaken: the stage is narrower beside the panel. Native: typecheck with parity. Not yet run
   on a phone.
 
+**Components in the Studio, PR 3: effects on components** (done):
+- **Format:** no change. An override's `effects` (already in format 2) now draw. Only wrapper
+  effects can go there (Edge light, Material surface); validation names the allowed ones.
+  `validateLook` checks their settings but keeps them as written (presets still get their
+  defaults filled), so overrides merge the same way in the Studio and in apps.
+- **Several matching overrides:** each effect is drawn once, where it first appears, with the
+  settings of later matching overrides over earlier ones. So a narrow `when` listed after a
+  broad one can tune the same effect, and different effects stack.
+- **Where they draw:** as layers inside the component's own element, so the component keeps
+  its element, its box and its layout (no wrapper). Material surface draws behind the content
+  and over the component's own fill; Edge light draws over it.
+  - The element is the definition's new `effectPart` (the root when absent): the text field's
+    box, the checkbox's box, the radio's ring and the switch's track, where the root also
+    holds a label.
+  - The corner radius always follows that part, whatever the effect's `radius` setting (a look
+    validated with defaults always has one). The Studio doesn't offer it.
+  - Tab bar: effects go round the whole bar, so a `when` with effects can't name `active`.
+  - Dialog: inside the panel (the `<dialog>` on web), which stays fixed or absolute.
+  - Effects that aren't built in (an app's own wrapper effect in its registry) are skipped by
+    the components.
+- **Triggers:** web follows the whole component (hover, focus anywhere inside it, press), even
+  where the light is drawn round a part of it (a checkbox's box). Native: "press"
+  follows the press on pressable components (Button, Chip, Icon button, pressable List item,
+  Sidebar item); phones have no hover or focus ring, so those stay unlit, as with EdgeLight.
+- **Library:** `EdgeLight` and `MaterialSurface` are split, on both platforms, into the wrapper
+  and an internal layer component (`EdgeLightLayers`, `MaterialSurfaceLayer`, not exported). The
+  wrappers work as before. Every component draws its look's effects through
+  `useComponentEffects`. For still frames (screenshots), `MihawkMotionProvider` with
+  `reducedMotion` and `timeScale={0}` holds them.
+- **Studio:** the styles panel has an **Effects** section for the chosen variants: add a
+  wrapper effect, edit its settings with the inspector's controls (only changed settings are
+  stored), reset a setting, remove the effect. **Changes in this look** lists effects too, and
+  its Reset now removes the whole entry, styles and effects.
+- Checks: core tests (matching and merging, also after `validateLook`, wrapper-only and tab bar
+  validation); React browser
+  tests (layers inside the component with the same box, only the named variants, built-in
+  only, the component's radius in the Material kit, focus trigger, a checkbox lit by its hidden
+  input's focus, text field box and dialog panel) and a screenshot of a holographic surface and an edge light on buttons; Studio unit
+  tests for the effect operations and browser tests for the section (add, set, remove; sixteen
+  surfaces on one WebGL context; the tab bar note). Native: typecheck, a preview section and
+  the Android bundle. Not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -637,6 +679,8 @@ Rules:
 - Values may be tokens (`$color.primary`) or raw values.
 - `overrides` are for base components (checked against their axes and parts); `presets` are for
   effect components.
+- An override's `effects` must be wrapper effects; they draw on the component with its own
+  corner radius (see §3.4, PR 3).
 - `lookVersion` is bumped and a migration added whenever the format changes. This is the same
   process mihawk-design uses for `schemaVersion`.
 
@@ -646,7 +690,7 @@ Rules:
 
 1. **Gallery**: every component and effect as a live tile, filtered by kind. Effects and base
    components have their own tabs, and each component has a page with all its variants and a
-   panel that edits the open look's styles for it.
+   panel that edits the open look's styles and effects for it.
 2. **Editor**: one component, large, in the middle:
    - **Inspector** (right): controls generated from the zod schema (slider for a number with
      min/max, dropdown for an enum, colour picker that offers tokens first, toggle for a boolean).
@@ -726,7 +770,7 @@ the workspace. Because they will be public, from the start:
 4. **Looks**: save, load and export look files; import tokens.json; compare view.
 5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
    Done: all 18 of mihawk-design's kit components (5a–5d).
-   Then: components in the Studio (show, edit, effects on components), before step 6.
+   Then: components in the Studio (show, edit, effects on components): done.
 6. **The remaining effects** from §3.2, one at a time.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.

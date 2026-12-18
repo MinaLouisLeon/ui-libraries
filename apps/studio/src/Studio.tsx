@@ -199,6 +199,7 @@ export function Studio(props: StudioProps) {
           projectTokens={projectTokens}
           look={look}
           onLookChange={setLook}
+          registry={registry}
         />
       );
     }

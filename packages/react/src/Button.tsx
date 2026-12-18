@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ButtonProps = ButtonOptions &
@@ -36,7 +37,9 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(button, buttonVariant({ kind, size, disabled }));
+  const variantValues = buttonVariant({ kind, size, disabled });
+  const parts = useComponentParts(button, variantValues);
+  const effects = useComponentEffects(button, variantValues, parts);
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,
@@ -47,6 +50,7 @@ export function Button({
   });
 
   const root: CSSProperties = {
+    ...effects.hostStyle,
     boxSizing: "border-box",
     display: "inline-flex",
     flexDirection: "row",
@@ -76,6 +80,7 @@ export function Button({
         </IconSlot>
       )}
       <span style={partCss(parts.label)}>{children ?? label}</span>
+      {effects.layers}
     </button>
   );
 }

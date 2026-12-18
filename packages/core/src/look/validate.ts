@@ -15,6 +15,7 @@ export type LookIssueCode =
   | "unsupported-version"
   | "migration-failed"
   | "unknown-effect"
+  | "not-a-wrapper"
   | "unknown-component"
   | "unknown-variant"
   | "unknown-part"
@@ -31,7 +32,10 @@ export type LookIssue = {
 export type LookValidation =
   | {
       ok: true;
-      /** The look with every effect's settings complete (defaults filled in). */
+      /**
+       * The look with every preset's settings complete (defaults filled in). Effects on
+       * components stay as written: they merge across overrides, and draw with the defaults.
+       */
       look: LookFile;
       migratedFrom: number | null;
     }
@@ -107,7 +111,8 @@ function checkOverride(
 
 /**
  * Checks a parsed look file (plain JSON) against the format and the registered effects.
- * Older files are migrated first. On success, every effect's settings have their defaults filled.
+ * Older files are migrated first. On success, every preset's settings have their defaults filled
+ * (effects on components keep only the settings written).
  */
 export function validateLook(raw: unknown, registry: EffectRegistry): LookValidation {
   const migrated = migrateLook(raw);
@@ -161,9 +166,18 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
       next.overrides = component.overrides.map((override, index) => {
         const at = [...overridesPath, index];
         if (definition) checkOverride(definition, override, at, issues);
+        if (definition?.id === "tab-bar" && override.effects && override.when?.["active"]) {
+          issues.push({
+            code: "unknown-variant",
+            path: [...at, "when", "active"],
+            message:
+              'Effects go round the whole tab bar, whichever tab is selected: leave "active" out of this "when"',
+          });
+        }
         const effects = override.effects?.map((use, effectIndex) => {
           const usePath = [...at, "effects", effectIndex];
-          if (!registry.has(use.effect)) {
+          const effect = registry.get(use.effect);
+          if (!effect) {
             issues.push({
               code: "unknown-effect",
               path: [...usePath, "effect"],
@@ -171,8 +185,22 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
             });
             return use;
           }
-          const params = checkParams(use.effect, use.params, [...usePath, "params"]);
-          return params ? { ...use, params } : use;
+          if (effect.kind !== "wrapper") {
+            const wrappers = registry
+              .list()
+              .filter((candidate) => candidate.kind === "wrapper")
+              .map((candidate) => candidate.id);
+            issues.push({
+              code: "not-a-wrapper",
+              path: [...usePath, "effect"],
+              message: `"${use.effect}" can't go on a component: only wrapper effects can (${wrappers.join(", ")})`,
+            });
+            return use;
+          }
+          // Checked, but kept as written: defaults filled in here would override an earlier
+          // matching entry's settings when they merge (see componentEffects).
+          checkParams(use.effect, use.params, [...usePath, "params"]);
+          return use;
         });
         return effects ? { ...override, effects } : override;
       });

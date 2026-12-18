@@ -27,13 +27,14 @@ const variant = (change: (look: any) => void): unknown => {
 };
 
 describe("validateLook", () => {
-  it("accepts the sample look file and fills in defaults", () => {
+  it("accepts the sample look file, filling in presets' defaults", () => {
     const result = validateLook(sample(), registry);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
+    // An override's effects stay as written, so they merge (see componentEffects).
     const effect = result.look.components.button?.overrides?.[0]?.effects?.[0];
-    expect(effect?.params).toEqual({ mode: "focus", color: "$color.primaryContainer", speed: 1 });
+    expect(effect?.params).toEqual({ mode: "focus", color: "$color.primaryContainer" });
 
     const presets = result.look.components["test-spinner"]?.presets;
     expect(presets?.default?.params).toEqual({ state: "idle", size: 32, speed: 1 });
@@ -48,9 +49,9 @@ describe("validateLook", () => {
     const result = validateLook(look, registry);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.look.components.button?.overrides?.[0]?.effects?.[0]?.params).toEqual(
-      testGlow.defaults,
-    );
+    expect(result.look.components.button?.overrides?.[0]?.effects?.[0]).toEqual({
+      effect: "test-glow",
+    });
   });
 
   it("rejects an unknown effect, with the exact path", () => {
@@ -160,6 +161,37 @@ describe("validateLook", () => {
       ["unknown-part", "components.tab-bar.overrides.0.parts.label2"],
     ]);
     expect(checked.issues[4]?.message).toMatch(/label1/);
+  });
+
+  it("puts only wrapper effects on components", () => {
+    const look = variant((l) => {
+      l.components.button.overrides.push({ effects: [{ effect: "test-spinner" }] });
+    });
+    const result = validateLook(look, registry);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.issues).toEqual([
+      {
+        code: "not-a-wrapper",
+        path: ["components", "button", "overrides", 2, "effects", 0, "effect"],
+        message: `"test-spinner" can't go on a component: only wrapper effects can (test-glow)`,
+      },
+    ]);
+  });
+
+  it("puts effects on the whole tab bar, not per selected tab", () => {
+    const look = variant((l) => {
+      l.components["tab-bar"] = {
+        overrides: [{ when: { active: "second" }, effects: [{ effect: "test-glow" }] }],
+      };
+    });
+    const result = validateLook(look, registry);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.issues.map(({ path }) => path.join("."))).toEqual([
+      "components.tab-bar.overrides.0.when.active",
+    ]);
+    expect(result.issues[0]?.message).toMatch(/whole tab bar/);
   });
 
   it("needs both a border's width and colour", () => {

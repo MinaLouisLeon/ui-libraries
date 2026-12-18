@@ -5,6 +5,7 @@ import { createContext, useContext, useId, useState } from "react";
 import { focusRingCss, useControlled } from "./interaction";
 import { partCss, toggleRoot, visuallyHidden } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 type Group = {
@@ -93,7 +94,9 @@ export function Radio({
   const group = useContext(GroupContext);
   const on = checked ?? group?.value === value;
   const off = Boolean(disabled ?? group?.disabled);
-  const parts = useComponentParts(radio, toggleVariant({ checked: on }));
+  const variantValues = toggleVariant({ checked: on });
+  const parts = useComponentParts(radio, variantValues);
+  const effects = useComponentEffects(radio, variantValues, parts);
   const [focusRing, setFocusRing] = useState(false);
 
   return (
@@ -127,6 +130,7 @@ export function Radio({
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          ...effects.hostStyle,
           ...partCss(parts.outer),
           ...(focusRing ? focusRingCss(tokens, mode) : {}),
         }}
@@ -134,6 +138,7 @@ export function Radio({
         {parts.dot.visible !== false && (
           <span style={{ display: "block", flexShrink: 0, ...partCss(parts.dot) }} />
         )}
+        {effects.layers}
       </span>
       {label !== undefined && <span style={partCss(parts.label)}>{label}</span>}
     </label>

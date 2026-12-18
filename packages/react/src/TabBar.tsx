@@ -1,5 +1,5 @@
 import type { TabBarOptions, TabParts } from "@mihawksolutions/core";
-import { resolveTabBar } from "@mihawksolutions/core";
+import { resolveTabBar, tabBar } from "@mihawksolutions/core";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { useRef } from "react";
 import { IconSlot } from "./Button";
@@ -7,6 +7,7 @@ import { Glyph } from "./Glyph";
 import { useControlled, useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 
 export type TabBarTab = {
   label: string;
@@ -42,6 +43,8 @@ export function TabBar({
   const [active, setActive] = useControlled(activeProp, defaultActive, onChange);
   const { tokens, mode, kit, look } = useMihawkTheme();
   const bar = resolveTabBar(tokens, mode, kit, look);
+  // Effects go round the whole bar, whichever tab is selected (a look can't name `active`).
+  const effects = useComponentEffects(tabBar, {}, { root: bar.root });
   const list = useRef<HTMLDivElement>(null);
   const top = bar.layout === "top";
 
@@ -78,6 +81,7 @@ export function TabBar({
       onKeyDown={keyDown}
       data-mihawk-component="tab-bar"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "row",
@@ -98,6 +102,7 @@ export function TabBar({
           onSelect={() => select(index)}
         />
       ))}
+      {effects.layers}
     </div>
   );
 }

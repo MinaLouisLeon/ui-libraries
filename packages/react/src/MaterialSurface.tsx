@@ -40,23 +40,64 @@ const FALLBACK: Record<Material, (tint: string) => string> = {
  * CSS look as fallback). The light follows the pointer and drifts slowly on its own.
  */
 export function MaterialSurface(props: MaterialSurfaceProps) {
-  const { children, className, style, paused = false, time, light: forcedLight } = props;
+  const { children, className, style } = props;
+  const params = useEffectParams(materialSurface, props);
+  const { tokens } = useMihawkTheme();
+  const radius = resolveRadius(params.radius, tokens);
+  const [renderer, setRenderer] = useState<"webgl" | "css">();
+  return (
+    <div
+      data-mihawk-effect="material-surface"
+      data-renderer={renderer}
+      className={className}
+      style={{
+        position: "relative",
+        display: "inline-block",
+        borderRadius: radius,
+        isolation: "isolate",
+        ...style,
+      }}
+    >
+      <MaterialSurfaceLayer {...props} onRenderer={setRenderer} />
+      {children}
+    </div>
+  );
+}
+
+export type MaterialSurfaceLayerProps = Omit<
+  MaterialSurfaceProps,
+  "children" | "className" | "style"
+> & {
+  /** Corner radius in pixels, over the `radius` setting (a component's own radius). */
+  cornerRadius?: number | undefined;
+  /** Told which renderer draws the surface, and again when that changes. */
+  onRenderer?: ((renderer: "webgl" | "css") => void) | undefined;
+};
+
+/**
+ * The surface alone, drawn behind its parent element's content. The parent must be positioned
+ * and isolated (`isolation: isolate`). Used by MaterialSurface and by base components that a look
+ * gives a material surface.
+ */
+export function MaterialSurfaceLayer(props: MaterialSurfaceLayerProps) {
+  const { paused = false, time, light: forcedLight, cornerRadius, onRenderer } = props;
   const params = useEffectParams(materialSurface, props);
   const { tokens, mode } = useMihawkTheme();
   const reducedMotion = useReducedMotion();
 
-  const rootRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLElement | null>(null);
+  const rootRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const onScreen = useOnScreen(rootRef);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [renderer] = useState(() => MaterialRenderer.get());
   const [gpu, setGpu] = useState(renderer !== null);
 
   const tint = resolveColor(params.tint, tokens, mode);
-  const radius = resolveRadius(params.radius, tokens);
+  const radius = cornerRadius ?? resolveRadius(params.radius, tokens);
 
   useLayoutEffect(() => {
-    const element = rootRef.current;
+    const element = layerRef.current?.parentElement;
+    rootRef.current = element ?? null;
     if (!element) return;
     const measure = () => {
       const { width, height } = element.getBoundingClientRect();
@@ -68,6 +109,8 @@ export function MaterialSurface(props: MaterialSurfaceProps) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  const onScreen = useOnScreen(rootRef);
+  useLayoutEffect(() => onRenderer?.(gpu ? "webgl" : "css"), [gpu, onRenderer]);
 
   // Pointer position relative to the surface (−1 to 1), or null when there is no pointer yet.
   const pointer = useRef<LightDirection | null>(null);
@@ -137,49 +180,39 @@ export function MaterialSurface(props: MaterialSurfaceProps) {
     draw(at, light.current);
   }, [draw, time, timeRef, forcedLight, params, reducedMotion]);
 
-  return (
-    <div
-      ref={rootRef}
-      data-mihawk-effect="material-surface"
-      data-renderer={gpu ? "webgl" : "css"}
-      className={className}
-      style={{
-        position: "relative",
-        display: "inline-block",
-        borderRadius: radius,
-        isolation: "isolate",
-        ...style,
+  const layer: CSSProperties = {
+    position: "absolute",
+    inset: 0,
+    width: "100%",
+    height: "100%",
+    borderRadius: radius,
+    zIndex: -1,
+    pointerEvents: "none",
+  };
+  return gpu ? (
+    <canvas
+      ref={(element) => {
+        canvasRef.current = element;
+        layerRef.current = element;
       }}
-    >
-      {gpu ? (
-        <canvas
-          ref={canvasRef}
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            borderRadius: radius,
-            zIndex: -1,
-            pointerEvents: "none",
-          }}
-        />
-      ) : (
-        <span
-          aria-hidden
-          style={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: radius,
-            zIndex: -1,
-            pointerEvents: "none",
-            background: FALLBACK[params.material](tint),
-            boxShadow: `inset 0 0 0 ${params.rim}px rgba(255, 255, 255, ${0.35 * params.reflection})`,
-          }}
-        />
-      )}
-      {children}
-    </div>
+      aria-hidden
+      data-mihawk-layer="material-surface"
+      data-renderer="webgl"
+      style={layer}
+    />
+  ) : (
+    <span
+      ref={(element) => {
+        layerRef.current = element;
+      }}
+      aria-hidden
+      data-mihawk-layer="material-surface"
+      data-renderer="css"
+      style={{
+        ...layer,
+        background: FALLBACK[params.material](tint),
+        boxShadow: `inset 0 0 0 ${params.rim}px rgba(255, 255, 255, ${0.35 * params.reflection})`,
+      }}
+    />
   );
 }

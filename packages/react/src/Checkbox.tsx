@@ -6,6 +6,7 @@ import { Glyph } from "./Glyph";
 import { focusRingCss, useControlled } from "./interaction";
 import { partCss, toggleRoot, visuallyHidden } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type CheckboxProps = CheckboxOptions &
@@ -38,7 +39,9 @@ export function Checkbox({
 }: CheckboxProps) {
   const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = useComponentParts(checkbox, toggleVariant({ checked: on }));
+  const variantValues = toggleVariant({ checked: on });
+  const parts = useComponentParts(checkbox, variantValues);
+  const effects = useComponentEffects(checkbox, variantValues, parts);
   const [focusRing, setFocusRing] = useState(false);
 
   return (
@@ -73,6 +76,7 @@ export function Checkbox({
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          ...effects.hostStyle,
           ...partCss(parts.box),
           ...(focusRing ? focusRingCss(tokens, mode) : {}),
         }}
@@ -84,6 +88,7 @@ export function Checkbox({
             color={parts.check.color ?? "currentColor"}
           />
         )}
+        {effects.layers}
       </span>
       {label !== undefined && <span style={partCss(parts.label)}>{label}</span>}
     </label>
