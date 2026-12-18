@@ -5,6 +5,7 @@ import type {
   LiquidGroupProps,
   MaterialSurfaceProps,
   RevealLoaderProps,
+  ScreenWaveProps,
   ThinkingIndicatorProps,
   VoiceGlowProps,
   VoiceRingProps,
@@ -15,6 +16,7 @@ import {
   LiquidItem,
   MaterialSurface,
   RevealLoader,
+  ScreenWave,
   ThinkingIndicator,
   VoiceGlow,
   VoiceRing,
@@ -222,5 +224,97 @@ export const RevealPreview: Preview = ({ params, paused, time, size }) => {
         }}
       />
     </RevealLoader>
+  );
+};
+
+const SAMPLE_SCREENS = [
+  { title: "Inbox", line: "3 new messages", tone: "#EFF6FF", align: "flex-start", action: "Open" },
+  {
+    title: "Message",
+    line: "Lunch on Friday?",
+    tone: "#ECFDF5",
+    align: "flex-end",
+    action: "Back",
+  },
+] as const;
+
+/** One of two sample screens, with a button that moves to the other. */
+function SampleScreen({
+  index,
+  large,
+  onMove,
+}: {
+  index: number;
+  large: boolean;
+  onMove?: () => void;
+}) {
+  const screen = SAMPLE_SCREENS[index] ?? SAMPLE_SCREENS[0];
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        alignItems: screen.align,
+        boxSizing: "border-box",
+        width: "100%",
+        height: "100%",
+        padding: large ? 20 : 14,
+        background: screen.tone,
+        color: "#0F172A",
+        font: `400 ${large ? 14 : 12}px/1.4 system-ui, sans-serif`,
+      }}
+    >
+      <div>
+        <div style={{ font: `600 ${large ? 18 : 14}px/1.3 system-ui, sans-serif` }}>
+          {screen.title}
+        </div>
+        {screen.line}
+      </div>
+      <button
+        type="button"
+        onClick={onMove}
+        style={{
+          padding: large ? "8px 16px" : "6px 12px",
+          border: "none",
+          borderRadius: 999,
+          background: "#0F172A",
+          color: "#FFFFFF",
+          font: "inherit",
+          cursor: "pointer",
+        }}
+      >
+        {screen.action}
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Two sample screens. The tile moves between them on its own (from the origin setting); on the
+ * stage the screen's button moves on, and the wave starts where it was pressed. A still frame
+ * (`time`) shows the move from the other screen.
+ */
+export const ScreenWavePreview: Preview = ({ params, paused, time, size }) => {
+  const tileFlip = useToggle(size === "tile", 2000);
+  const [step, setStep] = useState(0);
+  const current = size === "tile" ? (tileFlip ? 1 : 0) : step;
+  const large = size === "stage";
+  return (
+    <ScreenWave
+      {...(params as ScreenWaveProps)}
+      screen={current}
+      {...play(paused, time)}
+      previous={time === undefined ? undefined : <SampleScreen index={1 - current} large={large} />}
+      style={{
+        width: large ? 320 : 180,
+        height: large ? 220 : 124,
+        borderRadius: 12,
+        overflow: "hidden",
+        boxShadow: "0 1px 3px rgba(15, 23, 42, 0.15)",
+      }}
+    >
+      <SampleScreen index={current} large={large} onMove={() => setStep((value) => 1 - value)} />
+    </ScreenWave>
   );
 };

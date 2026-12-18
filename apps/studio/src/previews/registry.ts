@@ -4,6 +4,7 @@ import {
   LiquidPreview,
   MaterialPreview,
   RevealPreview,
+  ScreenWavePreview,
   ThinkingPreview,
   VoiceGlowPreview,
   VoiceRingPreview,
@@ -18,4 +19,5 @@ export const PREVIEWS: Readonly<Record<string, Preview>> = {
   "voice-glow": VoiceGlowPreview,
   "voice-ring": VoiceRingPreview,
   "reveal-loader": RevealPreview,
+  "screen-wave": ScreenWavePreview,
 };

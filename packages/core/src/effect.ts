@@ -12,8 +12,9 @@ export type Platform = z.infer<typeof Platform>;
 /**
  * Inputs an effect reads at run time, from the app, never from a look file:
  * - "level": a sound level from 0 to 1 (voice effects), see `LevelInput`.
+ * - "point": where something starts, in pixels inside the effect (Screen wave), see `PointProps`.
  */
-export const EffectInput = z.enum(["level"]);
+export const EffectInput = z.enum(["level", "point"]);
 export type EffectInput = z.infer<typeof EffectInput>;
 
 /**
@@ -26,6 +27,15 @@ export type LevelInput = number | { get(): number };
 export type LevelProps = {
   /** Sound level, 0–1. A number, or `{ get() }` read every frame (a mic hook, a shared value). */
   level?: LevelInput;
+};
+
+/** A point in pixels from the effect's top-left corner. */
+export type Point = { x: number; y: number };
+
+/** The run-time input of effects with the "point" input. */
+export type PointProps = {
+  /** Where it starts, in pixels inside the effect. Unset uses the effect's own fallback. */
+  point?: Point;
 };
 
 /** The settings of one effect, as a zod object shape. Every setting must have a default. */
