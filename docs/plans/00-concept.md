@@ -136,6 +136,9 @@ import it later.
   - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
   - The Skia-on-web (CanvasKit) preview check from §3.2 is put off to the Studio editor (step 3).
     CanvasKit already runs in Node tests (see Material surface).
+- Known bug (found in step 2d): `html-to-image` drops the CSS mask that cuts the gradient down to
+  a ring, so captures show the whole box filled. `capture.browser.test.tsx` marks it with
+  `it.fails`, which turns red once it is fixed.
 
 **Thinking indicator** (step 2b):
 - A group of dots (5–12) with six states:
@@ -187,6 +190,27 @@ import it later.
   - Browser tests check that WebGL2 is really used, that frames can be read from the 2D canvas,
     that 20 surfaces share one context, and that the CSS fallback works.
 - Not checked yet: running on a phone, including the tilt sensor.
+
+**Liquid group** (step 2d):
+- A group of `LiquidItem`s that melt together when close and pull apart like liquid, e.g. a
+  button that splits into several actions. Each item has an open place (`x`, `y`) and a closed
+  place (`closedX`, `closedY`, default the group's centre). Items that move shrink while closed
+  (`closedScale`, default 0.55) and hide their content; an item that stays keeps its size.
+- Settings: state (closed/open), fill, blur, motion (snappy, bouncy, smooth), stagger, speed.
+- Decisions:
+  - **Springs are closed-form maths in `core`** (`spring.ts`), not a physics step per frame. The
+    same `time` gives the same frame on both platforms, and an interrupted spring restarts from
+    its current place and speed, so reversing mid-way has no jump.
+  - **The melt is blur + alpha threshold**: an SVG filter on web, a Skia layer paint
+    (`Blur` + `ColorMatrix`) on native, both with `LIQUID_ALPHA_MATRIX` from `core`. The blur is
+    capped at a third of the smallest item, so small items don't vanish.
+  - Only the liquid shapes are filtered; item content sits above them and stays crisp.
+- Checks:
+  - Core tests cover the springs (all three damping cases, continuity when interrupted), stagger
+    and item frames. A CanvasKit test checks that blur + threshold really joins two nearby shapes.
+  - Browser tests include a reviewed screenshot, and an `html-to-image` capture that keeps the
+    bridge between two items.
+- Not checked yet: running on a phone. The native version is typechecked and bundled.
 
 ## 4. The "look" format: the contract between everything
 

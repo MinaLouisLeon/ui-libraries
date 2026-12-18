@@ -3,6 +3,7 @@ export * from "./effect";
 export * from "./registry";
 export * from "./tokens";
 export * from "./color";
+export * from "./spring";
 export * from "./effects";
 export * from "./look/schema";
 export * from "./look/validate";

@@ -1,12 +1,35 @@
 import { MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
 import {
   EdgeLight,
+  LiquidGroup,
+  LiquidItem,
   MaterialSurface,
   MihawkThemeProvider,
   ThinkingIndicator,
 } from "@mihawksolutions/native";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+
+/** Opens and closes a small menu so the blobs can be seen melting apart and back. */
+function LiquidDemo() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const timer = setInterval(() => setOpen((o) => !o), 1800);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <LiquidGroup state={open ? "open" : "closed"} width={260} height={220}>
+      {[-1, 0, 1].map((i) => (
+        <LiquidItem key={i} x={i * 76} y={-60} closedY={40} width={60} height={60} radius={30}>
+          <Text style={styles.cardText}>{i + 2}</Text>
+        </LiquidItem>
+      ))}
+      <LiquidItem x={0} y={40} closedY={40} width={72} height={72} radius={36}>
+        <Text style={styles.cardText}>+</Text>
+      </LiquidItem>
+    </LiquidGroup>
+  );
+}
 
 /** Steps through every state so the morphs can be seen. */
 function ThinkingDemo() {
@@ -81,6 +104,8 @@ export default function App() {
             </View>
           </MaterialSurface>
         ))}
+        <Text style={styles.title}>Liquid group</Text>
+        <LiquidDemo />
       </ScrollView>
     </MihawkThemeProvider>
   );
