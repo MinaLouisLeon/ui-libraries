@@ -277,6 +277,22 @@ describe("Dialog (web)", () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
 
+  it("can draw the panel in place, without a modal or moving focus", () => {
+    const view = (open: boolean) => (
+      <>
+        <button type="button">Elsewhere</button>
+        <Dialog open={open} modal={false} title="Preview" />
+      </>
+    );
+    const { rerender } = render(view(false));
+    const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+    elsewhere.focus();
+    rerender(view(true));
+    expect(css(screen.getByRole("dialog", { name: "Preview" })).display).toBe("flex");
+    expect(document.querySelector(":modal")).toBeNull();
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
   it("uses the kit's Button variants for its actions", () => {
     render(<Dialog open title="Title" />);
     const [cancel, ok] = ["Cancel", "OK"].map((name) => screen.getByRole("button", { name }));

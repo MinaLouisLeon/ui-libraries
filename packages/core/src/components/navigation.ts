@@ -300,6 +300,11 @@ export const DIALOG_SCRIM_OPACITY = 0.4;
 export type DialogOptions = {
   /** Shown over the page, with the rest of the page dimmed and out of reach. */
   open?: boolean;
+  /**
+   * False draws the panel in place, without dimming or trapping the page (for previews such as
+   * the Studio's). Default true.
+   */
+  modal?: boolean;
 };
 
 /** The kit file has no variants: every dialog looks the same. */

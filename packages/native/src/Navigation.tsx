@@ -353,11 +353,32 @@ export function Dialog({
   cancelLabel = "Cancel",
   onConfirm,
   onCancel,
+  modal = true,
   style,
 }: DialogProps) {
   const { tokens, mode, kit } = useMihawkTheme();
   const parts = resolveComponent(dialog, dialogVariant(), tokens, mode, kit);
   const reducedMotion = useReducedMotion();
+  const panel = (
+    <View
+      accessibilityViewIsModal={modal}
+      style={[{ maxWidth: "100%" }, viewStyle(parts.root), style]}
+    >
+      <Text accessibilityRole="header" style={textStyle(parts.title)}>
+        {title}
+      </Text>
+      {message !== undefined && <Text style={textStyle(parts.message)}>{message}</Text>}
+      {children}
+      <View
+        style={[{ flexDirection: "row", justifyContent: "flex-end" }, viewStyle(parts.actions)]}
+      >
+        <Button {...DIALOG_ACTIONS.cancel} label={cancelLabel} onPress={onCancel} />
+        <Button {...DIALOG_ACTIONS.confirm} label={confirmLabel} onPress={onConfirm} />
+      </View>
+    </View>
+  );
+  // In place: just the panel, where the app puts it.
+  if (!modal) return open ? panel : null;
   return (
     <Modal
       visible={open}
@@ -373,19 +394,7 @@ export function Dialog({
           onPress={onCancel}
           style={[StyleSheet.absoluteFill, styles.scrim]}
         />
-        <View accessibilityViewIsModal style={[{ maxWidth: "100%" }, viewStyle(parts.root), style]}>
-          <Text accessibilityRole="header" style={textStyle(parts.title)}>
-            {title}
-          </Text>
-          {message !== undefined && <Text style={textStyle(parts.message)}>{message}</Text>}
-          {children}
-          <View
-            style={[{ flexDirection: "row", justifyContent: "flex-end" }, viewStyle(parts.actions)]}
-          >
-            <Button {...DIALOG_ACTIONS.cancel} label={cancelLabel} onPress={onCancel} />
-            <Button {...DIALOG_ACTIONS.confirm} label={confirmLabel} onPress={onConfirm} />
-          </View>
-        </View>
+        {panel}
       </View>
     </Modal>
   );

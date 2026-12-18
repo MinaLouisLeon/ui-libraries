@@ -77,7 +77,8 @@ system is proven before the rest are added.
 On React Native every effect is drawn with
 [React Native Skia](https://shopify.github.io/react-native-skia/) and animated with Reanimated.
 Skia also runs on the web (CanvasKit), which can let the Studio preview the native version of an
-effect in the browser. This check is still open (see Studio editor in §3.4).
+effect in the browser. This check is still open. **Decided:** it is tried with the first effect
+of step 6.
 
 ### 3.3 Shape of one component definition
 
@@ -135,7 +136,7 @@ import it later.
 - Not checked yet:
   - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
   - The Skia-on-web (CanvasKit) preview check from §3.2 was put off to the Studio editor, then
-    again (see Studio editor below).
+    again (see Studio editor below). It is now planned with the first effect of step 6.
     CanvasKit already runs in Node tests (see Material surface).
 - Known bug (found in step 2d): `html-to-image` drops the CSS mask that cuts the gradient down to
   a ring, so captures show the whole box filled. `capture.browser.test.tsx` marks it with
@@ -506,6 +507,47 @@ import it later.
   and dark, in the iOS and Material kits, and of the dialog. Native: typecheck with parity,
   preview app section and the Android bundle. Not yet run on a phone.
 
+**Components in the Studio** (after step 5, in three PRs; this is the first):
+- **Plan:**
+  1. **Show** (this PR): every base component in the Studio, live.
+  2. **Edit:** a look can restyle components, the library applies it on both platforms, and the
+     Studio edits it.
+  3. **Effects on components:** a look attaches effects (Edge light, Material surface, …) to
+     component variants, applied on both platforms and edited in the Studio.
+- **Variant entries in looks (decided for PRs 2 and 3):** a look file names a variant the way
+  mihawk-design's kit files do: with a `when` object of axis values, e.g.
+  `{ "when": { "kind": "primary", "size": "sm" }, "parts": { "label": { "color": "$color.text" } } }`.
+  - An entry applies to every combination it matches, and entries apply in order, so
+    `{ "when": { "kind": "primary" } }` covers all sizes and states of primary.
+  - Entries change parts with the same fields as definitions (`PartStyle`).
+  - This replaces the single-name `variants` map in §4, so PR 2 bumps `lookVersion` and adds a
+    migration. PR 3 puts `effects` on the same entries, which is why restyling comes first.
+- **Done in this PR:**
+  - **Components tab:** a live tile for each of the 18 components, in its default variant.
+  - **Component page** (`/component/<id>`): every combination of the component's axes (16 for
+    Button), live: they react to hover, press and keyboard focus, but stay in the variant shown.
+  - **Choices:** both screens share the kit (iOS, Material, Desktop / Web), light or dark, and
+    RTL. The page also has the stage background.
+  - **Tokens:** the chosen kit's own tokens, or the project's when a tokens.json was imported
+    (or the host passed tokens), so switching kit switches colours unless the project's are
+    set. The gallery says which.
+  - **Kit-only components:** Sidebar and Sidebar item show a note in the phone kits that they
+    are only in the Desktop / Web kit.
+  - **Inert tiles:** a tile's preview can't be reached by keyboard or screen reader (toasts
+    don't announce themselves). Its only control is the component's name.
+- **Library changes:**
+  - Core exports `COMPONENTS`, every definition in Studio order, and the kit test now uses it.
+  - Dialog takes `modal={false}` (in `DialogOptions`, so on both platforms) to draw the panel in
+    place without dimming, trapping or moving focus. The Studio's previews use it.
+  - The `more` glyph's dots are bolder: they were too faint at small sizes and in dark mode. This
+    changes native too, which has not been looked at on a phone.
+- Checks: browser tests for the tab and tiles, inert tiles, kit switch with kit tokens or
+  project tokens, every variant of every component drawn in each kit, the component page (all
+  variants, live, back), stage mode and RTL, and an unknown component. Screenshots of a few
+  tiles in Desktop light and iOS dark, and of the Button, Tab bar and Dialog pages. The Studio's
+  screenshot tests are in their own file, which `tsconfig.json` leaves out, like the React
+  package's browser tests.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -539,6 +581,10 @@ store or reference it.
 }
 ```
 
+**Changes in the "components in the Studio" PR 2** (see §3.4): the `variants` map keyed by
+one name becomes a list of `when` entries, as in mihawk-design's kit files, with a
+`lookVersion` bump and a migration.
+
 Rules:
 - Every `params` block is validated against that effect's zod schema. Unknown effects and
   invalid values are errors, with the exact path, as in mihawk-design's validation.
@@ -550,7 +596,8 @@ Rules:
 
 ### 5.1 Main screens
 
-1. **Gallery**: every component and effect as a live tile, filtered by kind.
+1. **Gallery**: every component and effect as a live tile, filtered by kind. Effects and base
+   components have their own tabs, and each component has a page with all its variants.
 2. **Editor**: one component, large, in the middle:
    - **Inspector** (right): controls generated from the zod schema (slider for a number with
      min/max, dropdown for an enum, colour picker that offers tokens first, toggle for a boolean).
@@ -629,7 +676,8 @@ the workspace. Because they will be public, from the start:
 3. **Studio editor**: gallery, auto-generated inspector, state bar, playback, stage options.
 4. **Looks**: save, load and export look files; import tokens.json; compare view.
 5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
-   Done so far: Button, Card, Text field (5a).
+   Done: all 18 of mihawk-design's kit components (5a–5d).
+   Then: components in the Studio (show, edit, effects on components), before step 6.
 6. **The remaining effects** from §3.2, one at a time.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.
@@ -637,7 +685,7 @@ the workspace. Because they will be public, from the start:
 ## 8. Connecting to mihawk-design (later)
 
 **Decided:** the Studio will be merged into mihawk-design (option D). How components and looks are
-used inside projects (options A–C) is decided after step 4. Each option builds on the definitions
+used inside projects (options A–C) is decided later (put off again after step 5). Each option builds on the definitions
 in `core` and the look format.
 
 | Option | How it works | Changes in mihawk-design |

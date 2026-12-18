@@ -3,35 +3,21 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { ComponentDefinition, IconRole, KitId, PartStyle } from "../index";
 import {
+  COMPONENTS,
   DEFAULT_TOKENS,
   DIALOG_ACTIONS,
   GLYPHS,
-  avatar,
-  dialog,
-  sidebar,
-  sidebarItem,
-  tabBar,
-  topBar,
-  badge,
-  listItem,
-  toast,
   KITS,
   KIT_TOKENS,
   Tokens,
   button,
   card,
-  checkbox,
-  chip,
   componentParts,
   fontFamilies,
-  iconButton,
-  radio,
   resolveComponent,
   resolveShadow,
   resolveSpacing,
   resolveTypography,
-  searchField,
-  switchControl,
   textField,
 } from "../index";
 
@@ -176,26 +162,7 @@ const KIT_FILES = Object.fromEntries(KIT_IDS.map((id) => [id, kitFiles(id)])) as
   KitId,
   KitFiles
 >;
-const definitions = [
-  button,
-  card,
-  textField,
-  iconButton,
-  searchField,
-  checkbox,
-  switchControl,
-  radio,
-  chip,
-  badge,
-  avatar,
-  listItem,
-  toast,
-  topBar,
-  tabBar,
-  sidebar,
-  sidebarItem,
-  dialog,
-] as unknown as ComponentDefinition[];
+const definitions = COMPONENTS as unknown as readonly ComponentDefinition[];
 
 const inKit = (definition: ComponentDefinition, kitId: KitId) =>
   definition.kits === undefined || definition.kits.includes(kitId);

@@ -44,6 +44,7 @@ export function Dialog({
   cancelLabel = "Cancel",
   onConfirm,
   onCancel,
+  modal = true,
   style,
   onClick,
   ...rest
@@ -57,10 +58,11 @@ export function Dialog({
   useEffect(() => {
     openRef.current = open;
     const element = ref.current;
-    if (!element) return;
+    // In place (modal={false}), React sets the `open` attribute: it doesn't move focus.
+    if (!element || !modal) return;
     if (open && !element.open) element.showModal();
     else if (!open && element.open) element.close();
-  }, [open]);
+  }, [open, modal]);
 
   function click(event: MouseEvent<HTMLDialogElement>) {
     onClick?.(event);
@@ -78,6 +80,7 @@ export function Dialog({
     <dialog
       {...rest}
       ref={ref}
+      open={modal ? undefined : open}
       aria-labelledby={`${id}-title`}
       aria-describedby={message !== undefined ? `${id}-message` : undefined}
       onCancel={(event) => {
