@@ -3,6 +3,12 @@
 import type {
   ButtonOptions,
   CardOptions,
+  CheckboxOptions,
+  ChipOptions,
+  IconButtonOptions,
+  RadioOptions,
+  SearchFieldOptions,
+  SwitchOptions,
   ImplementsEffect,
   ImplementsOptions,
   TextFieldOptions,
@@ -15,6 +21,10 @@ import type {
 import type { ComponentProps } from "react";
 import type { Button } from "./Button";
 import type { Card } from "./Card";
+import type { Chip } from "./Chip";
+import type { IconButton } from "./IconButton";
+import type { SearchField } from "./SearchField";
+import type { Checkbox, Radio, Switch } from "./Toggles";
 import type { EdgeLight } from "./EdgeLight";
 import type { LiquidGroup, LiquidItem } from "./LiquidGroup";
 import type { MaterialSurface } from "./MaterialSurface";
@@ -35,4 +45,10 @@ export type Parity = [
   Assert<ImplementsOptions<ButtonOptions, ComponentProps<typeof Button>>>,
   Assert<ImplementsOptions<CardOptions, ComponentProps<typeof Card>>>,
   Assert<ImplementsOptions<TextFieldOptions, ComponentProps<typeof TextField>>>,
+  Assert<ImplementsOptions<IconButtonOptions, ComponentProps<typeof IconButton>>>,
+  Assert<ImplementsOptions<SearchFieldOptions, ComponentProps<typeof SearchField>>>,
+  Assert<ImplementsOptions<CheckboxOptions, ComponentProps<typeof Checkbox>>>,
+  Assert<ImplementsOptions<SwitchOptions, ComponentProps<typeof Switch>>>,
+  Assert<ImplementsOptions<RadioOptions, ComponentProps<typeof Radio>>>,
+  Assert<ImplementsOptions<ChipOptions, ComponentProps<typeof Chip>>>,
 ];

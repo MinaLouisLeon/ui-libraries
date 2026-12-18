@@ -1,5 +1,7 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { ComponentDefinition, KitId, PartStyle } from "../index";
+import type { ComponentDefinition, IconRole, KitId, PartStyle } from "../index";
 import {
   DEFAULT_TOKENS,
   KITS,
@@ -7,41 +9,42 @@ import {
   Tokens,
   button,
   card,
+  checkbox,
+  chip,
   componentParts,
   fontFamilies,
+  iconButton,
+  radio,
   resolveComponent,
   resolveShadow,
   resolveSpacing,
   resolveTypography,
+  searchField,
+  switchControl,
   textField,
 } from "../index";
-import desktopButton from "./fixtures/kit/desktop/cmp_button.json";
-import desktopCard from "./fixtures/kit/desktop/cmp_card.json";
-import desktopTextField from "./fixtures/kit/desktop/cmp_text_field.json";
-import desktopTokens from "./fixtures/kit/desktop/tokens.json";
-import iosButton from "./fixtures/kit/ios/cmp_button.json";
-import iosCard from "./fixtures/kit/ios/cmp_card.json";
-import iosTextField from "./fixtures/kit/ios/cmp_text_field.json";
-import iosTokens from "./fixtures/kit/ios/tokens.json";
-import materialButton from "./fixtures/kit/material/cmp_button.json";
-import materialCard from "./fixtures/kit/material/cmp_card.json";
-import materialTextField from "./fixtures/kit/material/cmp_text_field.json";
-import materialTokens from "./fixtures/kit/material/tokens.json";
 
-// The fixtures are the component and token files of mihawk-design's three starter kits, as
-// mihawk-design's own kit code (src/project/kits) writes them. The Desktop / Web files are also
+// The fixtures are the component, token and icon files of mihawk-design's three starter kits,
+// as mihawk-design's own kit code (src/project/kits) writes them. The Desktop / Web files are
 // what a new mihawk-design project made from that kit contains.
 
 type KitNode = {
   id: string;
   type: string;
   color?: string;
-  size?: number | { width?: unknown; height?: unknown };
+  icon?: string;
+  visible?: boolean;
+  x?: number;
+  y?: number;
+  align?: string;
+  bind?: Record<string, string>;
+  size?: number | { width?: unknown; height?: unknown; minHeight?: unknown };
   layout?: { padding?: unknown; gap?: unknown };
   style?: Record<string, unknown>;
   children?: KitNode[];
 };
 type KitComponent = {
+  id: string;
   variants?: Record<string, string[]>;
   base: KitNode;
   variantOverrides?: { when: Record<string, string>; overrides: Record<string, object> }[];
@@ -61,10 +64,17 @@ function nodes(node: KitNode): KitNode[] {
   return [node, ...(node.children ?? []).flatMap(nodes)];
 }
 
+const number = (value: unknown) => (typeof value === "number" ? value : undefined);
+
 /** A kit node's style in PartStyle terms (the fields base components use). */
-function flatten(node: KitNode): PartStyle {
+function flatten(node: KitNode, roles: Record<string, IconRole>): PartStyle {
   const style = node.style ?? {};
   const size = isObject(node.size) ? node.size : undefined;
+  // An icon the app passes in (bound to a prop) is not a built-in one.
+  const builtInIcon = node.type === "icon" && node.bind?.["icon"] === undefined;
+  if (builtInIcon && node.icon !== undefined && roles[node.icon] === undefined) {
+    throw new Error(`no icon role for ${node.icon}`);
+  }
   const part: Record<string, unknown> = {
     fill: style["fill"],
     color: node.color ?? style["color"],
@@ -73,16 +83,27 @@ function flatten(node: KitNode): PartStyle {
     typography: style["typography"],
     border: style["border"],
     shadow: style["shadow"],
-    height: typeof size?.["height"] === "number" ? size["height"] : undefined,
+    height: number(size?.["height"]),
+    width: number(size?.["width"]),
+    minHeight: number(size?.["minHeight"]),
     padding: node.layout?.padding,
     gap: node.layout?.gap,
     iconSize: node.type === "icon" ? node.size : undefined,
+    icon: builtInIcon && node.icon !== undefined ? roles[node.icon] : undefined,
+    visible: node.visible,
+    x: node.x,
+    y: node.y,
+    align: node.align,
   };
   return Object.fromEntries(Object.entries(part).filter(([, value]) => value !== undefined));
 }
 
 /** The kit's styles per part for one variant: base, then matching overrides in order. */
-function kitParts(kit: KitComponent, variant: Record<string, string>): Record<string, PartStyle> {
+function kitParts(
+  kit: KitComponent,
+  variant: Record<string, string>,
+  roles: Record<string, IconRole>,
+): Record<string, PartStyle> {
   const overrides: Record<string, object> = {};
   for (const { when, overrides: patch } of kit.variantOverrides ?? []) {
     if (Object.entries(when).every(([axis, value]) => variant[axis] === value)) {
@@ -94,7 +115,7 @@ function kitParts(kit: KitComponent, variant: Record<string, string>): Record<st
   const parts: Record<string, PartStyle> = {};
   for (const node of nodes(kit.base)) {
     if (node.type === "slot") continue;
-    parts[node.id.replace(/^c_/, "")] = flatten(deepMerge(node, overrides[node.id] ?? {}));
+    parts[node.id.replace(/^c_/, "")] = flatten(deepMerge(node, overrides[node.id] ?? {}), roles);
   }
   return parts;
 }
@@ -108,41 +129,76 @@ function combinations(axes: Readonly<Record<string, readonly string[]>>): Record
   );
 }
 
-const KIT_FILES: Record<KitId, { files: KitComponent[]; tokens: unknown }> = {
-  desktop: {
-    files: [desktopButton, desktopCard, desktopTextField] as KitComponent[],
-    tokens: desktopTokens,
-  },
-  ios: { files: [iosButton, iosCard, iosTextField] as KitComponent[], tokens: iosTokens },
-  material: {
-    files: [materialButton, materialCard, materialTextField] as KitComponent[],
-    tokens: materialTokens,
-  },
-};
-const definitions = [button, card, textField] as unknown as ComponentDefinition[];
+const FIXTURES = fileURLToPath(new URL("./fixtures/kit/", import.meta.url));
+const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
 
-const cases = (Object.keys(KIT_FILES) as KitId[]).flatMap((kitId) =>
-  definitions.map(
-    (definition, index) =>
-      [`${kitId} ${definition.id}`, kitId, definition, KIT_FILES[kitId].files[index]] as const,
-  ),
+type KitFiles = {
+  components: KitComponent[];
+  tokens: unknown;
+  /** Icon name (e.g. "lucide:check") → role. */
+  roles: Record<string, IconRole>;
+};
+
+function kitFiles(kitId: KitId): KitFiles {
+  const dir = `${FIXTURES}${kitId}/`;
+  const icons = readJson(`${dir}icons.json`) as Record<IconRole, string>;
+  return {
+    components: readdirSync(dir)
+      .filter((file) => file.startsWith("cmp_"))
+      .map((file) => readJson(dir + file) as KitComponent),
+    tokens: readJson(`${dir}tokens.json`),
+    roles: Object.fromEntries(Object.entries(icons).map(([role, name]) => [name, role])) as Record<
+      string,
+      IconRole
+    >,
+  };
+}
+
+const KIT_IDS = Object.keys(KITS) as KitId[];
+const KIT_FILES = Object.fromEntries(KIT_IDS.map((id) => [id, kitFiles(id)])) as Record<
+  KitId,
+  KitFiles
+>;
+const definitions = [
+  button,
+  card,
+  textField,
+  iconButton,
+  searchField,
+  checkbox,
+  switchControl,
+  radio,
+  chip,
+] as unknown as ComponentDefinition[];
+
+const cases = KIT_IDS.flatMap((kitId) =>
+  definitions.map((definition) => {
+    const kit = KIT_FILES[kitId].components.find((file) => file.id === definition.kitId);
+    return [`${kitId} ${definition.id}`, kitId, definition, kit] as const;
+  }),
 );
 
 describe("base components match mihawk-design's starter kits", () => {
+  it.each(KIT_IDS)("%s: every kit file has a definition", (kitId) => {
+    const kitIds = definitions.map((definition) => definition.kitId);
+    for (const file of KIT_FILES[kitId].components) expect(kitIds).toContain(file.id);
+  });
+
   it.each(cases)("%s has the kit's variant axes", (_, __, definition, kit) => {
-    expect(definition.axes).toEqual(kit?.variants ?? {});
+    if (!kit) throw new Error("missing kit file");
+    expect(definition.axes).toEqual(kit.variants ?? {});
   });
 
   it.each(cases)("%s styles every variant like the kit", (_, kitId, definition, kit) => {
     if (!kit) throw new Error("missing kit file");
     for (const variant of combinations(definition.axes)) {
       expect(componentParts(definition, variant, KITS[kitId]), JSON.stringify(variant)).toEqual(
-        kitParts(kit, variant),
+        kitParts(kit, variant, KIT_FILES[kitId].roles),
       );
     }
   });
 
-  it.each(Object.keys(KIT_FILES) as KitId[])("%s tokens equal the kit's tokens.json", (kitId) => {
+  it.each(KIT_IDS)("%s tokens equal the kit's tokens.json", (kitId) => {
     const tokens = Tokens.parse(KIT_FILES[kitId].tokens);
     for (const group of ["color", "radius", "spacing", "typography", "shadow"] as const) {
       expect(KIT_TOKENS[kitId][group], group).toEqual(tokens[group]);

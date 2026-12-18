@@ -1,0 +1,20 @@
+{
+  "back": "material:arrow_back",
+  "chevron": "material:chevron_right",
+  "search": "material:search",
+  "check": "material:check",
+  "close": "material:close",
+  "add": "material:add",
+  "more": "material:more_vert",
+  "home": "material:home",
+  "explore": "material:explore",
+  "person": "material:person",
+  "settings": "material:settings",
+  "bell": "material:notifications",
+  "info": "material:info",
+  "success": "material:check_circle",
+  "error": "material:error",
+  "star": "material:star",
+  "folder": "material:folder",
+  "users": "material:group"
+}

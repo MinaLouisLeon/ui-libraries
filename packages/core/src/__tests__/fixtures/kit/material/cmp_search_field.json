@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_search_field",
+  "name": "Search field",
+  "props": {
+    "placeholder": {
+      "type": "string",
+      "default": "Search"
+    }
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Search field",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": [0, "$spacing.md", 0, "$spacing.md"]
+    },
+    "size": {
+      "width": "fill",
+      "height": 56
+    },
+    "style": {
+      "fill": "$color.surfaceVariant",
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "material:search",
+        "size": 22,
+        "color": "$color.textMuted"
+      },
+      {
+        "id": "c_input",
+        "type": "input",
+        "inputType": "search",
+        "placeholder": "Search",
+        "bind": {
+          "placeholder": "placeholder"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
+}

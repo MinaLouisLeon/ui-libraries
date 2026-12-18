@@ -1,5 +1,5 @@
 import type { ResolvedPart, TypographyValue } from "@mihawksolutions/core";
-import { fontFamilies } from "@mihawksolutions/core";
+import { DISABLED_OPACITY, fontFamilies } from "@mihawksolutions/core";
 import type { CSSProperties } from "react";
 
 /**
@@ -61,9 +61,46 @@ export function partCss(part: ResolvedPart): CSSProperties {
     });
   }
   if (part.gap !== undefined) css.gap = part.gap;
+  if (part.width !== undefined) css.width = part.width;
+  if (part.minHeight !== undefined) css.minHeight = part.minHeight;
+  if (part.align !== undefined) css.textAlign = part.align;
   return css;
 }
 
 /** A see-through layer of `color`, for hover and press feedback on any background. */
 export const tint = (color: string, percent: number) =>
   `linear-gradient(color-mix(in srgb, ${color} ${percent}%, transparent), color-mix(in srgb, ${color} ${percent}%, transparent))`;
+
+/** Hides an element visually but keeps it for screen readers and keyboards (native inputs). */
+export const visuallyHidden: CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  margin: -1,
+  padding: 0,
+  border: 0,
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+  opacity: 0,
+};
+
+/** The row every toggle sits in: control and label, dimmed when disabled. */
+export function toggleRoot(
+  root: CSSProperties,
+  disabled: boolean | undefined,
+  style: CSSProperties | undefined,
+): CSSProperties {
+  return {
+    position: "relative",
+    boxSizing: "border-box",
+    display: "inline-flex",
+    flexDirection: "row",
+    alignItems: "center",
+    cursor: disabled ? "default" : "pointer",
+    ...root,
+    ...(disabled ? { opacity: DISABLED_OPACITY } : {}),
+    ...style,
+  };
+}

@@ -365,6 +365,57 @@ import it later.
   parity, a "Base components" section in the preview app (in the phone's kit), and the Android
   bundle (`expo export`). Not yet run on a phone.
 
+**Kit controls: Icon button, Search field, Checkbox, Switch, Radio, Chip** (step 5b):
+- **Scope:** six more kit components, in the same way as step 5a. Still to come: badge, avatar,
+  list item and toast (5c), then top bar, tabs, sidebar, sidebar item and dialog (5d).
+- **More of the kit file is checked.** A part's style can now also have a fixed `width`,
+  `minHeight`, `visible` (a checkbox's check mark, a radio's dot), `x`/`y` (a switch's knob), a
+  built-in `icon` and text `align`, and the kit test compares all of them. The fixtures now
+  include each kit's `icons.json`. Each kit folder holds only the components built so far, and a
+  test fails if a kit file has no definition. Kit metrics now also have `navBarHeight` and
+  `tabBarHeight` (for 5d). Kit-specific shapes come from the kit file: the search field is a
+  36-pixel pill on iOS, a 56-pixel pill on Material and a 36-pixel rounded box on Desktop; the
+  switch track is 51 × 31, 52 × 32 or 36 × 20; Material chips have small corners.
+- **Built-in icons.** The kits name icons from Lucide (iOS, Desktop) or Material Symbols. We
+  don't ship an icon set: components that draw an icon themselves (check mark, magnifier, the
+  icon button's default plus) name a **role** (`check`, `search`, `add`, …), and core's
+  `GLYPHS` hold a simple stroked glyph per role, drawn for Mihawk UI (a 24-unit grid, 2-unit
+  round strokes). Web draws them as SVG, native with Skia. Icons the app passes in (a button's
+  or chip's icon) are the app's own. Only the roles used so far have glyphs.
+- **Props, the same on both platforms** (`IconButtonOptions`, `SearchFieldOptions`,
+  `CheckboxOptions`, `SwitchOptions`, `RadioOptions`, `ChipOptions`):
+  - Icon button: `kind` (standard, filled), `disabled`, plus `label` (its accessible name, and
+    the tooltip on web) and `icon` (default: a plus).
+  - Checkbox and Switch: `checked`, `disabled`, plus `label`, `defaultChecked` and
+    `onCheckedChange`. Leave out `checked` and the control keeps its own state.
+  - Radio: `checked`, `disabled`, plus `value` and `label`. A `RadioGroup` (`value`,
+    `defaultValue`, `onValueChange`, `label`, `disabled`) checks the radio whose value matches.
+  - Chip: `selected`, `disabled`, plus `label`, `icon`, `defaultSelected`, `onSelectedChange`.
+  - Search field: `disabled`, plus `label` (default "Search"; the field shows no label).
+- **Our additions to the kit:** the kit files have no disabled state for these six, so disabled
+  shows at `DISABLED_OPACITY` (0.4, like Button). Hover and press tint icon buttons and chips
+  like buttons, and keyboard focus shows the primary ring (on the box, ring or track of a
+  toggle). The search field shows a 2-pixel primary ring inside the box while typing. The
+  switch's knob slides in 150 ms, instantly with reduced motion; on web it follows the Studio's
+  time scale; it mirrors in right-to-left layouts.
+- **Accessibility:** on web, Checkbox and Radio are real hidden `<input>`s inside their
+  `<label>`, so Space, arrow keys between radios, forms and screen readers work as usual; Switch
+  is a `<button role="switch" aria-checked>`; Chip is a toggle `<button aria-pressed>`; Search
+  field is an `<input type="search">` named by `label` inside a search landmark. On native the
+  same roles: checkbox, switch, radio, radiogroup, togglebutton, button and search, with their
+  checked and disabled states.
+- Web Button now shares its hover, press and focus handling with the new controls
+  (`interaction.ts`); its behaviour and screenshots are unchanged.
+- Checks: core kit test for all nine components in every kit and variant (verified to fail
+  when a knob position or an icon role is wrong); browser tests (roles and names, click and
+  keyboard toggling, controlled and uncontrolled state, arrow keys in a radio group, disabled,
+  kit colours, sizes per kit, the knob's position in LTR and RTL, slide time with reduced motion
+  and a time scale, a keyboard-only focus ring on a toggle's box and track) and screenshots of every control in light and dark and in each kit. Native:
+  typecheck with parity, the controls added to the preview app's "Base components" section, and
+  the Android bundle. Not yet run on a phone. Two things to watch first on a device: the switch
+  knob slides by animating its `start` position with Reanimated, and each built-in glyph is its
+  own small Skia canvas (fine for a form, worth checking in long lists).
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.

@@ -58,6 +58,8 @@ export function viewStyle(part: ResolvedPart): ViewStyle {
     });
   }
   if (part.gap !== undefined) style.gap = part.gap;
+  if (part.width !== undefined) style.width = part.width;
+  if (part.minHeight !== undefined) style.minHeight = part.minHeight;
   return style;
 }
 
@@ -65,5 +67,8 @@ export function viewStyle(part: ResolvedPart): ViewStyle {
 export function textStyle(part: ResolvedPart): TextStyle {
   const style: Mutable<TextStyle> = { ...typographyStyle(part.typography) };
   if (part.color !== undefined) style.color = part.color;
+  if (part.align !== undefined) {
+    style.textAlign = part.align === "start" ? "auto" : part.align === "end" ? "right" : "center";
+  }
   return style;
 }

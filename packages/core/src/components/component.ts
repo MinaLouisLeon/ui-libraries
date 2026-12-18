@@ -1,4 +1,5 @@
 import type { Platform } from "../effect";
+import type { IconRole } from "./icons";
 import type { KitMetrics } from "./kit";
 import { DEFAULT_KIT } from "./kit";
 import type { ColorMode, ShadowLayer, Tokens, TypographyValue } from "../tokens";
@@ -42,6 +43,18 @@ export type PartStyle = {
   gap?: Spacing;
   /** Icon size in pixels. */
   iconSize?: number;
+  /** Fixed width in pixels. */
+  width?: number;
+  minHeight?: number;
+  /** False hides the part (a checkbox's check mark until checked). */
+  visible?: boolean;
+  /** Offset from the parent's top start corner, for parts placed freely (a switch's knob). */
+  x?: number;
+  y?: number;
+  /** The glyph a built-in icon draws, by role (see icons.ts). */
+  icon?: IconRole;
+  /** Text alignment. */
+  align?: "start" | "center" | "end";
 };
 
 /** Options as components receive them: each may also be passed as undefined. */
@@ -120,7 +133,17 @@ export type ResolvedPart = {
   padding?: [number, number, number, number];
   gap?: number;
   iconSize?: number;
+  width?: number;
+  minHeight?: number;
+  visible?: boolean;
+  x?: number;
+  y?: number;
+  icon?: IconRole;
+  align?: "start" | "center" | "end";
 };
+
+/** Fields copied as they are: plain numbers and names, no tokens. */
+const PLAIN_FIELDS = ["width", "minHeight", "visible", "x", "y", "icon", "align"] as const;
 
 export function resolvePart(part: PartStyle, tokens: Tokens, mode: ColorMode): ResolvedPart {
   const resolved: ResolvedPart = {};
@@ -147,6 +170,9 @@ export function resolvePart(part: PartStyle, tokens: Tokens, mode: ColorMode): R
   }
   if (part.gap !== undefined) resolved.gap = resolveSpacing(part.gap, tokens);
   if (part.iconSize !== undefined) resolved.iconSize = part.iconSize;
+  for (const field of PLAIN_FIELDS) {
+    if (part[field] !== undefined) Object.assign(resolved, { [field]: part[field] });
+  }
   return resolved;
 }
 
@@ -183,6 +209,9 @@ export function fontFamilies(family: string | undefined): string[] {
   const bundled = BUNDLED_FAMILIES[family];
   return [...(bundled ? [bundled] : []), family, "system-ui", "sans-serif"];
 }
+
+/** Opacity of controls whose kit file has no disabled state (checkbox, switch, chip, …). */
+export const DISABLED_OPACITY = 0.4;
 
 /**
  * True when a component's props take exactly the given options (same names, same types), so a

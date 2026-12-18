@@ -15,6 +15,10 @@ export type KitMetrics = {
   /** Radius token for fields and small surfaces. */
   fieldRadius: string;
   iconSize: number;
+  /** Height of the top bar (navigation bar, top app bar). */
+  navBarHeight: number;
+  /** Height of the tab bar (phones) or tabs (desktop). */
+  tabBarHeight: number;
   /** Text fields: a border all around, or a tinted background. */
   fieldStyle: "outlined" | "filled";
 };
@@ -27,6 +31,8 @@ export const KITS: Readonly<Record<KitId, KitMetrics>> = {
     buttonRadius: "$radius.md",
     fieldRadius: "$radius.md",
     iconSize: 22,
+    navBarHeight: 52,
+    tabBarHeight: 64,
     fieldStyle: "filled",
   },
   material: {
@@ -36,6 +42,8 @@ export const KITS: Readonly<Record<KitId, KitMetrics>> = {
     buttonRadius: "$radius.full",
     fieldRadius: "$radius.sm",
     iconSize: 24,
+    navBarHeight: 64,
+    tabBarHeight: 80,
     fieldStyle: "outlined",
   },
   desktop: {
@@ -45,6 +53,8 @@ export const KITS: Readonly<Record<KitId, KitMetrics>> = {
     buttonRadius: "$radius.md",
     fieldRadius: "$radius.md",
     iconSize: 18,
+    navBarHeight: 56,
+    tabBarHeight: 44,
     fieldStyle: "outlined",
   },
 };
