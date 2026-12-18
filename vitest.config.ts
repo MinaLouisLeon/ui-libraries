@@ -35,7 +35,10 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            // Audio starts without a click, so the microphone hook can be tested on a tone.
+            provider: playwright({
+              launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+            }),
             instances: [{ browser: "chromium", viewport: { width: 800, height: 600 } }],
             expect: {
               toMatchScreenshot: {

@@ -5,7 +5,8 @@
     "types": [],
     "paths": {
       "@mihawksolutions/core": ["../../packages/core/src/index.ts"],
-      "@mihawksolutions/native": ["../../packages/native/src/index.ts"]
+      "@mihawksolutions/native": ["../../packages/native/src/index.ts"],
+      "@mihawksolutions/native/microphone": ["../../packages/native/src/microphone.ts"]
     }
   },
   "include": ["App.tsx", "index.ts"]

@@ -9,6 +9,7 @@ import {
 import { Canvas, Picture, Skia, createPicture } from "@shopify/react-native-skia";
 import { useEffect, useMemo, useRef } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
+import { StyleSheet } from "react-native";
 import {
   useDerivedValue,
   useFrameCallback,
@@ -108,7 +109,8 @@ export function ThinkingIndicator(props: ThinkingIndicatorProps) {
 
   return (
     <Canvas
-      style={[{ width: size, height: size }, style]}
+      // One style object: on the web, Skia's Canvas hands its style straight to the DOM.
+      style={StyleSheet.flatten([{ width: size, height: size }, style])}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label ?? THINKING_LABELS[params.state]}

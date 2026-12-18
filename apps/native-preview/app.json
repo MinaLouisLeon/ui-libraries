@@ -4,6 +4,7 @@
     "slug": "mihawk-native-preview",
     "version": "0.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic"
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-audio"]
   }
 }

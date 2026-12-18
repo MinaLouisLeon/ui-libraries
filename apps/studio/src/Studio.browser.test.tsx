@@ -52,6 +52,8 @@ describe("Gallery", () => {
     expect(screen.getByRole("button", { name: "Material surface" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Thinking indicator" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Liquid group" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Voice glow" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Voice ring" })).toBeNull();
   });
 
   it("opens the editor from a tile and goes back, without touching the page URL", async () => {
@@ -190,6 +192,31 @@ describe("State bar and playback", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     expect(screen.getByText("live")).toBeTruthy();
+  });
+
+  it("drives a voice effect from the level bar, which other effects don't have", async () => {
+    await renderStudio("voice-glow");
+    const levelBar = within(screen.getByRole("group", { name: "Level" }));
+    expect(
+      levelBar.getByRole("button", { name: "Made-up voice" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    const glow = () => {
+      const layer = screen
+        .getByTestId("stage")
+        .querySelector<HTMLElement>('[data-mihawk-layer="voice-glow"]');
+      if (!layer) throw new Error("no glow");
+      return Number(layer.style.opacity);
+    };
+    fireEvent.click(levelBar.getByRole("button", { name: "Slider" }));
+    const slider = levelBar.getByRole("slider", { name: "Level value" });
+    fireEvent.change(slider, { target: { value: "1" } });
+    await waitFor(() => expect(glow()).toBeGreaterThan(0.7));
+    fireEvent.change(slider, { target: { value: "0" } });
+    await waitFor(() => expect(glow()).toBeLessThan(0.2));
+    cleanup();
+
+    await renderStudio("thinking-indicator");
+    expect(screen.queryByRole("group", { name: "Level" })).toBeNull();
   });
 
   it("applies stage options", async () => {

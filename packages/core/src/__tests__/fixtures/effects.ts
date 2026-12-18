@@ -7,6 +7,7 @@ export const testGlow = defineEffect({
   name: "Test glow",
   description: "A glow around the edge, for tests.",
   kind: "wrapper",
+  onComponents: true,
   platforms: ["web", "native"],
   params: {
     mode: z.enum(["travel", "breathe", "focus"]).default("travel"),

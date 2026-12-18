@@ -9,6 +9,25 @@ export type EffectKind = z.infer<typeof EffectKind>;
 export const Platform = z.enum(["web", "native"]);
 export type Platform = z.infer<typeof Platform>;
 
+/**
+ * Inputs an effect reads at run time, from the app, never from a look file:
+ * - "level": a sound level from 0 to 1 (voice effects), see `LevelInput`.
+ */
+export const EffectInput = z.enum(["level"]);
+export type EffectInput = z.infer<typeof EffectInput>;
+
+/**
+ * A sound level from 0 (silence) to 1 (loud): a number, or something read every frame without
+ * re-rendering (a getter on web, a Reanimated shared value on native, which both have `get`).
+ */
+export type LevelInput = number | { get(): number };
+
+/** The run-time input of effects with the "level" input. */
+export type LevelProps = {
+  /** Sound level, 0–1. A number, or `{ get() }` read every frame (a mic hook, a shared value). */
+  level?: LevelInput;
+};
+
 /** The settings of one effect, as a zod object shape. Every setting must have a default. */
 export type ParamsShape = Record<string, z.ZodType>;
 
@@ -22,12 +41,21 @@ export type EffectDefinitionInput<Shape extends ParamsShape> = {
   params: Shape;
   /** Named states for effects that have them (e.g. "thinking", "done"). */
   states?: readonly string[];
+  /** Run-time inputs the app passes as props (never stored in looks). */
+  inputs?: readonly EffectInput[];
+  /**
+   * A wrapper effect that looks can put on base components (an override's `effects`), drawn
+   * inside the component. Default false.
+   */
+  onComponents?: boolean;
   platforms: readonly Platform[];
 };
 
 export type EffectDefinition<Shape extends ParamsShape = ParamsShape> = Readonly<
-  Omit<EffectDefinitionInput<Shape>, "params" | "states"> & {
+  Omit<EffectDefinitionInput<Shape>, "params" | "states" | "inputs" | "onComponents"> & {
     states: readonly string[];
+    inputs: readonly EffectInput[];
+    onComponents: boolean;
     /** Strict object: unknown settings are errors. */
     params: z.ZodObject<Shape, z.core.$strict>;
     /** The default value of every setting. */
@@ -112,6 +140,12 @@ export function defineEffect<const Shape extends ParamsShape>(
     throw new EffectDefinitionError(`Effect "${input.id}": duplicate state names`);
   }
 
+  if (input.onComponents && input.kind !== "wrapper") {
+    throw new EffectDefinitionError(
+      `Effect "${input.id}": only wrapper effects can go on components`,
+    );
+  }
+
   const params = z.strictObject(input.params);
   const defaults = params.safeParse({});
   if (!defaults.success) {
@@ -128,6 +162,8 @@ export function defineEffect<const Shape extends ParamsShape>(
     kind: input.kind,
     platforms: Object.freeze([...input.platforms]),
     states: Object.freeze([...states]),
+    inputs: Object.freeze([...(input.inputs ?? [])]),
+    onComponents: input.onComponents ?? false,
     params,
     defaults: defaults.data,
   });

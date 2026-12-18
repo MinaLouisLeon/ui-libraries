@@ -76,9 +76,10 @@ system is proven before the rest are added.
 
 On React Native every effect is drawn with
 [React Native Skia](https://shopify.github.io/react-native-skia/) and animated with Reanimated.
-Skia also runs on the web (CanvasKit), which can let the Studio preview the native version of an
-effect in the browser. This check is still open. **Decided:** it is tried with the first effect
-of step 6.
+Skia also runs on the web (CanvasKit), which can show the native version of an effect in a
+browser. **Checked** with a spike at the start of step 6 (§3.4, "Skia on the web"): it works,
+with limits. **Decided:** the native view is not in the web Studio; it comes with the merge
+into mihawk-design (step 7), in a window of its own.
 
 ### 3.3 Shape of one component definition
 
@@ -259,9 +260,10 @@ import it later.
   settings still get controls), and a `studio-browser` Vitest project that runs the Studio in
   Chromium: gallery and filter, every setting has a control, edits and resets reach the look,
   bad values are refused, gradients, states, triggers, pause/scrub/play and stage options.
-- **Not done: the Skia-on-web check.** Previewing the native components in the Studio needs
+- **Not done here: the Skia-on-web check.** Previewing the native components needs
   react-native-web, Reanimated and Skia's CanvasKit loader on the web, and a Babel pass for the
-  worklets plugin, which the current Vite setup doesn't have. That is a build change of its own. CanvasKit itself already runs in the core tests. Where it goes in the build order is still to be decided.
+  worklets plugin, which the Studio's Vite setup doesn't have. It was checked later with a spike
+  (step 6, "Skia on the web" below).
 
 **Looks** (step 4):
 - **`api` prop** (`apps/studio/src/looks/api.ts`), as planned in §5.3. Everything that leaves the
@@ -631,6 +633,55 @@ import it later.
   surfaces on one WebGL context; the tab bar note). Native: typecheck, a preview section and
   the Android bundle. Not yet run on a phone.
 
+**Skia on the web: the spike** (step 6, not merged; a local branch only):
+- The Expo preview app was built for the web (`expo export --platform web`, CanvasKit loaded
+  with `LoadSkiaWeb` before the app, `canvaskit.wasm` served at the root) and opened in
+  Chrome. Edge light, Material surface (its shader runs), Thinking indicator, Button, Card and
+  a look's effects all drew as on the phone.
+- **Limits:** about 2.5 MB of JavaScript plus 8 MB of wasm. Every animated Skia canvas holds its
+  own WebGL context, and Chrome allows about 16 at once: past that the oldest go blank. So a
+  native view shows a few components at a time, not a whole gallery.
+- **Two library fixes came out of it** (merged with the voice effects): Skia's Canvas on the web
+  hands its `style` straight to the DOM, so `Glyph` and `ThinkingIndicator` pass one merged
+  style object, not a list (a list blanked the page). Icons are drawn once and free their
+  WebGL context (`__destroyWebGLContextAfterRender`), so they don't use up the 16.
+- **Decided:** no native view in the web Studio. When the Studio is merged into mihawk-design
+  (a Tauri app: WebView2 on Windows, WebKit on macOS, untested), a host-provided "Open native
+  view" opens this web build in a Tauri window of its own. That is step 7.
+
+**Voice glow and voice ring** (step 6, first of three):
+- **Core:** `voiceGlow` (wrapper) and `voiceRing` (standalone, states idle, listening, speaking,
+  muted) in `effects/voice.ts`. Settings: colours, spread or size, motion, and the response
+  (`sensitivity`, `attack`, `release`).
+  - **The level is a run-time input, never in a look.** A definition's new `inputs` lists what
+    the app passes (`["level"]`). `level` is a number from 0 to 1, or `{ get() }` read every
+    frame without re-rendering: a getter on the web, a Reanimated shared value on native.
+  - Shared functions so both platforms answer the same way: audio samples to dBFS
+    (`samplesToDb`), dBFS to a level (`levelFromDb`, sensitivity moves the floor from −30 to
+    −70 dB), the sensitivity curve (`respondToLevel`), meter smoothing (`followLevel`), a made-up
+    voice for previews (`simulatedLevel`) and one frame of each effect.
+  - Definitions also get `onComponents`: only effects marked so can go on components in a look
+    (Edge light, Material surface). Voice glow is a wrapper but needs a level, which a look
+    can't give, so it stays off components.
+- **Web:** `VoiceGlow` (a box-shadow layer behind the child; with reduced motion it only
+  brightens), `VoiceRing` (Canvas 2D) and `useMicrophoneLevel()` (Web Audio; `start()` from a
+  click, `stop()`, `status`, and a `stream` option to measure any other audio).
+- **Native:** `VoiceGlow` (a blurred Skia shape outside the child, like a box-shadow) and
+  `VoiceRing` (a Skia path), on the UI thread. A number or shared value is read there; any
+  other getter is read on the JS thread each frame and copied in. `useMicrophoneLevel()` uses
+  expo-audio's PCM stream (nothing written to a file) and the same core functions. It has its
+  own entry, `@mihawksolutions/native/microphone`, because expo-audio is an optional peer
+  dependency: apps without it are not affected.
+- **Studio:** both effects in the gallery on the made-up voice. In the editor a **Level** bar
+  picks the source: the made-up voice, a slider, or the microphone (asked for only when
+  chosen). The level is preview only, like the state bar.
+- Checks: core tests for the level functions and frames; React browser tests (frames follow the
+  level, a getter without re-rendering, reduced motion, the ring's names, the microphone hook on
+  a test tone, a screenshot of the glow and every ring state); the browser test project starts
+  Chromium with audio allowed without a click. Studio browser test for the level bar. Native:
+  typecheck with parity, a preview section (made-up voice or the phone's microphone) and the
+  Android bundle. Not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -771,7 +822,8 @@ the workspace. Because they will be public, from the start:
 5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
    Done: all 18 of mihawk-design's kit components (5a–5d).
    Then: components in the Studio (show, edit, effects on components): done.
-6. **The remaining effects** from §3.2, one at a time.
+6. **The remaining effects** from §3.2, one at a time: Voice glow and ring (done), Reveal
+   loader, Screen wave.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.
 

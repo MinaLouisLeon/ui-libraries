@@ -373,8 +373,8 @@ export function addComponentEffect(
   when: When,
   definition: EffectDefinition,
 ): LookFile {
-  if (definition.kind !== "wrapper") {
-    throw new Error(`"${definition.name}" can't go on a component: only wrapper effects can`);
+  if (!definition.onComponents) {
+    throw new Error(`"${definition.name}" can't go on a component`);
   }
   return withEffects(look, componentId, when, (effects) => {
     if (effects.some((use) => use.effect === definition.id)) {

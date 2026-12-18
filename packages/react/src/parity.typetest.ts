@@ -25,6 +25,9 @@ import type {
   liquidGroup,
   materialSurface,
   thinkingIndicator,
+  LevelProps,
+  voiceGlow,
+  voiceRing,
 } from "@mihawksolutions/core";
 import type { ComponentProps } from "react";
 import type { Avatar } from "./Avatar";
@@ -48,6 +51,8 @@ import type { LiquidGroup, LiquidItem } from "./LiquidGroup";
 import type { MaterialSurface } from "./MaterialSurface";
 import type { TextField } from "./TextField";
 import type { ThinkingIndicator } from "./ThinkingIndicator";
+import type { VoiceGlow } from "./VoiceGlow";
+import type { VoiceRing } from "./VoiceRing";
 
 type Assert<T extends true> = T;
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -57,6 +62,10 @@ export type Parity = [
   Assert<ImplementsEffect<typeof thinkingIndicator, ComponentProps<typeof ThinkingIndicator>>>,
   Assert<ImplementsEffect<typeof materialSurface, ComponentProps<typeof MaterialSurface>>>,
   Assert<ImplementsEffect<typeof liquidGroup, ComponentProps<typeof LiquidGroup>>>,
+  Assert<ImplementsEffect<typeof voiceGlow, ComponentProps<typeof VoiceGlow>>>,
+  Assert<ImplementsEffect<typeof voiceRing, ComponentProps<typeof VoiceRing>>>,
+  Assert<Same<ComponentProps<typeof VoiceGlow>["level"], LevelProps["level"]>>,
+  Assert<Same<ComponentProps<typeof VoiceRing>["level"], LevelProps["level"]>>,
   // Item geometry isn't an effect setting, but both platforms' LiquidItem take exactly this.
   Assert<Same<Omit<ComponentProps<typeof LiquidItem>, "children">, LiquidItemGeometry>>,
   // Base components take the same look options on both platforms.
