@@ -1,5 +1,11 @@
-import type { EffectDefinition, LookFile } from "@mihawksolutions/core";
-import { LOOK_VERSION, resolveParams } from "@mihawksolutions/core";
+import type { EffectDefinition, EffectRegistry, LookFile, LookIssue } from "@mihawksolutions/core";
+import {
+  LookFile as LookFileSchema,
+  LOOK_VERSION,
+  migrateLook,
+  resolveParams,
+  validateLook,
+} from "@mihawksolutions/core";
 
 /**
  * Every change the Studio makes to a look goes through this module (concept §5.3), so saving,
@@ -109,4 +115,78 @@ export function resetEffect(
   preset: string = DEFAULT_PRESET,
 ): LookFile {
   return withParams(look, definition.id, preset, {});
+}
+
+/** Renames a look. The format needs a name, so an empty (or blank) one is refused. */
+export function renameLook(look: LookFile, name: string): LookFile {
+  const trimmed = name.trim();
+  if (trimmed === "") throw new Error("A look needs a name");
+  return { ...look, name: trimmed };
+}
+
+/** "Brand" → "Brand copy", then "Brand copy 2", … avoiding names already taken. */
+export function copyName(name: string, taken: Iterable<string>): string {
+  const names = new Set(taken);
+  const base = `${name} copy`;
+  if (!names.has(base)) return base;
+  for (let n = 2; ; n++) if (!names.has(`${base} ${n}`)) return `${base} ${n}`;
+}
+
+/** A copy of `look` under a new name, for "Duplicate". */
+export function duplicateLook(look: LookFile, taken: Iterable<string>): LookFile {
+  return { ...structuredClone(look), name: copyName(look.name, taken) };
+}
+
+/** Takes one effect's default settings from `source` into `look` (Compare → "Use these"). */
+export function copyEffectSettings(
+  look: LookFile,
+  source: LookFile,
+  effectId: string,
+  preset: string = DEFAULT_PRESET,
+): LookFile {
+  return withParams(
+    look,
+    effectId,
+    preset,
+    structuredClone(storedParams(source, effectId, preset)),
+  );
+}
+
+export type LookImport =
+  { ok: true; look: LookFile; migratedFrom: number | null } | { ok: false; issues: LookIssue[] };
+
+/**
+ * Reads a parsed look file (from an import or from storage) for editing. It's checked with
+ * `validateLook`, but the look kept is the file itself, not the validated copy: that copy has
+ * every default filled in, which would mark every setting as changed and bloat the export.
+ * Settings equal to their defaults are dropped, like `setParam` does. Everything the Studio
+ * doesn't edit (variants, other presets, unknown keys' order) is kept as it was.
+ */
+export function readLook(raw: unknown, registry: EffectRegistry): LookImport {
+  const validation = validateLook(raw, registry);
+  if (!validation.ok) return validation;
+  const migrated = migrateLook(raw);
+  const look = LookFileSchema.parse(migrated.ok ? migrated.look : raw);
+
+  let compact: LookFile = look;
+  for (const [componentKey, component] of Object.entries(look.components)) {
+    const definition = registry.get(componentKey);
+    if (!definition || !component.presets) continue;
+    for (const [preset, { params }] of Object.entries(component.presets)) {
+      const defaults = definition.defaults as Params;
+      const kept = Object.fromEntries(
+        Object.entries(params).filter(([key, value]) => !same(value, defaults[key])),
+      );
+      if (Object.keys(kept).length === Object.keys(params).length) continue;
+      const presets = { ...compact.components[componentKey]?.presets, [preset]: { params: kept } };
+      compact = {
+        ...compact,
+        components: {
+          ...compact.components,
+          [componentKey]: { ...compact.components[componentKey], presets },
+        },
+      };
+    }
+  }
+  return { ok: true, look: compact, migratedFrom: validation.migratedFrom };
 }

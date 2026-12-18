@@ -1,9 +1,9 @@
 import { builtInEffects, createRegistry } from "@mihawksolutions/core";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createBrowserApi } from "./browserApi";
 import { Studio } from "./Studio";
 
 const registry = createRegistry(builtInEffects);
-const PREFIX = "#/effect/";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -11,20 +11,20 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * The standalone web app keeps the open effect in the URL hash (#/effect/<id>), so reloading
- * keeps the place. Only here: inside mihawk-design the host owns the URL.
+ * The standalone web app: looks in local storage, files as downloads and uploads, and the place
+ * in the URL hash (#/effect/<id>, #/looks, …) so reloading keeps it. Only here: inside
+ * mihawk-design the host owns storage, files and the URL.
  */
 export function StandaloneStudio() {
+  const [api] = useState(() => createBrowserApi());
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
-  const openEffect = hash.startsWith(PREFIX)
-    ? decodeURIComponent(hash.slice(PREFIX.length))
-    : undefined;
   return (
     <Studio
       registry={registry}
-      openEffect={openEffect}
-      onOpenEffect={(id) => {
-        window.location.hash = id === undefined ? "" : `${PREFIX}${encodeURIComponent(id)}`;
+      api={api}
+      location={hash.startsWith("#/") ? hash.slice(1) : "/"}
+      onNavigate={(location) => {
+        window.location.hash = location === "/" ? "" : location;
       }}
     />
   );

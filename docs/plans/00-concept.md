@@ -249,8 +249,9 @@ import it later.
     holds up), width (fill, tablet 768, phone 390), right-to-left, and placing the effect alone,
     in a card or in a form.
   - **The Studio never touches the page URL.** It keeps the open effect itself, or a host controls
-    it (`openEffect` + `onOpenEffect`). Only the standalone app (`StandaloneStudio.tsx`) keeps it in the URL
-    hash (`#/effect/<id>`), so inside mihawk-design the host keeps its own routing.
+    it (`openEffect` + `onOpenEffect`; replaced by `location` + `onNavigate` in step 4). Only the
+    standalone app (`StandaloneStudio.tsx`) keeps it in the URL hash (`#/effect/<id>`), so inside
+    mihawk-design the host keeps its own routing.
   - The Studio's own styles stay inside `.mihawk-studio` with the `ms:` prefix; buttons and form
     controls are reset there, not globally.
 - Checks: unit tests for field detection and look ops (including a made-up effect whose new
@@ -260,6 +261,50 @@ import it later.
 - **Not done: the Skia-on-web check.** Previewing the native components in the Studio needs
   react-native-web, Reanimated and Skia's CanvasKit loader on the web, and a Babel pass for the
   worklets plugin, which the current Vite setup doesn't have. That is a build change of its own. CanvasKit itself already runs in the core tests. Where it goes in the build order is still to be decided.
+
+**Looks** (step 4):
+- **`api` prop** (`apps/studio/src/looks/api.ts`), as planned in §5.3. Everything that leaves the
+  Studio goes through it: list, save and delete looks, keep the imported tokens file, export a
+  file and ask for a file. All methods are async, so mihawk-design's Tauri API fits the same
+  shape. The web app passes `createBrowserApi()` (local storage under the versioned prefix
+  `mihawk-studio/v1/`, downloads, the browser's file picker). Without an `api` the Studio keeps
+  looks in memory and hides export and import.
+- **Looks screen**: the open look (name, Save, Export, Import, New), the saved looks (Open,
+  Duplicate, Export, Delete) and the tokens in use. The header shows the open look's name, an
+  "unsaved" marker when there is work to lose, and Save. Opening, importing or starting a new look
+  over unsaved changes, and deleting, ask once more in place (no browser dialogs). On start, the
+  last saved look opens.
+- **Reading look files** (`readLook` in ops.ts, `readLookText` in `looks/files.ts`): a file is
+  checked with `validateLook`, but the look kept is the file itself, not the validated copy, which
+  has every default filled in. Values equal to a default are dropped, as `setParam` does. Parts the
+  Studio doesn't edit yet (button variants, other presets, the `tokens` path) go through import and
+  export unchanged. A bad file, or a damaged saved look, shows each problem with its exact path
+  (`components › edge-light › presets › default › params › width`). A file from an older format is
+  migrated, and the Studio says so.
+- **Export**: `<name>.look.json`, two-space JSON, only the stored values.
+- **Tokens import**: a mihawk-design `tokens.json`, checked against core's `Tokens` schema, with
+  errors by path. It replaces the tokens the previews use and is kept by the `api`.
+  **Decision:** tokens are kept apart from looks. A look refers to tokens by name
+  (`$color.primary`), so one look works with any project's tokens. Imported tokens are not written
+  into the look, and its optional `tokens` path is left as it is.
+- **Compare** (`/compare/<id>`): two to four versions of one effect side by side. A version is the
+  open look, a saved look or the defaults. All of them share one playback (play, pause, scrub,
+  speed, reduced motion) and one light/dark mode, so they move in step. Under each version are
+  the settings that any version changes, with the differing ones in bold. "Use these settings"
+  copies that version's settings for the effect into the open look (`copyEffectSettings`).
+- **Navigation**: `openEffect` + `onOpenEffect` became `location` + `onNavigate`, a short path
+  (`/`, `/effect/<id>`, `/looks`, `/compare/<id>`; `navigation.ts`). The standalone app keeps it
+  in the URL hash. Without `onNavigate` the Studio keeps it itself.
+- Checks: unit tests for the new ops (rename, duplicate name, copy settings, reading files with
+  defaults dropped and untouched parts kept, issue paths), files (names, export → import round
+  trip, bad JSON, newer format, tokens errors), navigation and the browser `api` (jsdom). Studio
+  browser tests: save and reload, rename/duplicate/delete, the discard confirmation, a damaged
+  saved look, export contents, a bad and a good import, a tokens import that changes the stage
+  colour and is kept, and Compare (versions, add/remove, "Use these settings"). A real mihawk-design
+  `tokens.json` (the Desktop / Web starter kit) is a test fixture, and the standalone app is run
+  once end to end with real local storage and the URL hash.
+- Next: §8 says how looks are used inside mihawk-design projects is decided after this step, so
+  that choice (options A–C) is now due.
 
 ## 4. The "look" format: the contract between everything
 

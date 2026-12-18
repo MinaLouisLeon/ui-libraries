@@ -1,8 +1,14 @@
 import { builtInEffects, createRegistry, validateLook } from "@mihawksolutions/core";
 import { describe, expect, it } from "vitest";
+import { MIXED_LOOK } from "./fixtures";
 import {
+  copyEffectSettings,
+  copyName,
+  duplicateLook,
   effectParams,
   emptyLook,
+  readLook,
+  renameLook,
   isChanged,
   resetEffect,
   resetParam,
@@ -73,5 +79,61 @@ describe("look ops", () => {
     look = setParam(look, thinking, "dots", 10, "compact");
     const result = validateLook(JSON.parse(JSON.stringify(look)), registry);
     expect(result.ok).toBe(true);
+  });
+});
+
+describe("look file ops", () => {
+  it("renames, refusing an empty name", () => {
+    expect(renameLook(emptyLook(), "  Brand ").name).toBe("Brand");
+    expect(() => renameLook(emptyLook(), "   ")).toThrow(/needs a name/);
+  });
+
+  it("names copies without clashing", () => {
+    expect(copyName("Brand", [])).toBe("Brand copy");
+    expect(copyName("Brand", ["Brand copy", "Brand copy 2"])).toBe("Brand copy 3");
+    const look = setParam(emptyLook("Brand"), edgeLight, "width", 3);
+    const copy = duplicateLook(look, ["Brand"]);
+    expect(copy).toMatchObject({ name: "Brand copy", components: look.components });
+    expect(copy.components).not.toBe(look.components);
+  });
+
+  it("copies one effect's settings from another look", () => {
+    const source = setParam(setParam(emptyLook(), edgeLight, "width", 3), thinking, "dots", 6);
+    const target = setParam(emptyLook("Mine"), edgeLight, "glow", 0);
+    const result = copyEffectSettings(target, source, "edge-light");
+    expect(storedParams(result, "edge-light")).toEqual({ width: 3 });
+    expect(storedParams(result, "thinking-indicator")).toEqual({});
+    expect(copyEffectSettings(target, emptyLook(), "edge-light").components).toEqual({});
+  });
+
+  it("reads a look file as it was, without filling in defaults", () => {
+    const read = readLook(structuredClone(MIXED_LOOK), registry);
+    if (!read.ok) throw new Error(JSON.stringify(read.issues));
+    expect(read.migratedFrom).toBeNull();
+    // size 32 is the default, so it's dropped; everything else is kept as written.
+    expect(storedParams(read.look, "thinking-indicator")).toEqual({ dots: 10 });
+    expect(storedParams(read.look, "thinking-indicator", "compact")).toEqual({
+      size: 16,
+      speed: 1.4,
+    });
+    expect(read.look.components["button"]).toEqual(MIXED_LOOK.components.button);
+    expect(read.look.tokens).toBe("./tokens.json");
+  });
+
+  it("reports problems with their paths", () => {
+    const bad = structuredClone(MIXED_LOOK);
+    bad.components["thinking-indicator"].presets.compact.params.size = 4;
+    const read = readLook(bad, registry);
+    expect(read.ok).toBe(false);
+    if (!read.ok) {
+      expect(read.issues[0]?.path).toEqual([
+        "components",
+        "thinking-indicator",
+        "presets",
+        "compact",
+        "params",
+        "size",
+      ]);
+    }
   });
 });
