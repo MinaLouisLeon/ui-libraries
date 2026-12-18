@@ -55,6 +55,8 @@ export type PartStyle = {
   icon?: IconRole;
   /** Text alignment. */
   align?: "start" | "center" | "end";
+  /** Flip the icon in right-to-left layouts (arrows and chevrons that point "forward"). */
+  mirrorInRtl?: boolean;
 };
 
 /** Options as components receive them: each may also be passed as undefined. */
@@ -140,10 +142,20 @@ export type ResolvedPart = {
   y?: number;
   icon?: IconRole;
   align?: "start" | "center" | "end";
+  mirrorInRtl?: boolean;
 };
 
 /** Fields copied as they are: plain numbers and names, no tokens. */
-const PLAIN_FIELDS = ["width", "minHeight", "visible", "x", "y", "icon", "align"] as const;
+const PLAIN_FIELDS = [
+  "width",
+  "minHeight",
+  "visible",
+  "x",
+  "y",
+  "icon",
+  "align",
+  "mirrorInRtl",
+] as const;
 
 export function resolvePart(part: PartStyle, tokens: Tokens, mode: ColorMode): ResolvedPart {
   const resolved: ResolvedPart = {};

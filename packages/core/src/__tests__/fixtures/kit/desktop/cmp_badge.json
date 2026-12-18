@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_badge",
+  "name": "Badge",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "New"
+    }
+  },
+  "variants": {
+    "tone": ["neutral", "primary", "success", "danger"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Badge",
+    "size": {
+      "width": "hug"
+    },
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "padding": ["$spacing.xxs", "$spacing.sm", "$spacing.xxs", "$spacing.sm"],
+      "align": "center"
+    },
+    "style": {
+      "fill": "$color.surfaceVariant",
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "New",
+        "style": {
+          "color": "$color.textMuted",
+          "typography": "$typography.label.sm"
+        },
+        "bind": {
+          "text": "label"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "tone": "primary"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "tone": "success"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.success"
+          }
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.onPrimary"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "tone": "danger"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.danger"
+          }
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.onPrimary"
+          }
+        }
+      }
+    }
+  ]
+}
