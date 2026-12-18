@@ -13,6 +13,21 @@
     font-family: "Inter Variable", system-ui, sans-serif;
     color-scheme: light dark;
   }
+  /* Form controls start plain (no Preflight); utilities style them. */
+  .mihawk-studio :where(button, input, select, textarea) {
+    font: inherit;
+    color: inherit;
+  }
+  .mihawk-studio :where(button) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .mihawk-studio :where(button:disabled) {
+    cursor: default;
+  }
   .mihawk-studio *,
   .mihawk-studio *::before,
   .mihawk-studio *::after {

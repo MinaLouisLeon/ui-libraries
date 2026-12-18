@@ -19,6 +19,7 @@ export default defineConfig({
           name: "studio",
           root: "./apps/studio",
           include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/**/*.browser.test.tsx"],
           environment: "node",
         },
       },
@@ -42,6 +43,22 @@ export default defineConfig({
                 comparatorOptions: { threshold: 0.1, allowedMismatchedPixelRatio: 0.001 },
               },
             },
+          },
+        },
+      },
+      {
+        // The Studio in a real browser: its previews need canvas, WebGL and SVG filters. Extends
+        // the Studio's own Vite config for its React and Tailwind plugins.
+        extends: "./apps/studio/vite.config.ts",
+        test: {
+          name: "studio-browser",
+          root: "./apps/studio",
+          include: ["src/**/*.browser.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium", viewport: { width: 1280, height: 800 } }],
           },
         },
       },
