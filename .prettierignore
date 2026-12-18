@@ -4,3 +4,4 @@ docs/plans
 node_modules
 bun.lock
 .expo
+.packs

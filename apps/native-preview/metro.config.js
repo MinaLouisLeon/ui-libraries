@@ -17,4 +17,11 @@ config.resolver.extraNodeModules = {
   "@mihawksolutions/native": path.join(packagesRoot, "native"),
 };
 
+// Read the packages' source ("mihawk-source" export condition), not their published dist/.
+config.resolver.unstable_enablePackageExports = true;
+config.resolver.unstable_conditionNames = [
+  "mihawk-source",
+  ...(config.resolver.unstable_conditionNames ?? ["require", "import"]),
+];
+
 module.exports = config;

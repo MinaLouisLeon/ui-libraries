@@ -2,10 +2,21 @@ import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+// The @mihawksolutions/* packages publish built files from dist/; inside this repo every test
+// reads their source instead (the "mihawk-source" export condition), so nothing needs building.
+// Vite's own defaults follow it (vite isn't a direct dependency here, so they are written out).
+const source = {
+  resolve: { conditions: ["mihawk-source", "module", "browser", "development|production"] },
+  ssr: {
+    resolve: { conditions: ["mihawk-source", "module", "node", "development|production"] },
+  },
+};
+
 export default defineConfig({
   test: {
     projects: [
       {
+        ...source,
         test: {
           name: "core",
           root: "./packages/core",
@@ -14,6 +25,7 @@ export default defineConfig({
         },
       },
       {
+        ...source,
         plugins: [react()],
         test: {
           name: "studio",
@@ -27,6 +39,7 @@ export default defineConfig({
         // Real-browser tests: rendered frames and screenshots of the web components (Chromium via
         // Playwright). Reference screenshots are per platform (…-chromium-win32.png / -linux.png)
         // because rendering differs between operating systems. Local only, like mihawk-design.
+        ...source,
         plugins: [react()],
         test: {
           name: "browser",

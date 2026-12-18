@@ -1,22 +1,48 @@
 {
   "name": "@mihawksolutions/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Mihawk UI core: component and effect definitions, settings schemas and the look file format. Pure TypeScript, no UI.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinaLouisLeon/ui-libraries.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/MinaLouisLeon/ui-libraries/tree/main/packages/core#readme",
+  "bugs": "https://github.com/MinaLouisLeon/ui-libraries/issues",
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "mihawk-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
+    "dist",
     "src",
+    "!src/**/__tests__",
+    "!src/**/__screenshots__",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.typetest.ts",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.test.json"
+    "build": "tsdown",
+    "prepublishOnly": "tsdown",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.test.json",
+    "pack": "bun pm pack --destination ../../.packs"
   },
   "dependencies": {
     "zod": "^4.6.7"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

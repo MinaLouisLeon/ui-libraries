@@ -25,3 +25,6 @@ Thumbs.db
 
 # Vitest browser mode
 .vitest/
+
+# Packed tarballs (bun run pack:packages)
+.packs/
