@@ -11,6 +11,8 @@ describe("navigation", () => {
       { screen: "looks" },
       { screen: "compare", effectId: undefined },
       { screen: "compare", effectId: "liquid-group" },
+      { screen: "components" },
+      { screen: "component", componentId: "tab-bar" },
     ];
     for (const place of places) expect(parsePlace(placePath(place))).toEqual(place);
   });
@@ -19,5 +21,6 @@ describe("navigation", () => {
     expect(parsePlace("")).toEqual({ screen: "gallery" });
     expect(parsePlace("/nope")).toEqual({ screen: "gallery" });
     expect(parsePlace("/effect/")).toEqual({ screen: "gallery" });
+    expect(parsePlace("/component/")).toEqual({ screen: "gallery" });
   });
 });

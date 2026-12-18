@@ -1,7 +1,11 @@
 import type { EffectRegistry, LookFile, Tokens } from "@mihawksolutions/core";
-import { DEFAULT_TOKENS } from "@mihawksolutions/core";
+import { COMPONENTS, DEFAULT_TOKENS } from "@mihawksolutions/core";
 import { useState } from "react";
 import { Compare } from "./compare/Compare";
+import { ComponentPage } from "./components/ComponentPage";
+import { ComponentsGallery } from "./components/ComponentsGallery";
+import type { ComponentStage } from "./components/componentStage";
+import { DEFAULT_COMPONENT_STAGE } from "./components/componentStage";
 import { Editor } from "./editor/Editor";
 import { Gallery } from "./Gallery";
 import type { StudioApi } from "./looks/api";
@@ -53,7 +57,10 @@ export function Studio(props: StudioProps) {
     initialLook: props.initialLook,
     onLookChange: props.onLookChange,
   });
-  const tokens = library.tokens?.tokens ?? props.tokens ?? DEFAULT_TOKENS;
+  /** Tokens the user imported or the host passed: components then use these in every kit. */
+  const projectTokens = library.tokens?.tokens ?? props.tokens;
+  const tokens = projectTokens ?? DEFAULT_TOKENS;
+  const [componentStage, setComponentStage] = useState<ComponentStage>(DEFAULT_COMPONENT_STAGE);
   const { look, setLook } = library;
 
   const [ownLocation, setOwnLocation] = useState("/");
@@ -62,6 +69,7 @@ export function Studio(props: StudioProps) {
 
   const tabs = [
     { label: "Effects", screen: "gallery", place: { screen: "gallery" } },
+    { label: "Components", screen: "components", place: { screen: "components" } },
     { label: "Looks", screen: "looks", place: { screen: "looks" } },
     {
       label: "Compare",
@@ -72,7 +80,12 @@ export function Studio(props: StudioProps) {
       },
     },
   ] as const;
-  const current = place.screen === "editor" ? "gallery" : place.screen;
+  const current =
+    place.screen === "editor"
+      ? "gallery"
+      : place.screen === "component"
+        ? "components"
+        : place.screen;
 
   return (
     <div className="mihawk-studio ms:flex ms:h-full ms:flex-col ms:bg-neutral-100 ms:text-neutral-900">
@@ -99,6 +112,16 @@ export function Studio(props: StudioProps) {
           >
             ← All effects
           </button>
+        ) : place.screen === "component" ? (
+          <button
+            type="button"
+            onClick={() => go({ screen: "components" })}
+            className="ms:text-[13px] ms:text-blue-700"
+          >
+            ← All components
+          </button>
+        ) : place.screen === "components" ? (
+          <span className="ms:text-sm ms:text-neutral-500">{COMPONENTS.length} components</span>
         ) : place.screen === "gallery" ? (
           <span className="ms:text-sm ms:text-neutral-500">
             {effects.length === 0
@@ -140,6 +163,41 @@ export function Studio(props: StudioProps) {
     }
     if (place.screen === "looks") {
       return <LooksScreen library={library} api={api} tokens={tokens} />;
+    }
+    if (place.screen === "components") {
+      return (
+        <ComponentsGallery
+          stage={componentStage}
+          onStage={setComponentStage}
+          projectTokens={projectTokens}
+          onOpen={(componentId) => go({ screen: "component", componentId })}
+        />
+      );
+    }
+    if (place.screen === "component") {
+      const definition = COMPONENTS.find((item) => item.id === place.componentId);
+      if (!definition) {
+        return (
+          <div className="ms:m-auto ms:flex ms:flex-col ms:items-center ms:gap-2 ms:text-neutral-500">
+            <p className="ms:m-0">No component called “{place.componentId}”.</p>
+            <button
+              type="button"
+              onClick={() => go({ screen: "components" })}
+              className="ms:text-blue-700"
+            >
+              Back to all components
+            </button>
+          </div>
+        );
+      }
+      return (
+        <ComponentPage
+          definition={definition}
+          stage={componentStage}
+          onStage={setComponentStage}
+          projectTokens={projectTokens}
+        />
+      );
     }
     if (effects.length === 0) {
       return <p className="ms:m-auto ms:text-neutral-500">Register effects to edit them here.</p>;
