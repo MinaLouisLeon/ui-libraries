@@ -1,5 +1,23 @@
-import { EdgeLight, MihawkThemeProvider } from "@mihawksolutions/native";
+import { THINKING_STATES } from "@mihawksolutions/core";
+import { EdgeLight, MihawkThemeProvider, ThinkingIndicator } from "@mihawksolutions/native";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+
+/** Steps through every state so the morphs can be seen. */
+function ThinkingDemo() {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setIndex((i) => (i + 1) % THINKING_STATES.length), 2200);
+    return () => clearInterval(timer);
+  }, []);
+  const state = THINKING_STATES[index] ?? "thinking";
+  return (
+    <View style={styles.row}>
+      <ThinkingIndicator state={state} size={56} />
+      <Text style={styles.cardText}>{state}</Text>
+    </View>
+  );
+}
 
 function Card({ label }: { label: string }) {
   return (
@@ -41,6 +59,13 @@ export default function App() {
         >
           <Card label="travel · gradient" />
         </EdgeLight>
+        <Text style={styles.title}>Thinking indicator</Text>
+        <ThinkingDemo />
+        <View style={styles.row}>
+          {THINKING_STATES.map((state) => (
+            <ThinkingIndicator key={state} state={state} size={36} />
+          ))}
+        </View>
       </ScrollView>
     </MihawkThemeProvider>
   );
@@ -58,4 +83,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   cardText: { color: "#F1F5F9", fontSize: 15 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
 });
