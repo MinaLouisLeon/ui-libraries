@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_nav_bar",
+  "name": "Navigation bar",
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "Title"
+    }
+  },
+  "variants": {
+    "leading": ["back", "none"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "leading": "none"
+      },
+      "overrides": {
+        "c_back": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Navigation bar",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": [0, "$spacing.sm", 0, "$spacing.sm"]
+    },
+    "size": {
+      "width": "fill",
+      "height": 52
+    },
+    "style": {
+      "fill": "$color.background"
+    },
+    "children": [
+      {
+        "id": "c_back",
+        "type": "icon",
+        "icon": "lucide:chevron-left",
+        "size": 24,
+        "color": "$color.primary",
+        "mirrorInRtl": true,
+        "interactions": [
+          {
+            "trigger": "press",
+            "action": "back"
+          }
+        ]
+      },
+      {
+        "id": "c_title",
+        "type": "text",
+        "text": "Title",
+        "bind": {
+          "text": "title"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "align": "center",
+        "style": {
+          "typography": "$typography.heading.md",
+          "color": "$color.text"
+        }
+      },
+      {
+        "id": "c_action",
+        "type": "icon",
+        "icon": "lucide:ellipsis",
+        "size": 24,
+        "color": "$color.primary"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 import type { Platform } from "../effect";
 import type { IconRole } from "./icons";
-import type { KitMetrics } from "./kit";
+import type { KitId, KitMetrics } from "./kit";
 import { DEFAULT_KIT } from "./kit";
 import type { ColorMode, ShadowLayer, Tokens, TypographyValue } from "../tokens";
 import {
@@ -72,6 +72,8 @@ export type ComponentDefinition<A extends VariantAxes = VariantAxes, P extends s
   readonly description: string;
   /** The mihawk-design kit component this matches, e.g. "cmp_button". */
   readonly kitId: string;
+  /** The kits that have this component (all three when absent). It still draws in any kit. */
+  readonly kits?: readonly KitId[];
   readonly axes: A;
   readonly defaults: Variant<A>;
   /** The styles for a kit: kits share token names and differ only in a few measurements. */

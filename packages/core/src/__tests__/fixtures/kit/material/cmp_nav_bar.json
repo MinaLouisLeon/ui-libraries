@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_nav_bar",
+  "name": "Top app bar",
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "Title"
+    }
+  },
+  "variants": {
+    "leading": ["back", "none"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "leading": "none"
+      },
+      "overrides": {
+        "c_back": {
+          "visible": false
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Top app bar",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center",
+      "padding": [0, "$spacing.sm", 0, "$spacing.sm"]
+    },
+    "size": {
+      "width": "fill",
+      "height": 64
+    },
+    "style": {
+      "fill": "$color.background"
+    },
+    "children": [
+      {
+        "id": "c_back",
+        "type": "icon",
+        "icon": "material:arrow_back",
+        "size": 26,
+        "color": "$color.text",
+        "mirrorInRtl": true,
+        "interactions": [
+          {
+            "trigger": "press",
+            "action": "back"
+          }
+        ]
+      },
+      {
+        "id": "c_title",
+        "type": "text",
+        "text": "Title",
+        "bind": {
+          "text": "title"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "style": {
+          "typography": "$typography.heading.md",
+          "color": "$color.text"
+        }
+      },
+      {
+        "id": "c_action",
+        "type": "icon",
+        "icon": "material:more_vert",
+        "size": 26,
+        "color": "$color.text"
+      }
+    ]
+  }
+}

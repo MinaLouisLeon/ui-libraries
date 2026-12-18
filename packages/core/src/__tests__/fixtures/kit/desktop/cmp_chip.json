@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_chip",
   "name": "Chip",
   "props": {
@@ -14,54 +14,6 @@
   },
   "variants": {
     "selected": ["off", "on"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Chip",
-    "size": {
-      "width": "hug",
-      "height": 32
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "row",
-      "gap": "$spacing.xs",
-      "padding": [0, "$spacing.md", 0, "$spacing.md"],
-      "align": "center"
-    },
-    "style": {
-      "fill": "$color.clear",
-      "border": {
-        "width": 1,
-        "color": "$color.border"
-      },
-      "radius": "$radius.full"
-    },
-    "children": [
-      {
-        "id": "c_icon",
-        "type": "icon",
-        "icon": "lucide:check",
-        "color": "$color.textMuted",
-        "size": 18,
-        "bind": {
-          "icon": "icon"
-        }
-      },
-      {
-        "id": "c_label",
-        "type": "text",
-        "text": "Chip",
-        "style": {
-          "color": "$color.text",
-          "typography": "$typography.label.md"
-        },
-        "bind": {
-          "text": "label"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -88,5 +40,53 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Chip",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.xs",
+      "align": "center",
+      "padding": [0, "$spacing.md", 0, "$spacing.md"]
+    },
+    "size": {
+      "width": "hug",
+      "height": 32
+    },
+    "style": {
+      "fill": "$color.clear",
+      "radius": "$radius.full",
+      "border": {
+        "width": 1,
+        "color": "$color.border"
+      }
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:check",
+        "size": 18,
+        "color": "$color.textMuted",
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Chip",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.label.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
 }

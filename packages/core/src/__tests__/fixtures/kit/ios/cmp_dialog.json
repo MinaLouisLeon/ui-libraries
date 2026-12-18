@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_dialog",
+  "name": "Dialog",
+  "props": {
+    "title": {
+      "type": "string",
+      "default": "Title"
+    },
+    "message": {
+      "type": "string",
+      "default": "Message"
+    },
+    "confirmLabel": {
+      "type": "string",
+      "default": "OK"
+    },
+    "cancelLabel": {
+      "type": "string",
+      "default": "Cancel"
+    }
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Dialog",
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.md",
+      "padding": "$spacing.lg"
+    },
+    "size": {
+      "width": 300
+    },
+    "style": {
+      "fill": "$color.surface",
+      "radius": "$radius.lg",
+      "shadow": "$shadow.overlay"
+    },
+    "children": [
+      {
+        "id": "c_title",
+        "type": "text",
+        "text": "Title",
+        "bind": {
+          "text": "title"
+        },
+        "style": {
+          "typography": "$typography.heading.md",
+          "color": "$color.text"
+        }
+      },
+      {
+        "id": "c_message",
+        "type": "text",
+        "text": "Message",
+        "bind": {
+          "text": "message"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.textMuted"
+        }
+      },
+      {
+        "id": "c_actions",
+        "type": "frame",
+        "name": "Actions",
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "gap": "$spacing.sm",
+          "justify": "end"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "children": [
+          {
+            "id": "c_cancel",
+            "type": "instance",
+            "component": "cmp_button",
+            "variant": {
+              "kind": "ghost",
+              "size": "sm"
+            },
+            "bind": {
+              "props.label": "cancelLabel"
+            }
+          },
+          {
+            "id": "c_confirm",
+            "type": "instance",
+            "component": "cmp_button",
+            "variant": {
+              "kind": "primary",
+              "size": "sm"
+            },
+            "bind": {
+              "props.label": "confirmLabel"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

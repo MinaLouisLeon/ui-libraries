@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_radio",
   "name": "Radio",
   "props": {
@@ -11,6 +11,26 @@
   "variants": {
     "checked": ["off", "on"]
   },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_outer": {
+          "style": {
+            "border": {
+              "width": 2,
+              "color": "$color.primary"
+            }
+          }
+        },
+        "c_dot": {
+          "visible": true
+        }
+      }
+    }
+  ],
   "base": {
     "id": "c_root",
     "type": "frame",
@@ -26,23 +46,23 @@
         "id": "c_outer",
         "type": "frame",
         "name": "Ring",
-        "size": {
-          "width": 20,
-          "height": 20
-        },
         "layout": {
           "mode": "stack",
           "direction": "row",
           "align": "center",
           "justify": "center"
         },
+        "size": {
+          "width": 20,
+          "height": 20
+        },
         "style": {
           "fill": "$color.clear",
+          "radius": "$radius.full",
           "border": {
             "width": 2,
             "color": "$color.textMuted"
-          },
-          "radius": "$radius.full"
+          }
         },
         "children": [
           {
@@ -65,34 +85,14 @@
         "id": "c_label",
         "type": "text",
         "text": "Label",
-        "style": {
-          "color": "$color.text",
-          "typography": "$typography.body.md"
-        },
         "bind": {
           "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
         }
       }
     ]
-  },
-  "variantOverrides": [
-    {
-      "when": {
-        "checked": "on"
-      },
-      "overrides": {
-        "c_outer": {
-          "style": {
-            "border": {
-              "width": 2,
-              "color": "$color.primary"
-            }
-          }
-        },
-        "c_dot": {
-          "visible": true
-        }
-      }
-    }
-  ]
+  }
 }

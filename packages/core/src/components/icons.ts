@@ -41,6 +41,11 @@ export const GLYPHS: Readonly<Partial<Record<IconRole, Glyph>>> = {
   info: { paths: [CIRCLE, "M12 11v5", "M12 8h.01"] },
   success: { paths: [CIRCLE, "M8 12.5l2.5 2.5L16 9.5"] },
   error: { paths: [CIRCLE, "M12 7.5v5", "M12 16h.01"] },
+  back: { paths: ["M14.5 6l-6 6 6 6"] },
+  more: { paths: ["M6 12h.01", "M12 12h.01", "M18 12h.01"] },
+  home: { paths: ["M4 11l8-7 8 7", "M6 9.5V20h12V9.5", "M10 20v-5h4v5"] },
+  explore: { paths: [CIRCLE, "M15.5 8.5l-2 5-5 2 2-5z"] },
+  person: { paths: ["M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8z", "M5 20c0-3.5 3-6 7-6s7 2.5 7 6"] },
 };
 
 /** The stroke width on the 24-unit grid. */

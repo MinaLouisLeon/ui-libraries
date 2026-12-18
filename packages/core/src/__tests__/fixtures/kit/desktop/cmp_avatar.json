@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_avatar",
   "name": "Avatar",
   "props": {
@@ -14,57 +14,6 @@
   },
   "variants": {
     "size": ["md", "sm", "lg"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Avatar",
-    "size": {
-      "width": 40,
-      "height": 40
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "row",
-      "align": "center",
-      "justify": "center"
-    },
-    "clip": true,
-    "style": {
-      "fill": "$color.primaryContainer",
-      "radius": "$radius.full"
-    },
-    "children": [
-      {
-        "id": "c_initials",
-        "type": "text",
-        "text": "AB",
-        "style": {
-          "color": "$color.primary",
-          "typography": "$typography.label.md"
-        },
-        "bind": {
-          "text": "initials"
-        }
-      },
-      {
-        "id": "c_image",
-        "type": "image",
-        "src": "assets/avatar.png",
-        "alt": "",
-        "fit": "cover",
-        "position": "absolute",
-        "x": 0,
-        "y": 0,
-        "size": {
-          "width": "fill",
-          "height": "fill"
-        },
-        "bind": {
-          "src": "image"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -98,5 +47,56 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Avatar",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "align": "center",
+      "justify": "center"
+    },
+    "clip": true,
+    "size": {
+      "width": 40,
+      "height": 40
+    },
+    "style": {
+      "fill": "$color.primaryContainer",
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_initials",
+        "type": "text",
+        "text": "AB",
+        "bind": {
+          "text": "initials"
+        },
+        "style": {
+          "typography": "$typography.label.md",
+          "color": "$color.primary"
+        }
+      },
+      {
+        "id": "c_image",
+        "type": "image",
+        "src": "assets/avatar.png",
+        "alt": "",
+        "fit": "cover",
+        "bind": {
+          "src": "image"
+        },
+        "position": "absolute",
+        "x": 0,
+        "y": 0,
+        "size": {
+          "width": "fill",
+          "height": "fill"
+        }
+      }
+    ]
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_text_field",
   "name": "Text field",
   "props": {
@@ -18,85 +18,6 @@
   },
   "variants": {
     "state": ["default", "error", "disabled"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Text field",
-    "size": {
-      "width": "fill"
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "column",
-      "gap": "$spacing.xs"
-    },
-    "children": [
-      {
-        "id": "c_label",
-        "type": "text",
-        "text": "Label",
-        "style": {
-          "color": "$color.textMuted",
-          "typography": "$typography.body.sm"
-        },
-        "bind": {
-          "text": "label"
-        }
-      },
-      {
-        "id": "c_box",
-        "type": "frame",
-        "name": "Box",
-        "size": {
-          "width": "fill",
-          "height": 36
-        },
-        "layout": {
-          "mode": "stack",
-          "direction": "row",
-          "padding": [0, "$spacing.md", 0, "$spacing.md"],
-          "align": "center"
-        },
-        "style": {
-          "fill": "$color.clear",
-          "border": {
-            "width": 1,
-            "color": "$color.border"
-          },
-          "radius": "$radius.md"
-        },
-        "children": [
-          {
-            "id": "c_input",
-            "type": "input",
-            "placeholder": "",
-            "size": {
-              "width": "fill"
-            },
-            "style": {
-              "color": "$color.text",
-              "typography": "$typography.body.md"
-            },
-            "bind": {
-              "placeholder": "placeholder"
-            }
-          }
-        ]
-      },
-      {
-        "id": "c_helper",
-        "type": "text",
-        "text": "Helper text",
-        "style": {
-          "color": "$color.textMuted",
-          "typography": "$typography.caption"
-        },
-        "bind": {
-          "text": "helper"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -131,5 +52,84 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Text field",
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.xs"
+    },
+    "size": {
+      "width": "fill"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.sm",
+          "color": "$color.textMuted"
+        }
+      },
+      {
+        "id": "c_box",
+        "type": "frame",
+        "name": "Box",
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "align": "center",
+          "padding": [0, "$spacing.md", 0, "$spacing.md"]
+        },
+        "size": {
+          "width": "fill",
+          "height": 36
+        },
+        "style": {
+          "fill": "$color.clear",
+          "radius": "$radius.md",
+          "border": {
+            "width": 1,
+            "color": "$color.border"
+          }
+        },
+        "children": [
+          {
+            "id": "c_input",
+            "type": "input",
+            "placeholder": "",
+            "bind": {
+              "placeholder": "placeholder"
+            },
+            "size": {
+              "width": "fill"
+            },
+            "style": {
+              "typography": "$typography.body.md",
+              "color": "$color.text"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_helper",
+        "type": "text",
+        "text": "Helper text",
+        "bind": {
+          "text": "helper"
+        },
+        "style": {
+          "typography": "$typography.caption",
+          "color": "$color.textMuted"
+        }
+      }
+    ]
+  }
 }

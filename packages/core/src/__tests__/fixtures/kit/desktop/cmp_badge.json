@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "id": "cmp_badge",
   "name": "Badge",
   "props": {
@@ -10,38 +10,6 @@
   },
   "variants": {
     "tone": ["neutral", "primary", "success", "danger"]
-  },
-  "base": {
-    "id": "c_root",
-    "type": "frame",
-    "name": "Badge",
-    "size": {
-      "width": "hug"
-    },
-    "layout": {
-      "mode": "stack",
-      "direction": "row",
-      "padding": ["$spacing.xxs", "$spacing.sm", "$spacing.xxs", "$spacing.sm"],
-      "align": "center"
-    },
-    "style": {
-      "fill": "$color.surfaceVariant",
-      "radius": "$radius.full"
-    },
-    "children": [
-      {
-        "id": "c_label",
-        "type": "text",
-        "text": "New",
-        "style": {
-          "color": "$color.textMuted",
-          "typography": "$typography.label.sm"
-        },
-        "bind": {
-          "text": "label"
-        }
-      }
-    ]
   },
   "variantOverrides": [
     {
@@ -95,5 +63,37 @@
         }
       }
     }
-  ]
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Badge",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "align": "center",
+      "padding": ["$spacing.xxs", "$spacing.sm", "$spacing.xxs", "$spacing.sm"]
+    },
+    "size": {
+      "width": "hug"
+    },
+    "style": {
+      "fill": "$color.surfaceVariant",
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "New",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.label.sm",
+          "color": "$color.textMuted"
+        }
+      }
+    ]
+  }
 }
