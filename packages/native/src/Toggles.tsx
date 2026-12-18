@@ -3,7 +3,6 @@ import {
   DISABLED_OPACITY,
   checkbox,
   radio,
-  resolveComponent,
   switchControl,
   toggleVariant,
 } from "@mihawksolutions/core";
@@ -20,7 +19,7 @@ import Animated, {
 import { useControlled } from "./controlled";
 import { Glyph } from "./Glyph";
 import { textStyle, viewStyle } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 /** How long the switch's knob takes to slide. */
 const SLIDE_MS = 150;
@@ -48,9 +47,8 @@ export function Checkbox({
   onPress,
   ...rest
 }: CheckboxProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = resolveComponent(checkbox, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(checkbox, toggleVariant({ checked: on }));
 
   return (
     <Pressable
@@ -95,9 +93,8 @@ export function Switch({
   onPress,
   ...rest
 }: SwitchProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = resolveComponent(switchControl, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(switchControl, toggleVariant({ checked: on }));
   const reducedMotion = useReducedMotion();
   const { x = 0, y = 0, ...knob } = parts.knob;
   const start = useSharedValue(x);
@@ -188,11 +185,10 @@ export type RadioProps = RadioOptions &
  * own; `checked` overrides that (or sets it when used without a group).
  */
 export function Radio({ value, checked, disabled, label, style, onPress, ...rest }: RadioProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
   const group = useContext(GroupContext);
   const on = checked ?? group?.value === value;
   const off = Boolean(disabled ?? group?.disabled);
-  const parts = resolveComponent(radio, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(radio, toggleVariant({ checked: on }));
 
   return (
     <Pressable

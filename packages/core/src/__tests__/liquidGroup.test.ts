@@ -150,7 +150,7 @@ describe("liquid group", () => {
     expect(Object.keys(liquidGroup.params.shape)).not.toContain("x");
     const result = validateLook(
       {
-        lookVersion: 1,
+        lookVersion: 2,
         name: "t",
         components: { "liquid-group": { presets: { calm: { params: { motion: "smooth" } } } } },
       },

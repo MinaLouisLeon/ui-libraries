@@ -1,9 +1,9 @@
 import type { AvatarOptions } from "@mihawksolutions/core";
-import { avatar, avatarVariant, resolveComponent } from "@mihawksolutions/core";
+import { avatar, avatarVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes } from "react";
 import { useState } from "react";
 import { partCss } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type AvatarProps = AvatarOptions &
   HTMLAttributes<HTMLSpanElement> & {
@@ -20,8 +20,7 @@ export type AvatarProps = AvatarOptions &
  * no picture or it fails to load. Screen readers hear it as one image named by `label`.
  */
 export function Avatar({ size, initials, image, label, style, ...rest }: AvatarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(avatar, avatarVariant({ size }), tokens, mode, kit);
+  const parts = useComponentParts(avatar, avatarVariant({ size }));
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const showImage = image !== undefined && failed !== image;
 

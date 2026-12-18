@@ -40,8 +40,8 @@ export function TabBar({
   ...rest
 }: TabBarProps) {
   const [active, setActive] = useControlled(activeProp, defaultActive, onChange);
-  const { tokens, mode, kit } = useMihawkTheme();
-  const bar = resolveTabBar(tokens, mode, kit);
+  const { tokens, mode, kit, look } = useMihawkTheme();
+  const bar = resolveTabBar(tokens, mode, kit, look);
   const list = useRef<HTMLDivElement>(null);
   const top = bar.layout === "top";
 

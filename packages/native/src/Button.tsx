@@ -1,10 +1,10 @@
 import type { ButtonOptions } from "@mihawksolutions/core";
-import { button, buttonVariant, resolveComponent } from "@mihawksolutions/core";
+import { button, buttonVariant } from "@mihawksolutions/core";
 import type { ReactNode } from "react";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { textStyle, viewStyle } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ButtonProps = ButtonOptions &
   Omit<PressableProps, "disabled" | "style" | "children"> & {
@@ -19,14 +19,7 @@ export type ButtonProps = ButtonOptions &
  * the label colour, like the web version.
  */
 export function Button({ kind, size, disabled, label, icon, style, ...rest }: ButtonProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
-    button,
-    buttonVariant({ kind, size, disabled }),
-    tokens,
-    mode,
-    kit,
-  );
+  const parts = useComponentParts(button, buttonVariant({ kind, size, disabled }));
   const iconColor = parts.icon.color ?? "#000000";
   const iconSize = parts.icon.iconSize ?? 16;
 

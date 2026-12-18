@@ -91,13 +91,16 @@ describe("edge light", () => {
     const registry = createRegistry(builtInEffects);
     const result = validateLook(
       {
-        lookVersion: 1,
+        lookVersion: 2,
         name: "t",
         components: {
           button: {
-            variants: {
-              primary: { effects: [{ effect: "edge-light", params: { mode: "focus" } }] },
-            },
+            overrides: [
+              {
+                when: { kind: "primary" },
+                effects: [{ effect: "edge-light", params: { mode: "focus" } }],
+              },
+            ],
           },
         },
       },

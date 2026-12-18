@@ -2,7 +2,6 @@ import type { SearchFieldOptions } from "@mihawksolutions/core";
 import {
   DISABLED_OPACITY,
   resolveColor,
-  resolveComponent,
   searchField,
   searchFieldVariant,
 } from "@mihawksolutions/core";
@@ -12,6 +11,7 @@ import { TextInput, View } from "react-native";
 import { Glyph } from "./Glyph";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type SearchFieldProps = SearchFieldOptions &
   Omit<TextInputProps, "editable" | "style"> & {
@@ -33,8 +33,8 @@ export function SearchField({
   onBlur,
   ...input
 }: SearchFieldProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(searchField, searchFieldVariant(), tokens, mode, kit);
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(searchField, searchFieldVariant());
   const [focused, setFocused] = useState(false);
   const primary = resolveColor("$color.primary", tokens, mode);
 

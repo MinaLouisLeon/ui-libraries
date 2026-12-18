@@ -1,7 +1,12 @@
 import { builtInEffects, createRegistry, validateLook } from "@mihawksolutions/core";
 import { describe, expect, it } from "vitest";
-import { MIXED_LOOK } from "./fixtures";
+import { MIXED_LOOK, MIXED_LOOK_V1 } from "./fixtures";
 import {
+  componentOverrides,
+  resetOverrideStyles,
+  resetPartField,
+  setPartField,
+  storedPart,
   copyEffectSettings,
   copyName,
   duplicateLook,
@@ -135,5 +140,95 @@ describe("look file ops", () => {
         "size",
       ]);
     }
+  });
+});
+
+describe("component overrides", () => {
+  it("stores a part's style for the variants `when` matches, and keeps the look valid", () => {
+    let look = setPartField(
+      emptyLook(),
+      "button",
+      { kind: "primary" },
+      "root",
+      "fill",
+      "$color.success",
+    );
+    look = setPartField(look, "button", { kind: "primary" }, "label", "color", "#FFFFFF");
+    expect(componentOverrides(look, "button")).toEqual([
+      {
+        when: { kind: "primary" },
+        parts: { root: { fill: "$color.success" }, label: { color: "#FFFFFF" } },
+      },
+    ]);
+    expect(validateLook(look, registry).ok).toBe(true);
+  });
+
+  it("finds the same override whatever the order of its axes", () => {
+    let look = setPartField(
+      emptyLook(),
+      "button",
+      { kind: "ghost", size: "sm" },
+      "root",
+      "radius",
+      4,
+    );
+    look = setPartField(look, "button", { size: "sm", kind: "ghost" }, "root", "opacity", 0.5);
+    expect(componentOverrides(look, "button")).toHaveLength(1);
+    expect(storedPart(look, "button", { size: "sm", kind: "ghost" }, "root")).toEqual({
+      radius: 4,
+      opacity: 0.5,
+    });
+  });
+
+  it("keeps broad overrides before narrower ones, so narrower ones win", () => {
+    let look = setPartField(
+      emptyLook(),
+      "button",
+      { kind: "primary", size: "sm" },
+      "root",
+      "radius",
+      2,
+    );
+    look = setPartField(look, "button", { kind: "primary" }, "root", "radius", 8);
+    look = setPartField(look, "button", {}, "root", "radius", 12);
+    expect(componentOverrides(look, "button").map((override) => override.when ?? {})).toEqual([
+      {},
+      { kind: "primary" },
+      { kind: "primary", size: "sm" },
+    ]);
+  });
+
+  it("refuses a value the look format doesn't allow, changing nothing", () => {
+    const look = emptyLook();
+    expect(() => setPartField(look, "button", {}, "root", "opacity", 3)).toThrow();
+    expect(() => setPartField(look, "button", {}, "root", "fill", "$colour.x")).toThrow(
+      /Colors must be/,
+    );
+    expect(look.components).toEqual({});
+  });
+
+  it("drops empty parts, overrides and components when styles are reset", () => {
+    let look = setPartField(emptyLook(), "chip", { selected: "on" }, "label", "color", "#000000");
+    look = setPartField(look, "chip", { selected: "on" }, "root", "radius", 0);
+    look = resetPartField(look, "chip", { selected: "on" }, "label", "color");
+    expect(storedPart(look, "chip", { selected: "on" }, "label")).toEqual({});
+    expect(resetOverrideStyles(look, "chip", { selected: "on" }).components).toEqual({});
+  });
+
+  it("keeps an override's effects when its styles are reset", () => {
+    const read = readLook(structuredClone(MIXED_LOOK), registry);
+    if (!read.ok) throw new Error("bad fixture");
+    const reset = resetOverrideStyles(read.look, "button", { kind: "primary" });
+    expect(componentOverrides(reset, "button")).toEqual([
+      { when: { kind: "primary" }, effects: [{ effect: "edge-light", params: { mode: "focus" } }] },
+    ]);
+  });
+
+  it("reads a format 1 look as format 2", () => {
+    const read = readLook(structuredClone(MIXED_LOOK_V1), registry);
+    if (!read.ok) throw new Error(JSON.stringify(read.issues));
+    expect(read.migratedFrom).toBe(1);
+    expect(read.look.lookVersion).toBe(2);
+    expect(read.look.components["button"]).toEqual(MIXED_LOOK.components.button);
   });
 });

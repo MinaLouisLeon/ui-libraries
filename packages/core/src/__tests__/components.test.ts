@@ -1,10 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { ComponentDefinition, IconRole, KitId, PartStyle } from "../index";
+import type { ComponentDefinition, IconRole, KitId, LookFile, PartStyle } from "../index";
 import {
   COMPONENTS,
   DEFAULT_TOKENS,
+  LOOK_VERSION,
+  resolveColor,
+  resolveTabBar,
   DIALOG_ACTIONS,
   GLYPHS,
   KITS,
@@ -230,6 +233,53 @@ describe("base components match mihawk-design's starter kits", () => {
     for (const group of ["color", "radius", "spacing", "typography", "shadow"] as const) {
       expect(KIT_TOKENS[kitId][group], group).toEqual(tokens[group]);
     }
+  });
+});
+
+describe("looks restyle components", () => {
+  const look: LookFile = {
+    lookVersion: LOOK_VERSION,
+    name: "Test",
+    components: {
+      button: {
+        overrides: [
+          { parts: { root: { radius: "$radius.full" } } },
+          { when: { kind: "primary" }, parts: { root: { fill: "$color.danger" } } },
+          {
+            when: { kind: "primary", size: "sm" },
+            parts: { root: { fill: "$color.success" }, extra: { fill: "$color.text" } },
+          },
+        ],
+      },
+      "tab-bar": {
+        overrides: [{ when: { active: "first" }, parts: { label1: { color: "$color.danger" } } }],
+      },
+    },
+  };
+
+  it("applies matching overrides after the component's own, in order", () => {
+    const md = componentParts(button, { kind: "primary" }, KITS.desktop, look);
+    expect(md.root).toMatchObject({ fill: "$color.danger", radius: "$radius.full" });
+    expect(md.root.height).toBe(36); // the kit's own value stays
+    expect(
+      componentParts(button, { kind: "primary", size: "sm" }, KITS.desktop, look).root.fill,
+    ).toBe("$color.success");
+    expect(componentParts(button, { kind: "ghost" }, KITS.desktop, look).root).toMatchObject({
+      fill: "$color.clear",
+      radius: "$radius.full",
+    });
+    // A look can't add parts.
+    expect(
+      "extra" in componentParts(button, { kind: "primary", size: "sm" }, KITS.desktop, look),
+    ).toBe(false);
+  });
+
+  it("styles the tab bar's active and inactive tabs through the first tab", () => {
+    const bar = resolveTabBar(DEFAULT_TOKENS, "light", KITS.desktop, look);
+    expect(bar.active.label.color).toBe(resolveColor("$color.danger", DEFAULT_TOKENS, "light"));
+    expect(bar.inactive.label.color).toBe(
+      resolveColor("$color.textMuted", DEFAULT_TOKENS, "light"),
+    );
   });
 });
 

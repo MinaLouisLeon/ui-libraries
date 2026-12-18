@@ -1,11 +1,12 @@
 import type { CheckboxOptions } from "@mihawksolutions/core";
-import { checkbox, resolveComponent, toggleVariant } from "@mihawksolutions/core";
+import { checkbox, toggleVariant } from "@mihawksolutions/core";
 import type { CSSProperties, InputHTMLAttributes } from "react";
 import { useState } from "react";
 import { Glyph } from "./Glyph";
 import { focusRingCss, useControlled } from "./interaction";
 import { partCss, toggleRoot, visuallyHidden } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type CheckboxProps = CheckboxOptions &
   Omit<
@@ -35,9 +36,9 @@ export function Checkbox({
   onBlur,
   ...input
 }: CheckboxProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
+  const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = resolveComponent(checkbox, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(checkbox, toggleVariant({ checked: on }));
   const [focusRing, setFocusRing] = useState(false);
 
   return (

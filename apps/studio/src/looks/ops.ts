@@ -1,5 +1,15 @@
-import type { EffectDefinition, EffectRegistry, LookFile, LookIssue } from "@mihawksolutions/core";
+import type {
+  ComponentOverride,
+  EffectDefinition,
+  EffectRegistry,
+  LookFile,
+  LookIssue,
+  PartLook,
+} from "@mihawksolutions/core";
+import type { Issue } from "../inspector/fields";
+import { clearestMessage } from "../inspector/fields";
 import {
+  PartLook as PartLookSchema,
   LookFile as LookFileSchema,
   LOOK_VERSION,
   migrateLook,
@@ -13,7 +23,9 @@ import {
  *
  * Effect settings live in `components[<effect id>].presets[<preset>].params`. Only settings that
  * differ from the effect's defaults are stored, so a look file stays small and picks up improved
- * defaults. All functions are pure: they return a new look and never change the one given.
+ * defaults. Base component styles live in `components[<component id>].overrides`, one entry per
+ * `when` (see "Component overrides" below). All functions are pure: they return a new look and
+ * never change the one given.
  */
 
 export const DEFAULT_PRESET = "default";
@@ -189,4 +201,140 @@ export function readLook(raw: unknown, registry: EffectRegistry): LookImport {
     }
   }
   return { ok: true, look: compact, migratedFrom: validation.migratedFrom };
+}
+
+// ---------------------------------------------------------------------------
+// Component overrides: components[<component id>].overrides[{ when, parts, effects }]
+// ---------------------------------------------------------------------------
+
+/** The axis values an override applies to; an axis left out means any value. */
+export type When = Readonly<Record<string, string>>;
+export type PartField = keyof PartLook;
+
+/** Same axis values, whatever their order. */
+export function sameWhen(a: When | undefined, b: When | undefined): boolean {
+  const left = Object.entries(a ?? {});
+  return left.length === Object.keys(b ?? {}).length && left.every(([k, v]) => b?.[k] === v);
+}
+
+export function componentOverrides(look: LookFile, componentId: string): ComponentOverride[] {
+  return look.components[componentId]?.overrides ?? [];
+}
+
+/** The styles the look stores for one part, in the override with exactly this `when`. */
+export function storedPart(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  part: string,
+): PartLook {
+  const override = componentOverrides(look, componentId).find((o) => sameWhen(o.when, when));
+  return override?.parts?.[part] ?? {};
+}
+
+const isEmptyOverride = (override: ComponentOverride) =>
+  Object.keys(override.parts ?? {}).length === 0 &&
+  (override.effects?.length ?? 0) === 0 &&
+  Object.keys(override).every((key) => key === "when" || key === "parts" || key === "effects");
+
+/**
+ * Replaces the overrides of a component, dropping empty ones and the component once nothing is
+ * left in it.
+ */
+function withOverrides(
+  look: LookFile,
+  componentId: string,
+  overrides: ComponentOverride[],
+): LookFile {
+  const kept = overrides.filter((override) => !isEmptyOverride(override));
+  const rest = without(look.components[componentId] ?? {}, "overrides");
+  const component = kept.length > 0 ? { ...rest, overrides: kept } : rest;
+  const components =
+    Object.keys(component).length > 0
+      ? { ...look.components, [componentId]: component }
+      : without(look.components, componentId);
+  return { ...look, components };
+}
+
+/**
+ * Overrides apply in order, so a broad one must come before narrower ones. A new override goes
+ * after the last one with as many axes or fewer (overrides the Studio didn't write keep their
+ * place).
+ */
+function insertByScope(overrides: ComponentOverride[], added: ComponentOverride) {
+  const size = Object.keys(added.when ?? {}).length;
+  let at = 0;
+  overrides.forEach((override, index) => {
+    if (Object.keys(override.when ?? {}).length <= size) at = index + 1;
+  });
+  return [...overrides.slice(0, at), added, ...overrides.slice(at)];
+}
+
+/** Changes the parts of the override with this `when`, creating it in scope order if needed. */
+function withPart(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  part: string,
+  change: (style: PartLook) => PartLook,
+): LookFile {
+  const overrides = componentOverrides(look, componentId);
+  const index = overrides.findIndex((override) => sameWhen(override.when, when));
+  const current = overrides[index] ?? (Object.keys(when).length > 0 ? { when: { ...when } } : {});
+  const style = change(current.parts?.[part] ?? {});
+  const parts =
+    Object.keys(style).length > 0
+      ? { ...current.parts, [part]: style }
+      : without(current.parts ?? {}, part);
+  const next: ComponentOverride = { ...current, parts };
+  if (Object.keys(parts).length === 0) delete next.parts;
+  const list =
+    index === -1
+      ? insertByScope(overrides, next)
+      : overrides.map((override, at) => (at === index ? next : override));
+  return withOverrides(look, componentId, list);
+}
+
+/**
+ * Sets one style field of one part, for the variants `when` matches. The value is checked against
+ * the look format first; an invalid one throws with the format's message, and nothing changes.
+ */
+export function setPartField(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  part: string,
+  field: PartField,
+  value: unknown,
+): LookFile {
+  const checked = PartLookSchema.shape[field].safeParse(value);
+  if (!checked.success) {
+    const [issue] = checked.error.issues;
+    throw new Error(issue ? clearestMessage(issue as Issue) : "Not a valid value");
+  }
+  if (checked.data === undefined) throw new Error("A value is needed");
+  return withPart(look, componentId, when, part, (style) => ({ ...style, [field]: checked.data }));
+}
+
+/** Takes one style field of one part back out of the look. */
+export function resetPartField(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  part: string,
+  field: PartField,
+): LookFile {
+  return withPart(look, componentId, when, part, (style) => without(style, field) as PartLook);
+}
+
+/** Takes every style of the override with this `when` out of the look (its effects stay). */
+export function resetOverrideStyles(look: LookFile, componentId: string, when: When): LookFile {
+  return withOverrides(
+    look,
+    componentId,
+    componentOverrides(look, componentId).map((override) => {
+      if (!sameWhen(override.when, when)) return override;
+      return without(override, "parts") as ComponentOverride;
+    }),
+  );
 }

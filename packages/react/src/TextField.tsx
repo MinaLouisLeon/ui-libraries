@@ -1,9 +1,10 @@
 import type { TextFieldOptions } from "@mihawksolutions/core";
-import { resolveColor, resolveComponent, textField, textFieldVariant } from "@mihawksolutions/core";
+import { resolveColor, textField, textFieldVariant } from "@mihawksolutions/core";
 import type { CSSProperties, InputHTMLAttributes } from "react";
 import { useId, useState } from "react";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type TextFieldProps = TextFieldOptions &
   Omit<InputHTMLAttributes<HTMLInputElement>, "disabled" | "style"> & {
@@ -29,14 +30,8 @@ export function TextField({
   onBlur,
   ...input
 }: TextFieldProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
-    textField,
-    textFieldVariant({ error, disabled }),
-    tokens,
-    mode,
-    kit,
-  );
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(textField, textFieldVariant({ error, disabled }));
   const ownId = useId();
   const inputId = id ?? `${ownId}-input`;
   const helperId = `${ownId}-helper`;

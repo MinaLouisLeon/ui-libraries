@@ -1,9 +1,10 @@
 import type { ButtonOptions } from "@mihawksolutions/core";
-import { button, buttonVariant, resolveComponent } from "@mihawksolutions/core";
+import { button, buttonVariant } from "@mihawksolutions/core";
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ButtonProps = ButtonOptions &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
@@ -34,14 +35,8 @@ export function Button({
   onPointerUp,
   ...rest
 }: ButtonProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
-    button,
-    buttonVariant({ kind, size, disabled }),
-    tokens,
-    mode,
-    kit,
-  );
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(button, buttonVariant({ kind, size, disabled }));
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,

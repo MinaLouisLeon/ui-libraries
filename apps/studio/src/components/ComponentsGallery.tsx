@@ -1,4 +1,4 @@
-import type { ComponentId, Tokens } from "@mihawksolutions/core";
+import type { ComponentId, LookFile, Tokens } from "@mihawksolutions/core";
 import { COMPONENTS, resolveColor } from "@mihawksolutions/core";
 import { MihawkThemeProvider } from "@mihawksolutions/react";
 import { ComponentSample } from "./ComponentSample";
@@ -11,6 +11,8 @@ export type ComponentsGalleryProps = {
   onStage: (stage: ComponentStage) => void;
   /** The project's tokens, when imported; otherwise each kit's own. */
   projectTokens: Tokens | undefined;
+  /** The open look: its component overrides show on the tiles. */
+  look: LookFile;
   onOpen: (componentId: ComponentId) => void;
 };
 
@@ -19,6 +21,7 @@ export function ComponentsGallery({
   stage,
   onStage,
   projectTokens,
+  look,
   onOpen,
 }: ComponentsGalleryProps) {
   const tokens = stageTokens(projectTokens, stage.kit);
@@ -52,6 +55,7 @@ export function ComponentsGallery({
                   {...(projectTokens ? { tokens: projectTokens } : {})}
                   kit={stage.kit}
                   mode={stage.mode}
+                  look={look}
                 >
                   <div className="ms:flex ms:max-w-full ms:origin-center ms:scale-[0.8] ms:justify-center">
                     <ComponentSample id={definition.id} variant={definition.defaults} />

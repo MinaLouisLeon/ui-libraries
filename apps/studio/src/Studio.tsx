@@ -170,6 +170,7 @@ export function Studio(props: StudioProps) {
           stage={componentStage}
           onStage={setComponentStage}
           projectTokens={projectTokens}
+          look={look}
           onOpen={(componentId) => go({ screen: "component", componentId })}
         />
       );
@@ -196,6 +197,8 @@ export function Studio(props: StudioProps) {
           stage={componentStage}
           onStage={setComponentStage}
           projectTokens={projectTokens}
+          look={look}
+          onLookChange={setLook}
         />
       );
     }

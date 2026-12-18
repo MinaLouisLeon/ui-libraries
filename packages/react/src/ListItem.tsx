@@ -1,16 +1,12 @@
 import type { ListItemOptions } from "@mihawksolutions/core";
-import {
-  DISABLED_OPACITY,
-  listItem,
-  listItemVariant,
-  resolveComponent,
-} from "@mihawksolutions/core";
+import { DISABLED_OPACITY, listItem, listItemVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ListItemProps = ListItemOptions &
   Omit<HTMLAttributes<HTMLElement>, "title" | "onClick"> & {
@@ -45,8 +41,8 @@ export function ListItem({
   onPointerUp,
   ...rest
 }: ListItemProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(listItem, listItemVariant(), tokens, mode, kit);
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(listItem, listItemVariant());
   const pressable = onClick !== undefined;
   const { handlers, feedback } = useInteraction<HTMLElement>({
     onFocus,

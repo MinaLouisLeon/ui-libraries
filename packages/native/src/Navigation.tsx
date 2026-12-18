@@ -12,7 +12,6 @@ import {
   DIALOG_SCRIM_OPACITY,
   dialog,
   dialogVariant,
-  resolveComponent,
   resolveTabBar,
   sidebar,
   sidebarItem,
@@ -32,6 +31,7 @@ import type { AppIcon } from "./IconSlot";
 import { IconSlot } from "./IconSlot";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 /** Space around a bar glyph that also takes presses (the kit draws the bare icon). */
 const HIT = 6;
@@ -109,13 +109,9 @@ export function TopBar({
   style,
   ...rest
 }: TopBarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
+  const parts = useComponentParts(
     topBar,
     topBarVariant({ leading: leading ?? (onBack ? "back" : "none") }),
-    tokens,
-    mode,
-    kit,
   );
   return (
     <View
@@ -175,8 +171,8 @@ export function TabBar({
   ...rest
 }: TabBarProps) {
   const [active, setActive] = useControlled(activeProp, defaultActive, onChange);
-  const { tokens, mode, kit } = useMihawkTheme();
-  const bar = resolveTabBar(tokens, mode, kit);
+  const { tokens, mode, kit, look } = useMihawkTheme();
+  const bar = resolveTabBar(tokens, mode, kit, look);
   const top = bar.layout === "top";
   return (
     <View
@@ -266,8 +262,7 @@ export type SidebarProps = ViewProps & { title: string; children?: ReactNode };
 
 /** mihawk-design Desktop / Web kit's Sidebar: a 240-point column with the app's name on top. */
 export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(sidebar, sidebarVariant(), tokens, mode, kit);
+  const parts = useComponentParts(sidebar, sidebarVariant());
   return (
     <View
       {...rest}
@@ -294,8 +289,7 @@ export type SidebarItemProps = SidebarItemOptions &
 
 /** mihawk-design Desktop / Web kit's Sidebar item: tinted and announced as selected when `active`. */
 export function SidebarItem({ label, icon, active, style, ...rest }: SidebarItemProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(sidebarItem, sidebarItemVariant({ active }), tokens, mode, kit);
+  const parts = useComponentParts(sidebarItem, sidebarItemVariant({ active }));
   return (
     <Pressable
       {...rest}
@@ -356,8 +350,7 @@ export function Dialog({
   modal = true,
   style,
 }: DialogProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(dialog, dialogVariant(), tokens, mode, kit);
+  const parts = useComponentParts(dialog, dialogVariant());
   const reducedMotion = useReducedMotion();
   const panel = (
     <View

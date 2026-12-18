@@ -1,11 +1,11 @@
 import type { ChipOptions } from "@mihawksolutions/core";
-import { DISABLED_OPACITY, chip, chipVariant, resolveComponent } from "@mihawksolutions/core";
+import { DISABLED_OPACITY, chip, chipVariant } from "@mihawksolutions/core";
 import type { ReactNode } from "react";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useControlled } from "./controlled";
 import { textStyle, viewStyle } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ChipProps = ChipOptions &
   Omit<PressableProps, "disabled" | "style" | "children"> & {
@@ -30,9 +30,8 @@ export function Chip({
   onPress,
   ...rest
 }: ChipProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
   const [on, setOn] = useControlled(selected, defaultSelected, onSelectedChange);
-  const parts = resolveComponent(chip, chipVariant({ selected: on }), tokens, mode, kit);
+  const parts = useComponentParts(chip, chipVariant({ selected: on }));
   const iconColor = parts.icon.color ?? "#000000";
   const iconSize = parts.icon.iconSize ?? 18;
 
