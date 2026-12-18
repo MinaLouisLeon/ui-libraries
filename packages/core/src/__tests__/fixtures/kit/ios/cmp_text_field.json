@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_text_field",
+  "name": "Text field",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Label"
+    },
+    "placeholder": {
+      "type": "string",
+      "default": ""
+    },
+    "helper": {
+      "type": "string",
+      "optional": true
+    }
+  },
+  "variants": {
+    "state": ["default", "error", "disabled"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "state": "error"
+      },
+      "overrides": {
+        "c_box": {
+          "style": {
+            "border": {
+              "width": 1,
+              "color": "$color.danger"
+            }
+          }
+        },
+        "c_helper": {
+          "style": {
+            "color": "$color.danger"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "state": "disabled"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "opacity": 0.5
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Text field",
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.xs"
+    },
+    "size": {
+      "width": "fill"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.sm",
+          "color": "$color.textMuted"
+        }
+      },
+      {
+        "id": "c_box",
+        "type": "frame",
+        "name": "Box",
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "align": "center",
+          "padding": [0, "$spacing.md", 0, "$spacing.md"]
+        },
+        "size": {
+          "width": "fill",
+          "height": 50
+        },
+        "style": {
+          "fill": "$color.surfaceVariant",
+          "radius": "$radius.md",
+          "border": {
+            "width": 1,
+            "color": "$color.surfaceVariant"
+          }
+        },
+        "children": [
+          {
+            "id": "c_input",
+            "type": "input",
+            "placeholder": "",
+            "bind": {
+              "placeholder": "placeholder"
+            },
+            "size": {
+              "width": "fill"
+            },
+            "style": {
+              "typography": "$typography.body.md",
+              "color": "$color.text"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_helper",
+        "type": "text",
+        "text": "Helper text",
+        "bind": {
+          "text": "helper"
+        },
+        "style": {
+          "typography": "$typography.caption",
+          "color": "$color.textMuted"
+        }
+      }
+    ]
+  }
+}

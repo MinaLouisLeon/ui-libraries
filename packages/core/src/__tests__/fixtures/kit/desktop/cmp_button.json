@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_button",
+  "name": "Button",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Button"
+    },
+    "icon": {
+      "type": "icon",
+      "optional": true
+    }
+  },
+  "variants": {
+    "kind": ["primary", "secondary", "ghost", "danger"],
+    "size": ["md", "sm"],
+    "state": ["default", "disabled"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Button",
+    "size": {
+      "width": "hug",
+      "height": 36
+    },
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "padding": [0, "$spacing.lg", 0, "$spacing.lg"],
+      "align": "center",
+      "justify": "center"
+    },
+    "style": {
+      "fill": "$color.primary",
+      "radius": "$radius.md"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:plus",
+        "color": "$color.onPrimary",
+        "size": 16,
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Button",
+        "style": {
+          "color": "$color.onPrimary",
+          "typography": "$typography.label.md"
+        },
+        "bind": {
+          "text": "label"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "kind": "secondary"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primaryContainer"
+          }
+        },
+        "c_icon": {
+          "color": "$color.primary"
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "kind": "ghost"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.clear"
+          }
+        },
+        "c_icon": {
+          "color": "$color.primary"
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "kind": "danger"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.danger"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "size": "sm"
+      },
+      "overrides": {
+        "c_root": {
+          "size": {
+            "height": 29
+          },
+          "layout": {
+            "padding": [0, "$spacing.md", 0, "$spacing.md"]
+          }
+        },
+        "c_label": {
+          "style": {
+            "typography": "$typography.label.sm"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "state": "disabled"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "opacity": 0.4
+          }
+        }
+      }
+    }
+  ]
+}

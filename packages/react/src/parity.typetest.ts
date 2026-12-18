@@ -1,7 +1,11 @@
 // Fails typecheck when a component stops accepting every setting of its effect definition.
 // Not exported; checked by `bun run typecheck`.
 import type {
+  ButtonOptions,
+  CardOptions,
   ImplementsEffect,
+  ImplementsOptions,
+  TextFieldOptions,
   LiquidItemGeometry,
   edgeLight,
   liquidGroup,
@@ -9,9 +13,12 @@ import type {
   thinkingIndicator,
 } from "@mihawksolutions/core";
 import type { ComponentProps } from "react";
+import type { Button } from "./Button";
+import type { Card } from "./Card";
 import type { EdgeLight } from "./EdgeLight";
 import type { LiquidGroup, LiquidItem } from "./LiquidGroup";
 import type { MaterialSurface } from "./MaterialSurface";
+import type { TextField } from "./TextField";
 import type { ThinkingIndicator } from "./ThinkingIndicator";
 
 type Assert<T extends true> = T;
@@ -24,4 +31,8 @@ export type Parity = [
   Assert<ImplementsEffect<typeof liquidGroup, ComponentProps<typeof LiquidGroup>>>,
   // Item geometry isn't an effect setting, but both platforms' LiquidItem take exactly this.
   Assert<Same<Omit<ComponentProps<typeof LiquidItem>, "children">, LiquidItemGeometry>>,
+  // Base components take the same look options on both platforms.
+  Assert<ImplementsOptions<ButtonOptions, ComponentProps<typeof Button>>>,
+  Assert<ImplementsOptions<CardOptions, ComponentProps<typeof Card>>>,
+  Assert<ImplementsOptions<TextFieldOptions, ComponentProps<typeof TextField>>>,
 ];

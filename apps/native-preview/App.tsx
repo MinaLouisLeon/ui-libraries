@@ -1,14 +1,17 @@
 import { MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
 import {
+  Button,
+  Card,
   EdgeLight,
   LiquidGroup,
   LiquidItem,
   MaterialSurface,
   MihawkThemeProvider,
+  TextField,
   ThinkingIndicator,
 } from "@mihawksolutions/native";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View, useColorScheme } from "react-native";
 
 /** Opens and closes a small menu so the blobs can be seen melting apart and back. */
 function LiquidDemo() {
@@ -31,6 +34,46 @@ function LiquidDemo() {
   );
 }
 
+/**
+ * The base components in every kind and state, on the page's dark background, in the
+ * mihawk-design kit for this phone (iOS or Material).
+ */
+function BaseDemo() {
+  const [email, setEmail] = useState("");
+  const invalid = email !== "" && !email.includes("@");
+  return (
+    <MihawkThemeProvider mode="dark" kit={Platform.OS === "ios" ? "ios" : "material"}>
+      <View style={styles.base}>
+        {(["md", "sm"] as const).map((size) => (
+          <View key={size} style={styles.wrap}>
+            {(["primary", "secondary", "ghost", "danger"] as const).map((kind) => (
+              <Button key={kind} kind={kind} size={size} label={kind} />
+            ))}
+            <Button size={size} label="disabled" disabled />
+          </View>
+        ))}
+        <Card>
+          <Text style={styles.cardText}>Raised card</Text>
+        </Card>
+        <Card variant="outlined">
+          <Text style={styles.cardText}>Outlined card</Text>
+        </Card>
+        <TextField
+          label="Email"
+          placeholder="you@example.com"
+          helper="We never share it."
+          value={email}
+          onChangeText={setEmail}
+          {...(invalid ? { error: "Enter a valid email." } : {})}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TextField label="Disabled" value="Can't change this" disabled />
+      </View>
+    </MihawkThemeProvider>
+  );
+}
+
 /** Steps through every state so the morphs can be seen. */
 function ThinkingDemo() {
   const [index, setIndex] = useState(0);
@@ -47,7 +90,7 @@ function ThinkingDemo() {
   );
 }
 
-function Card({ label }: { label: string }) {
+function DemoCard({ label }: { label: string }) {
   return (
     <View style={styles.card}>
       <Text style={styles.cardText}>{label}</Text>
@@ -61,15 +104,17 @@ export default function App() {
   return (
     <MihawkThemeProvider mode={scheme}>
       <ScrollView contentContainerStyle={styles.root}>
+        <Text style={styles.title}>Base components</Text>
+        <BaseDemo />
         <Text style={styles.title}>Edge light</Text>
         <EdgeLight radius={12} width={2} glow={10}>
-          <Card label="travel" />
+          <DemoCard label="travel" />
         </EdgeLight>
         <EdgeLight radius={12} width={2} mode="breathe">
-          <Card label="breathe" />
+          <DemoCard label="breathe" />
         </EdgeLight>
         <EdgeLight radius={12} width={2} mode="focus" trigger="press" glow={12}>
-          <Card label="focus · press me" />
+          <DemoCard label="focus · press me" />
         </EdgeLight>
         <EdgeLight
           radius={12}
@@ -85,7 +130,7 @@ export default function App() {
             ],
           }}
         >
-          <Card label="travel · gradient" />
+          <DemoCard label="travel · gradient" />
         </EdgeLight>
         <Text style={styles.title}>Thinking indicator</Text>
         <ThinkingDemo />
@@ -124,6 +169,8 @@ const styles = StyleSheet.create({
   },
   cardText: { color: "#F1F5F9", fontSize: 15 },
   row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  base: { alignSelf: "stretch", gap: 16 },
+  wrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   button: { width: 220, height: 56, alignItems: "center", justifyContent: "center" },
   darkText: { color: "#0F172A", fontSize: 16, fontWeight: "600" },
 });

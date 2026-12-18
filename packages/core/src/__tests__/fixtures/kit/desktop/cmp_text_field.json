@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_text_field",
+  "name": "Text field",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Label"
+    },
+    "placeholder": {
+      "type": "string",
+      "default": ""
+    },
+    "helper": {
+      "type": "string",
+      "optional": true
+    }
+  },
+  "variants": {
+    "state": ["default", "error", "disabled"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Text field",
+    "size": {
+      "width": "fill"
+    },
+    "layout": {
+      "mode": "stack",
+      "direction": "column",
+      "gap": "$spacing.xs"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "style": {
+          "color": "$color.textMuted",
+          "typography": "$typography.body.sm"
+        },
+        "bind": {
+          "text": "label"
+        }
+      },
+      {
+        "id": "c_box",
+        "type": "frame",
+        "name": "Box",
+        "size": {
+          "width": "fill",
+          "height": 36
+        },
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "padding": [0, "$spacing.md", 0, "$spacing.md"],
+          "align": "center"
+        },
+        "style": {
+          "fill": "$color.clear",
+          "border": {
+            "width": 1,
+            "color": "$color.border"
+          },
+          "radius": "$radius.md"
+        },
+        "children": [
+          {
+            "id": "c_input",
+            "type": "input",
+            "placeholder": "",
+            "size": {
+              "width": "fill"
+            },
+            "style": {
+              "color": "$color.text",
+              "typography": "$typography.body.md"
+            },
+            "bind": {
+              "placeholder": "placeholder"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_helper",
+        "type": "text",
+        "text": "Helper text",
+        "style": {
+          "color": "$color.textMuted",
+          "typography": "$typography.caption"
+        },
+        "bind": {
+          "text": "helper"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "state": "error"
+      },
+      "overrides": {
+        "c_box": {
+          "style": {
+            "border": {
+              "width": 1,
+              "color": "$color.danger"
+            }
+          }
+        },
+        "c_helper": {
+          "style": {
+            "color": "$color.danger"
+          }
+        }
+      }
+    },
+    {
+      "when": {
+        "state": "disabled"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "opacity": 0.5
+          }
+        }
+      }
+    }
+  ]
+}

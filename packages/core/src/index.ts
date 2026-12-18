@@ -10,3 +10,4 @@ export * from "./look/validate";
 export { LOOK_VERSION } from "./look/version";
 export { LOOK_MIGRATIONS, migrateLook } from "./look/migrations";
 export type { LookMigration, MigrationResult } from "./look/migrations";
+export * from "./components";
