@@ -1,6 +1,6 @@
 import type { LookFile } from "@mihawksolutions/core";
 import { builtInEffects, createRegistry, validateLook } from "@mihawksolutions/core";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectorFields } from "./inspector/fields";
 import { PREVIEWS } from "./previews/registry";
@@ -12,33 +12,38 @@ afterEach(cleanup);
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function renderStudio(effectId?: string) {
+/** Waits until the Studio has read its saved looks (async, even from memory). */
+async function loaded() {
+  await waitFor(() => expect(screen.queryByText("Loading looks…")).toBeNull());
+}
+
+async function renderStudio(effectId?: string) {
   const onLookChange = vi.fn<(look: LookFile) => void>();
-  const onOpenEffect = vi.fn<(id: string | undefined) => void>();
-  const studio = (id: string | undefined) => (
+  const onNavigate = vi.fn<(location: string) => void>();
+  render(
     <div style={{ height: 800 }}>
       <Studio
         registry={registry}
         onLookChange={onLookChange}
-        openEffect={id}
-        onOpenEffect={onOpenEffect}
+        location={effectId === undefined ? "/" : `/effect/${effectId}`}
+        onNavigate={onNavigate}
       />
-    </div>
+    </div>,
   );
-  render(studio(effectId));
+  await loaded();
   const lastLook = () => onLookChange.mock.calls.at(-1)?.[0];
-  return { onLookChange, onOpenEffect, lastLook };
+  return { onLookChange, onNavigate, lastLook };
 }
 
 const inspector = () => within(screen.getByRole("complementary", { name: "Inspector" }));
 
 describe("Gallery", () => {
-  it("has a preview for every built-in effect", () => {
+  it("has a preview for every built-in effect", async () => {
     for (const effect of builtInEffects) expect(PREVIEWS[effect.id], effect.id).toBeDefined();
   });
 
-  it("shows a live tile for every effect and filters by kind", () => {
-    renderStudio();
+  it("shows a live tile for every effect and filters by kind", async () => {
+    await renderStudio();
     for (const effect of builtInEffects) {
       expect(screen.getByRole("button", { name: effect.name })).toBeTruthy();
     }
@@ -56,6 +61,7 @@ describe("Gallery", () => {
         <Studio registry={registry} />
       </div>,
     );
+    await loaded();
     fireEvent.click(screen.getByRole("button", { name: "Edge light" }));
     expect(await screen.findByRole("region", { name: "Edge light editor" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "← All effects" }));
@@ -63,24 +69,24 @@ describe("Gallery", () => {
     expect(window.location.href).toBe(before);
   });
 
-  it("lets a host control which effect is open", () => {
-    const { onOpenEffect } = renderStudio();
+  it("lets a host control which effect is open", async () => {
+    const { onNavigate } = await renderStudio();
     fireEvent.click(screen.getByRole("button", { name: "Edge light" }));
-    expect(onOpenEffect).toHaveBeenCalledWith("edge-light");
+    expect(onNavigate).toHaveBeenCalledWith("/effect/edge-light");
     // Controlled: nothing opens until the host passes the new value.
     expect(screen.queryByRole("region", { name: "Edge light editor" })).toBeNull();
   });
 
-  it("says so for an effect that isn't registered", () => {
-    renderStudio("nope");
+  it("says so for an effect that isn't registered", async () => {
+    await renderStudio("nope");
     expect(screen.getByText("No effect called “nope”.")).toBeTruthy();
   });
 });
 
 describe("Inspector", () => {
-  it("has a control for every setting except the previewed state", () => {
+  it("has a control for every setting except the previewed state", async () => {
     for (const effect of builtInEffects) {
-      renderStudio(effect.id);
+      await renderStudio(effect.id);
       const fields = inspectorFields(effect);
       expect(fields.length).toBeGreaterThan(0);
       for (const field of fields) {
@@ -91,8 +97,8 @@ describe("Inspector", () => {
     }
   });
 
-  it("writes changes into the look, which stays valid, and resets them", () => {
-    const { lastLook } = renderStudio("edge-light");
+  it("writes changes into the look, which stays valid, and resets them", async () => {
+    const { lastLook } = await renderStudio("edge-light");
     fireEvent.change(inspector().getByLabelText("ms-field-edge-light-width value"), {
       target: { value: "3" },
     });
@@ -111,8 +117,8 @@ describe("Inspector", () => {
     expect(lastLook()?.components).toEqual({});
   });
 
-  it("offers colour tokens first and shows errors instead of storing bad values", () => {
-    const { onLookChange, lastLook } = renderStudio("thinking-indicator");
+  it("offers colour tokens first and shows errors instead of storing bad values", async () => {
+    const { onLookChange, lastLook } = await renderStudio("thinking-indicator");
     const token = inspector().getByLabelText("ms-field-thinking-indicator-color token");
     fireEvent.change(token, { target: { value: "$color.danger" } });
     expect(lastLook()?.components["thinking-indicator"]?.presets?.["default"]?.params).toEqual({
@@ -128,8 +134,8 @@ describe("Inspector", () => {
     expect(onLookChange.mock.calls.length).toBe(calls);
   });
 
-  it("edits a gradient", () => {
-    const { lastLook } = renderStudio("edge-light");
+  it("edits a gradient", async () => {
+    const { lastLook } = await renderStudio("edge-light");
     fireEvent.click(inspector().getByRole("radio", { name: "Gradient" }));
     const color = () =>
       lastLook()?.components["edge-light"]?.presets?.["default"]?.params?.["color"];
@@ -141,15 +147,15 @@ describe("Inspector", () => {
 });
 
 describe("State bar and playback", () => {
-  it("previews states without changing the look", () => {
-    const { onLookChange } = renderStudio("thinking-indicator");
+  it("previews states without changing the look", async () => {
+    const { onLookChange } = await renderStudio("thinking-indicator");
     fireEvent.click(screen.getByRole("button", { name: "done" }));
     expect(screen.getByRole("status", { name: "Done" })).toBeTruthy();
     expect(onLookChange).not.toHaveBeenCalled();
   });
 
-  it("shows trigger controls only for a triggered effect", () => {
-    renderStudio("edge-light");
+  it("shows trigger controls only for a triggered effect", async () => {
+    await renderStudio("edge-light");
     expect(screen.queryByRole("button", { name: "On" })).toBeNull();
     fireEvent.click(inspector().getByRole("radio", { name: "hover" }));
     fireEvent.click(screen.getByRole("button", { name: "On" }));
@@ -157,7 +163,7 @@ describe("State bar and playback", () => {
   });
 
   it("pauses, plays and scrubs the stage", async () => {
-    renderStudio("thinking-indicator");
+    await renderStudio("thinking-indicator");
     const canvas = () => {
       const element = screen.getByTestId("stage").querySelector("canvas");
       if (!element) throw new Error("no canvas");
@@ -186,8 +192,8 @@ describe("State bar and playback", () => {
     expect(screen.getByText("live")).toBeTruthy();
   });
 
-  it("applies stage options", () => {
-    renderStudio("material-surface");
+  it("applies stage options", async () => {
+    await renderStudio("material-surface");
     const stage = screen.getByTestId("stage");
     fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "dark" } });
     fireEvent.click(screen.getByLabelText("RTL"));
