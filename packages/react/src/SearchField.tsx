@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Glyph } from "./Glyph";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type SearchFieldProps = SearchFieldOptions &
@@ -34,7 +35,9 @@ export function SearchField({
   ...input
 }: SearchFieldProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(searchField, searchFieldVariant());
+  const variantValues = searchFieldVariant();
+  const parts = useComponentParts(searchField, variantValues);
+  const effects = useComponentEffects(searchField, variantValues, parts);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -42,6 +45,7 @@ export function SearchField({
       role="search"
       data-mihawk-component="search-field"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "row",
@@ -86,6 +90,7 @@ export function SearchField({
           ...partCss(parts.input),
         }}
       />
+      {effects.layers}
     </div>
   );
 }

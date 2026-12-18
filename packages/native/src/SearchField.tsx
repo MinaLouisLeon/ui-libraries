@@ -11,6 +11,7 @@ import { TextInput, View } from "react-native";
 import { Glyph } from "./Glyph";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type SearchFieldProps = SearchFieldOptions &
@@ -34,7 +35,9 @@ export function SearchField({
   ...input
 }: SearchFieldProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(searchField, searchFieldVariant());
+  const effectsVariant = searchFieldVariant();
+  const parts = useComponentParts(searchField, effectsVariant);
+  const effects = useComponentEffects(searchField, effectsVariant, parts);
   const [focused, setFocused] = useState(false);
   const primary = resolveColor("$color.primary", tokens, mode);
 
@@ -62,6 +65,7 @@ export function SearchField({
         style,
       ]}
     >
+      {effects.under}
       <Glyph role="search" size={parts.icon.iconSize ?? 16} color={parts.icon.color ?? "#000000"} />
       <TextInput
         placeholderTextColor={resolveColor("$color.textMuted", tokens, mode)}
@@ -81,6 +85,7 @@ export function SearchField({
         }}
         style={[{ flex: 1, padding: 0, margin: 0 }, textStyle(parts.input)]}
       />
+      {effects.over()}
     </View>
   );
 }

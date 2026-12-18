@@ -6,6 +6,7 @@ import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ListItemProps = ListItemOptions &
@@ -42,7 +43,9 @@ export function ListItem({
   ...rest
 }: ListItemProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(listItem, listItemVariant());
+  const variantValues = listItemVariant();
+  const parts = useComponentParts(listItem, variantValues);
+  const effects = useComponentEffects(listItem, variantValues, parts);
   const pressable = onClick !== undefined;
   const { handlers, feedback } = useInteraction<HTMLElement>({
     onFocus,
@@ -54,6 +57,7 @@ export function ListItem({
   });
 
   const rootStyle = {
+    ...effects.hostStyle,
     boxSizing: "border-box",
     display: "flex",
     flexDirection: "row",
@@ -111,6 +115,7 @@ export function ListItem({
           mirror={parts.chevron.mirrorInRtl}
         />
       )}
+      {effects.layers}
     </>
   );
 

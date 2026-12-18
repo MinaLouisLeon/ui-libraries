@@ -4,6 +4,7 @@ import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "./Button";
 import { partCss } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type DialogProps = DialogOptions &
@@ -43,7 +44,10 @@ export function Dialog({
   onClick,
   ...rest
 }: DialogProps) {
-  const parts = useComponentParts(dialog, dialogVariant());
+  const variantValues = dialogVariant();
+  const parts = useComponentParts(dialog, variantValues);
+  // The <dialog> is the panel, and is already positioned (fixed when modal, absolute in place).
+  const effects = useComponentEffects(dialog, variantValues, parts, { positioned: true });
   const ref = useRef<HTMLDialogElement>(null);
   const openRef = useRef(open);
   const id = useId();
@@ -88,6 +92,7 @@ export function Dialog({
       onClick={click}
       data-mihawk-component="dialog"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         flexDirection: "column",
         maxWidth: "calc(100% - 32px)",
@@ -120,6 +125,7 @@ export function Dialog({
         <Button {...DIALOG_ACTIONS.cancel} label={cancelLabel} onClick={onCancel} />
         <Button {...DIALOG_ACTIONS.confirm} label={confirmLabel} onClick={onConfirm} />
       </div>
+      {effects.layers}
     </dialog>
   );
 }

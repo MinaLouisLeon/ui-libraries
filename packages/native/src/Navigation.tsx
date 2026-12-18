@@ -14,6 +14,7 @@ import {
   dialogVariant,
   resolveTabBar,
   sidebar,
+  tabBar,
   sidebarItem,
   sidebarItemVariant,
   sidebarVariant,
@@ -31,6 +32,7 @@ import type { AppIcon } from "./IconSlot";
 import { IconSlot } from "./IconSlot";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 /** Space around a bar glyph that also takes presses (the kit draws the bare icon). */
@@ -109,10 +111,9 @@ export function TopBar({
   style,
   ...rest
 }: TopBarProps) {
-  const parts = useComponentParts(
-    topBar,
-    topBarVariant({ leading: leading ?? (onBack ? "back" : "none") }),
-  );
+  const effectsVariant = topBarVariant({ leading: leading ?? (onBack ? "back" : "none") });
+  const parts = useComponentParts(topBar, effectsVariant);
+  const effects = useComponentEffects(topBar, effectsVariant, parts);
   return (
     <View
       {...rest}
@@ -122,6 +123,7 @@ export function TopBar({
         style,
       ]}
     >
+      {effects.under}
       {parts.back.visible !== false && (
         <GlyphButton part={parts.back} role="back" label={backLabel} onPress={onBack} />
       )}
@@ -140,6 +142,7 @@ export function TopBar({
           parts.title.align === "center" &&
           parts.back.visible !== false && <View style={{ width: parts.action.iconSize }} />
         ))}
+      {effects.over()}
     </View>
   );
 }
@@ -173,6 +176,8 @@ export function TabBar({
   const [active, setActive] = useControlled(activeProp, defaultActive, onChange);
   const { tokens, mode, kit, look } = useMihawkTheme();
   const bar = resolveTabBar(tokens, mode, kit, look);
+  // Effects go round the whole bar, whichever tab is selected (a look can't name `active`).
+  const effects = useComponentEffects(tabBar, {}, { root: bar.root });
   const top = bar.layout === "top";
   return (
     <View
@@ -184,6 +189,7 @@ export function TabBar({
         style,
       ]}
     >
+      {effects.under}
       {tabs.map((tab, index) => (
         <Tab
           key={index}
@@ -195,6 +201,7 @@ export function TabBar({
           onPress={() => setActive(index)}
         />
       ))}
+      {effects.over()}
     </View>
   );
 }
@@ -262,7 +269,9 @@ export type SidebarProps = ViewProps & { title: string; children?: ReactNode };
 
 /** mihawk-design Desktop / Web kit's Sidebar: a 240-point column with the app's name on top. */
 export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
-  const parts = useComponentParts(sidebar, sidebarVariant());
+  const effectsVariant = sidebarVariant();
+  const parts = useComponentParts(sidebar, effectsVariant);
+  const effects = useComponentEffects(sidebar, effectsVariant, parts);
   return (
     <View
       {...rest}
@@ -272,10 +281,12 @@ export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
         style,
       ]}
     >
+      {effects.under}
       <Text accessibilityRole="header" style={textStyle(parts.title)}>
         {title}
       </Text>
       {children}
+      {effects.over()}
     </View>
   );
 }
@@ -289,7 +300,9 @@ export type SidebarItemProps = SidebarItemOptions &
 
 /** mihawk-design Desktop / Web kit's Sidebar item: tinted and announced as selected when `active`. */
 export function SidebarItem({ label, icon, active, style, ...rest }: SidebarItemProps) {
-  const parts = useComponentParts(sidebarItem, sidebarItemVariant({ active }));
+  const effectsVariant = sidebarItemVariant({ active });
+  const parts = useComponentParts(sidebarItem, effectsVariant);
+  const effects = useComponentEffects(sidebarItem, effectsVariant, parts);
   return (
     <Pressable
       {...rest}
@@ -303,6 +316,7 @@ export function SidebarItem({ label, icon, active, style, ...rest }: SidebarItem
     >
       {({ pressed }) => (
         <>
+          {effects.under}
           {pressed && <PressTint color={parts.label.color} radius={parts.root.radius} />}
           {icon !== undefined && (
             <IconSlot
@@ -314,6 +328,7 @@ export function SidebarItem({ label, icon, active, style, ...rest }: SidebarItem
           <Text numberOfLines={1} style={[{ flex: 1 }, textStyle(parts.label)]}>
             {label}
           </Text>
+          {effects.over({ pressed })}
         </>
       )}
     </Pressable>
@@ -350,13 +365,16 @@ export function Dialog({
   modal = true,
   style,
 }: DialogProps) {
-  const parts = useComponentParts(dialog, dialogVariant());
+  const effectsVariant = dialogVariant();
+  const parts = useComponentParts(dialog, effectsVariant);
+  const effects = useComponentEffects(dialog, effectsVariant, parts);
   const reducedMotion = useReducedMotion();
   const panel = (
     <View
       accessibilityViewIsModal={modal}
       style={[{ maxWidth: "100%" }, viewStyle(parts.root), style]}
     >
+      {effects.under}
       <Text accessibilityRole="header" style={textStyle(parts.title)}>
         {title}
       </Text>
@@ -368,6 +386,7 @@ export function Dialog({
         <Button {...DIALOG_ACTIONS.cancel} label={cancelLabel} onPress={onCancel} />
         <Button {...DIALOG_ACTIONS.confirm} label={confirmLabel} onPress={onConfirm} />
       </View>
+      {effects.over()}
     </View>
   );
   // In place: just the panel, where the app puts it.

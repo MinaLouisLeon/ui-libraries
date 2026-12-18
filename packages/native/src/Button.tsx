@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { textStyle, viewStyle } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ButtonProps = ButtonOptions &
@@ -19,7 +20,9 @@ export type ButtonProps = ButtonOptions &
  * the label colour, like the web version.
  */
 export function Button({ kind, size, disabled, label, icon, style, ...rest }: ButtonProps) {
-  const parts = useComponentParts(button, buttonVariant({ kind, size, disabled }));
+  const effectsVariant = buttonVariant({ kind, size, disabled });
+  const parts = useComponentParts(button, effectsVariant);
+  const effects = useComponentEffects(button, effectsVariant, parts);
   const iconColor = parts.icon.color ?? "#000000";
   const iconSize = parts.icon.iconSize ?? 16;
 
@@ -33,6 +36,7 @@ export function Button({ kind, size, disabled, label, icon, style, ...rest }: Bu
     >
       {({ pressed }) => (
         <>
+          {effects.under}
           {pressed && !disabled && (
             <View
               pointerEvents="none"
@@ -54,6 +58,7 @@ export function Button({ kind, size, disabled, label, icon, style, ...rest }: Bu
           <Text style={textStyle(parts.label)} numberOfLines={1}>
             {label}
           </Text>
+          {effects.over({ pressed })}
         </>
       )}
     </Pressable>

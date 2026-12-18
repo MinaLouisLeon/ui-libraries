@@ -1,4 +1,10 @@
-import type { ComponentDefinition, ComponentId, LookFile, Tokens } from "@mihawksolutions/core";
+import type {
+  ComponentDefinition,
+  ComponentId,
+  EffectRegistry,
+  LookFile,
+  Tokens,
+} from "@mihawksolutions/core";
 import { resolveColor } from "@mihawksolutions/core";
 import { MihawkThemeProvider } from "@mihawksolutions/react";
 import { Stage } from "../editor/Stage";
@@ -22,6 +28,8 @@ export type ComponentPageProps = {
   /** The open look: its overrides for this component show live, and the panel edits them. */
   look: LookFile;
   onLookChange: (look: LookFile) => void;
+  /** The wrapper effects the panel offers. */
+  registry: EffectRegistry;
 };
 
 /** One base component in every variant (each combination of the kit's axes), live. */
@@ -32,6 +40,7 @@ export function ComponentPage({
   projectTokens,
   look,
   onLookChange,
+  registry,
 }: ComponentPageProps) {
   const tokens = stageTokens(projectTokens, stage.kit);
   const muted = resolveColor("$color.textMuted", tokens, stage.mode);
@@ -98,6 +107,7 @@ export function ComponentPage({
         kit={stage.kit}
         look={look}
         onLookChange={onLookChange}
+        registry={registry}
         tokens={tokens}
         mode={stage.mode}
       />

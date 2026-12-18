@@ -44,7 +44,50 @@ export type EdgeLightProps = EffectProps<typeof edgeLight> & {
  * touch. Phones have no focus ring, so "focus" only follows the `engaged` prop.
  */
 export function EdgeLight(props: EdgeLightProps) {
-  const { children, style, paused = false, time, engaged: forced } = props;
+  const { children, style, engaged: forced } = props;
+  const params = useEffectParams(edgeLight, props);
+  const { tokens } = useMihawkTheme();
+  const radius = resolveRadius(params.radius, tokens);
+  const [interacting, setInteracting] = useState(false);
+
+  const touch =
+    forced !== undefined || params.trigger === "always"
+      ? {}
+      : params.trigger === "hover"
+        ? {
+            onPointerEnter: () => setInteracting(true),
+            onPointerLeave: () => setInteracting(false),
+          }
+        : params.trigger === "press"
+          ? {
+              onTouchStart: () => setInteracting(true),
+              onTouchEnd: () => setInteracting(false),
+              onTouchCancel: () => setInteracting(false),
+            }
+          : {};
+
+  return (
+    <View style={[styles.root, { borderRadius: radius }, style]} {...touch}>
+      {children}
+      <EdgeLightLayers {...props} engaged={forced ?? (interacting || undefined)} />
+    </View>
+  );
+}
+
+export type EdgeLightLayersProps = Omit<EdgeLightProps, "children" | "style" | "engaged"> & {
+  /** Lit (true) or not (false); unset follows the "always" trigger alone. */
+  engaged?: boolean | undefined;
+  /** Corner radius in pixels, over the `radius` setting (a component's own radius). */
+  cornerRadius?: number | undefined;
+};
+
+/**
+ * The light alone, filling its parent view (put it last, over the content). Lit while `engaged`
+ * or with the "always" trigger; the parent passes `engaged` for the other triggers. Used by
+ * EdgeLight and by base components that a look gives an edge light.
+ */
+export function EdgeLightLayers(props: EdgeLightLayersProps) {
+  const { paused = false, time, engaged: forced, cornerRadius } = props;
   const params = useEffectParams(edgeLight, props);
   const { tokens, mode } = useMihawkTheme();
   const reducedMotion = useReducedMotion();
@@ -55,14 +98,13 @@ export function EdgeLight(props: EdgeLightProps) {
     setSize((old) => (old.width === width && old.height === height ? old : { width, height }));
   };
 
-  const [interacting, setInteracting] = useState(false);
-  const target = forced ?? (params.trigger === "always" ? true : interacting);
+  const target = forced ?? params.trigger === "always";
 
   const stops = useMemo(
     () => resolveStops(params.color, tokens, mode),
     [params.color, tokens, mode],
   );
-  const radius = resolveRadius(params.radius, tokens);
+  const radius = cornerRadius ?? resolveRadius(params.radius, tokens);
 
   const clock = useSharedValue(0);
   const engaged = useSharedValue(target ? 1 : 0);
@@ -118,25 +160,8 @@ export function EdgeLight(props: EdgeLightProps) {
     r: Math.max(0, Math.min(radius, Math.min(width, height) / 2) - inset),
   };
 
-  const touch =
-    forced !== undefined || params.trigger === "always"
-      ? {}
-      : params.trigger === "hover"
-        ? {
-            onPointerEnter: () => setInteracting(true),
-            onPointerLeave: () => setInteracting(false),
-          }
-        : params.trigger === "press"
-          ? {
-              onTouchStart: () => setInteracting(true),
-              onTouchEnd: () => setInteracting(false),
-              onTouchCancel: () => setInteracting(false),
-            }
-          : {};
-
   return (
-    <View style={[styles.root, { borderRadius: radius }, style]} onLayout={onLayout} {...touch}>
-      {children}
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" onLayout={onLayout}>
       {width > 0 && height > 0 && (
         <Canvas
           style={{

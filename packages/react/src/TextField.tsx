@@ -4,6 +4,7 @@ import type { CSSProperties, InputHTMLAttributes } from "react";
 import { useId, useState } from "react";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type TextFieldProps = TextFieldOptions &
@@ -31,7 +32,9 @@ export function TextField({
   ...input
 }: TextFieldProps) {
   const { tokens, mode } = useMihawkTheme();
-  const parts = useComponentParts(textField, textFieldVariant({ error, disabled }));
+  const variantValues = textFieldVariant({ error, disabled });
+  const parts = useComponentParts(textField, variantValues);
+  const effects = useComponentEffects(textField, variantValues, parts);
   const ownId = useId();
   const inputId = id ?? `${ownId}-input`;
   const helperId = `${ownId}-helper`;
@@ -61,6 +64,7 @@ export function TextField({
       </label>
       <div
         style={{
+          ...effects.hostStyle,
           boxSizing: "border-box",
           display: "flex",
           flexDirection: "row",
@@ -95,6 +99,7 @@ export function TextField({
             ...partCss(parts.input),
           }}
         />
+        {effects.layers}
       </div>
       {message && (
         <p id={helperId} style={{ ...partCss(parts.helper), margin: 0 }}>

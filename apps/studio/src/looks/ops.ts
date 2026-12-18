@@ -2,12 +2,13 @@ import type {
   ComponentOverride,
   EffectDefinition,
   EffectRegistry,
+  EffectUse,
   LookFile,
   LookIssue,
   PartLook,
 } from "@mihawksolutions/core";
 import type { Issue } from "../inspector/fields";
-import { clearestMessage } from "../inspector/fields";
+import { checkValue, clearestMessage } from "../inspector/fields";
 import {
   PartLook as PartLookSchema,
   LookFile as LookFileSchema,
@@ -327,14 +328,119 @@ export function resetPartField(
   return withPart(look, componentId, when, part, (style) => without(style, field) as PartLook);
 }
 
-/** Takes every style of the override with this `when` out of the look (its effects stay). */
-export function resetOverrideStyles(look: LookFile, componentId: string, when: When): LookFile {
+/** Takes the override with this `when`, its styles and its effects, out of the look. */
+export function removeOverride(look: LookFile, componentId: string, when: When): LookFile {
   return withOverrides(
     look,
     componentId,
-    componentOverrides(look, componentId).map((override) => {
-      if (!sameWhen(override.when, when)) return override;
-      return without(override, "parts") as ComponentOverride;
+    componentOverrides(look, componentId).filter((override) => !sameWhen(override.when, when)),
+  );
+}
+
+// Effects on a component: overrides[{ when, effects: [{ effect, params }] }]. As with presets,
+// only the settings that differ from the effect's defaults are stored.
+
+/** The effects of the override with exactly this `when`, in order. */
+export function overrideEffects(look: LookFile, componentId: string, when: When): EffectUse[] {
+  const override = componentOverrides(look, componentId).find((o) => sameWhen(o.when, when));
+  return override?.effects ?? [];
+}
+
+/** Changes the effects of the override with this `when`, creating it in scope order if needed. */
+function withEffects(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  change: (effects: EffectUse[]) => EffectUse[],
+): LookFile {
+  const overrides = componentOverrides(look, componentId);
+  const index = overrides.findIndex((override) => sameWhen(override.when, when));
+  const current = overrides[index] ?? (Object.keys(when).length > 0 ? { when: { ...when } } : {});
+  const effects = change(current.effects ?? []);
+  const next: ComponentOverride = { ...current, effects };
+  if (effects.length === 0) delete next.effects;
+  const list =
+    index === -1
+      ? insertByScope(overrides, next)
+      : overrides.map((override, at) => (at === index ? next : override));
+  return withOverrides(look, componentId, list);
+}
+
+/** Adds a wrapper effect, with its default settings, to the variants `when` matches. */
+export function addComponentEffect(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  definition: EffectDefinition,
+): LookFile {
+  if (definition.kind !== "wrapper") {
+    throw new Error(`"${definition.name}" can't go on a component: only wrapper effects can`);
+  }
+  return withEffects(look, componentId, when, (effects) => {
+    if (effects.some((use) => use.effect === definition.id)) {
+      throw new Error(`These variants already have "${definition.name}"`);
+    }
+    return [...effects, { effect: definition.id }];
+  });
+}
+
+/** Takes an effect off the variants `when` matches. */
+export function removeComponentEffect(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  effectId: string,
+): LookFile {
+  return withEffects(look, componentId, when, (effects) =>
+    effects.filter((use) => use.effect !== effectId),
+  );
+}
+
+/** Changes the stored settings of one effect in the override with this `when`. */
+function withEffectParams(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  effectId: string,
+  change: (params: Params) => Params,
+): LookFile {
+  return withEffects(look, componentId, when, (effects) =>
+    effects.map((use) => {
+      if (use.effect !== effectId) return use;
+      const params = change(use.params ?? {});
+      return Object.keys(params).length > 0 ? { ...use, params } : { effect: use.effect };
     }),
   );
+}
+
+/**
+ * Sets one setting of an effect on a component. The value is checked first; an invalid one
+ * throws with the setting's message, and nothing changes. A default value is removed instead.
+ */
+export function setComponentEffectParam(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  definition: EffectDefinition,
+  key: string,
+  value: unknown,
+): LookFile {
+  const problem = checkValue(definition, key, value);
+  if (problem) throw new Error(problem);
+  return withEffectParams(look, componentId, when, definition.id, (params) =>
+    same(value, (definition.defaults as Params)[key])
+      ? without(params, key)
+      : { ...params, [key]: value },
+  );
+}
+
+/** Puts one setting of an effect on a component back to the effect's default. */
+export function resetComponentEffectParam(
+  look: LookFile,
+  componentId: string,
+  when: When,
+  effectId: string,
+  key: string,
+): LookFile {
+  return withEffectParams(look, componentId, when, effectId, (params) => without(params, key));
 }

@@ -6,6 +6,7 @@ import { useMihawkMotion } from "./motionContext";
 import { partCss, toggleRoot } from "./partStyle";
 import { useMihawkTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 /** How long the knob takes to slide, before the motion provider's time scale. */
@@ -43,7 +44,9 @@ export function Switch({
 }: SwitchProps) {
   const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = useComponentParts(switchControl, toggleVariant({ checked: on }));
+  const variantValues = toggleVariant({ checked: on });
+  const parts = useComponentParts(switchControl, variantValues);
+  const effects = useComponentEffects(switchControl, variantValues, parts);
   const { timeScale } = useMihawkMotion();
   const reducedMotion = useReducedMotion();
   const { handlers, focusRing } = useInteraction<HTMLButtonElement>({
@@ -95,6 +98,7 @@ export function Switch({
           display: "block",
           flexShrink: 0,
           transition: `background-color ${duration}ms ease-out`,
+          ...effects.hostStyle,
           ...partCss(parts.track),
           ...(focusRing ? focusRingCss(tokens, mode) : {}),
         }}
@@ -108,6 +112,7 @@ export function Switch({
             ...partCss(knob),
           }}
         />
+        {effects.layers}
       </span>
     </button>
   );

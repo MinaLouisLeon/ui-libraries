@@ -4,6 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { Glyph } from "./Glyph";
 import { partCss } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ToastProps = ToastOptions &
@@ -20,7 +21,9 @@ export type ToastProps = ToastOptions &
  * Showing, stacking and hiding toasts is left to the app.
  */
 export function Toast({ tone, message, icon, children, style, ...rest }: ToastProps) {
-  const parts = useComponentParts(toast, toastVariant({ tone }));
+  const variantValues = toastVariant({ tone });
+  const parts = useComponentParts(toast, variantValues);
+  const effects = useComponentEffects(toast, variantValues, parts);
 
   return (
     <div
@@ -28,6 +31,7 @@ export function Toast({ tone, message, icon, children, style, ...rest }: ToastPr
       {...rest}
       data-mihawk-component="toast"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "inline-flex",
         flexDirection: "row",
@@ -50,6 +54,7 @@ export function Toast({ tone, message, icon, children, style, ...rest }: ToastPr
         )
       )}
       <span style={partCss(parts.message)}>{children ?? message}</span>
+      {effects.layers}
     </div>
   );
 }

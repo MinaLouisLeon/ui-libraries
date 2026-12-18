@@ -30,21 +30,26 @@ import { Glyph } from "./Glyph";
 import type { AppIcon } from "./IconSlot";
 import { IconSlot } from "./IconSlot";
 import { textStyle, viewStyle } from "./partStyle";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type BadgeProps = BadgeOptions & ViewProps & { label: string };
 
 /** mihawk-design kit's Badge: a small pill with a short label. */
 export function Badge({ tone, label, style, ...rest }: BadgeProps) {
-  const parts = useComponentParts(badge, badgeVariant({ tone }));
+  const effectsVariant = badgeVariant({ tone });
+  const parts = useComponentParts(badge, effectsVariant);
+  const effects = useComponentEffects(badge, effectsVariant, parts);
   return (
     <View
       {...rest}
       style={[{ flexDirection: "row", alignSelf: "flex-start" }, viewStyle(parts.root), style]}
     >
+      {effects.under}
       <Text style={textStyle(parts.label)} numberOfLines={1}>
         {label}
       </Text>
+      {effects.over()}
     </View>
   );
 }
@@ -61,7 +66,9 @@ export type AvatarProps = AvatarOptions &
 
 /** mihawk-design kit's Avatar: a round picture covering the initials (the image role). */
 export function Avatar({ size, initials, image, label, style, ...rest }: AvatarProps) {
-  const parts = useComponentParts(avatar, avatarVariant({ size }));
+  const effectsVariant = avatarVariant({ size });
+  const parts = useComponentParts(avatar, effectsVariant);
+  const effects = useComponentEffects(avatar, effectsVariant, parts);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const showImage = image !== undefined && failed !== image;
 
@@ -77,6 +84,7 @@ export function Avatar({ size, initials, image, label, style, ...rest }: AvatarP
         style,
       ]}
     >
+      {effects.under}
       <Text style={textStyle(parts.initials)} importantForAccessibility="no">
         {initials}
       </Text>
@@ -88,6 +96,7 @@ export function Avatar({ size, initials, image, label, style, ...rest }: AvatarP
           style={[StyleSheet.absoluteFill, { top: parts.image.y ?? 0, start: parts.image.x ?? 0 }]}
         />
       )}
+      {effects.over()}
     </View>
   );
 }
@@ -117,7 +126,9 @@ export function ListItem({
   onPress,
   ...rest
 }: ListItemProps) {
-  const parts = useComponentParts(listItem, listItemVariant());
+  const effectsVariant = listItemVariant();
+  const parts = useComponentParts(listItem, effectsVariant);
+  const effects = useComponentEffects(listItem, effectsVariant, parts);
   const pressable = onPress !== undefined;
 
   return (
@@ -138,6 +149,7 @@ export function ListItem({
     >
       {({ pressed }) => (
         <>
+          {effects.under}
           {pressed && pressable && !disabled && (
             <View
               pointerEvents="none"
@@ -170,6 +182,7 @@ export function ListItem({
               mirror={parts.chevron.mirrorInRtl}
             />
           )}
+          {effects.over({ pressed })}
         </>
       )}
     </Pressable>
@@ -188,7 +201,9 @@ export type ToastProps = ToastOptions &
  * when it appears (a live region on Android, an announcement on iOS; errors have the alert role). Showing and hiding toasts is left to the app.
  */
 export function Toast({ tone, message, icon, style, ...rest }: ToastProps) {
-  const parts = useComponentParts(toast, toastVariant({ tone }));
+  const effectsVariant = toastVariant({ tone });
+  const parts = useComponentParts(toast, effectsVariant);
+  const effects = useComponentEffects(toast, effectsVariant, parts);
   const color = parts.icon.color ?? "#ffffff";
   const size = parts.icon.iconSize ?? 16;
   // Android reads live regions; iOS needs an announcement.
@@ -207,12 +222,14 @@ export function Toast({ tone, message, icon, style, ...rest }: ToastProps) {
         style,
       ]}
     >
+      {effects.under}
       {icon !== undefined ? (
         <IconSlot icon={icon} color={color} size={size} />
       ) : (
         parts.icon.icon && <Glyph role={parts.icon.icon} size={size} color={color} />
       )}
       <Text style={textStyle(parts.message)}>{message}</Text>
+      {effects.over()}
     </View>
   );
 }

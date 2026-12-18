@@ -5,6 +5,7 @@ import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type TopBarProps = TopBarOptions &
@@ -81,16 +82,16 @@ export function TopBar({
   style,
   ...rest
 }: TopBarProps) {
-  const parts = useComponentParts(
-    topBar,
-    topBarVariant({ leading: leading ?? (onBack ? "back" : "none") }),
-  );
+  const variantValues = topBarVariant({ leading: leading ?? (onBack ? "back" : "none") });
+  const parts = useComponentParts(topBar, variantValues);
+  const effects = useComponentEffects(topBar, variantValues, parts);
 
   return (
     <header
       {...rest}
       data-mihawk-component="top-bar"
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "row",
@@ -126,6 +127,7 @@ export function TopBar({
             <span aria-hidden style={{ flexShrink: 0, width: parts.action.iconSize }} />
           )
         ))}
+      {effects.layers}
     </header>
   );
 }

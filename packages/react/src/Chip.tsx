@@ -5,6 +5,7 @@ import { IconSlot } from "./Button";
 import { useControlled, useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentEffects } from "./useComponentEffects";
 import { useComponentParts } from "./useComponentParts";
 
 export type ChipProps = ChipOptions &
@@ -42,7 +43,9 @@ export function Chip({
 }: ChipProps) {
   const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(selected, defaultSelected, onSelectedChange);
-  const parts = useComponentParts(chip, chipVariant({ selected: on }));
+  const variantValues = chipVariant({ selected: on });
+  const parts = useComponentParts(chip, variantValues);
+  const effects = useComponentEffects(chip, variantValues, parts);
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,
@@ -65,6 +68,7 @@ export function Chip({
         if (!event.defaultPrevented) setOn(!on);
       }}
       style={{
+        ...effects.hostStyle,
         boxSizing: "border-box",
         display: "inline-flex",
         alignItems: "center",
@@ -84,6 +88,7 @@ export function Chip({
         </IconSlot>
       )}
       <span style={partCss(parts.label)}>{children ?? label}</span>
+      {effects.layers}
     </button>
   );
 }
