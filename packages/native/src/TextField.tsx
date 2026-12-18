@@ -1,10 +1,11 @@
 import type { TextFieldOptions } from "@mihawksolutions/core";
-import { resolveColor, resolveComponent, textField, textFieldVariant } from "@mihawksolutions/core";
+import { resolveColor, textField, textFieldVariant } from "@mihawksolutions/core";
 import { useState } from "react";
 import type { StyleProp, TextInputProps, ViewStyle } from "react-native";
 import { Text, TextInput, View } from "react-native";
 import { textStyle, viewStyle } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type TextFieldProps = TextFieldOptions &
   Omit<TextInputProps, "editable" | "style"> & {
@@ -29,14 +30,8 @@ export function TextField({
   onBlur,
   ...input
 }: TextFieldProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
-    textField,
-    textFieldVariant({ error, disabled }),
-    tokens,
-    mode,
-    kit,
-  );
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(textField, textFieldVariant({ error, disabled }));
   const [focused, setFocused] = useState(false);
   const message = typeof error === "string" && error !== "" ? error : helper;
   const invalid = Boolean(error) && !disabled;

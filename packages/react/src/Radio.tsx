@@ -1,10 +1,11 @@
 import type { RadioOptions } from "@mihawksolutions/core";
-import { radio, resolveComponent, toggleVariant } from "@mihawksolutions/core";
+import { radio, toggleVariant } from "@mihawksolutions/core";
 import type { CSSProperties, HTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
 import { createContext, useContext, useId, useState } from "react";
 import { focusRingCss, useControlled } from "./interaction";
 import { partCss, toggleRoot, visuallyHidden } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 type Group = {
   name: string;
@@ -88,11 +89,11 @@ export function Radio({
   onBlur,
   ...input
 }: RadioProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
+  const { tokens, mode } = useMihawkTheme();
   const group = useContext(GroupContext);
   const on = checked ?? group?.value === value;
   const off = Boolean(disabled ?? group?.disabled);
-  const parts = resolveComponent(radio, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(radio, toggleVariant({ checked: on }));
   const [focusRing, setFocusRing] = useState(false);
 
   return (

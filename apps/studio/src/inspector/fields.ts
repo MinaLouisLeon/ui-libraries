@@ -112,13 +112,13 @@ export function checkValue(
   return issue ? clearestMessage(issue) : "Invalid value";
 }
 
-type Issue = { code: string; message: string; errors?: Issue[][] };
+export type Issue = { code: string; message: string; errors?: Issue[][] };
 
 /**
  * A union reports only "Invalid input". Look inside: the alternatives of the right type say what
  * is wrong (for a colour, "Colors must be a hex value…"), so use the last of those.
  */
-function clearestMessage(issue: Issue): string {
+export function clearestMessage(issue: Issue): string {
   if (issue.code !== "invalid_union" || !issue.errors) return issue.message;
   const leaves = issue.errors.flat().map(clearestMessage);
   const typed = issue.errors.flat().filter((leaf) => leaf.code !== "invalid_type");

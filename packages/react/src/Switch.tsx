@@ -1,11 +1,12 @@
 import type { SwitchOptions } from "@mihawksolutions/core";
-import { resolveComponent, switchControl, toggleVariant } from "@mihawksolutions/core";
+import { switchControl, toggleVariant } from "@mihawksolutions/core";
 import type { ButtonHTMLAttributes } from "react";
 import { focusRingCss, useControlled, useInteraction } from "./interaction";
 import { useMihawkMotion } from "./motionContext";
 import { partCss, toggleRoot } from "./partStyle";
 import { useMihawkTheme } from "./theme";
 import { useReducedMotion } from "./useReducedMotion";
+import { useComponentParts } from "./useComponentParts";
 
 /** How long the knob takes to slide, before the motion provider's time scale. */
 const SLIDE_MS = 150;
@@ -40,9 +41,9 @@ export function Switch({
   onPointerUp,
   ...rest
 }: SwitchProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
+  const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(checked, defaultChecked, onCheckedChange);
-  const parts = resolveComponent(switchControl, toggleVariant({ checked: on }), tokens, mode, kit);
+  const parts = useComponentParts(switchControl, toggleVariant({ checked: on }));
   const { timeScale } = useMihawkMotion();
   const reducedMotion = useReducedMotion();
   const { handlers, focusRing } = useInteraction<HTMLButtonElement>({

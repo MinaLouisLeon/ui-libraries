@@ -1,12 +1,13 @@
 {
-  "lookVersion": 1,
+  "lookVersion": 2,
   "name": "Brand default",
   "tokens": "./tokens.json",
   "components": {
     "button": {
-      "variants": {
-        "primary": {
-          "style": { "fill": "$color.primary", "radius": "$radius.full" },
+      "overrides": [
+        {
+          "when": { "kind": "primary" },
+          "parts": { "root": { "fill": "$color.primary", "radius": "$radius.full" } },
           "effects": [
             {
               "effect": "test-glow",
@@ -14,10 +15,11 @@
             }
           ]
         },
-        "ghost": {
-          "style": { "fill": "transparent", "color": "$color.text" }
+        {
+          "when": { "kind": "ghost" },
+          "parts": { "root": { "fill": "transparent" }, "label": { "color": "$color.text" } }
         }
-      }
+      ]
     },
     "test-spinner": {
       "presets": {

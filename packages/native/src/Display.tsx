@@ -12,7 +12,6 @@ import {
   badgeVariant,
   listItem,
   listItemVariant,
-  resolveComponent,
   toast,
   toastVariant,
 } from "@mihawksolutions/core";
@@ -31,14 +30,13 @@ import { Glyph } from "./Glyph";
 import type { AppIcon } from "./IconSlot";
 import { IconSlot } from "./IconSlot";
 import { textStyle, viewStyle } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type BadgeProps = BadgeOptions & ViewProps & { label: string };
 
 /** mihawk-design kit's Badge: a small pill with a short label. */
 export function Badge({ tone, label, style, ...rest }: BadgeProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(badge, badgeVariant({ tone }), tokens, mode, kit);
+  const parts = useComponentParts(badge, badgeVariant({ tone }));
   return (
     <View
       {...rest}
@@ -63,8 +61,7 @@ export type AvatarProps = AvatarOptions &
 
 /** mihawk-design kit's Avatar: a round picture covering the initials (the image role). */
 export function Avatar({ size, initials, image, label, style, ...rest }: AvatarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(avatar, avatarVariant({ size }), tokens, mode, kit);
+  const parts = useComponentParts(avatar, avatarVariant({ size }));
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const showImage = image !== undefined && failed !== image;
 
@@ -120,8 +117,7 @@ export function ListItem({
   onPress,
   ...rest
 }: ListItemProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(listItem, listItemVariant(), tokens, mode, kit);
+  const parts = useComponentParts(listItem, listItemVariant());
   const pressable = onPress !== undefined;
 
   return (
@@ -192,8 +188,7 @@ export type ToastProps = ToastOptions &
  * when it appears (a live region on Android, an announcement on iOS; errors have the alert role). Showing and hiding toasts is left to the app.
  */
 export function Toast({ tone, message, icon, style, ...rest }: ToastProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(toast, toastVariant({ tone }), tokens, mode, kit);
+  const parts = useComponentParts(toast, toastVariant({ tone }));
   const color = parts.icon.color ?? "#ffffff";
   const size = parts.icon.iconSize ?? 16;
   // Android reads live regions; iOS needs an announcement.

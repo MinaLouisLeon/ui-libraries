@@ -1,10 +1,11 @@
 import type { ChipOptions } from "@mihawksolutions/core";
-import { DISABLED_OPACITY, chip, chipVariant, resolveComponent } from "@mihawksolutions/core";
+import { DISABLED_OPACITY, chip, chipVariant } from "@mihawksolutions/core";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { useControlled, useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ChipProps = ChipOptions &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled" | "onChange"> & {
@@ -39,9 +40,9 @@ export function Chip({
   onPointerUp,
   ...rest
 }: ChipProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
+  const { tokens, mode } = useMihawkTheme();
   const [on, setOn] = useControlled(selected, defaultSelected, onSelectedChange);
-  const parts = resolveComponent(chip, chipVariant({ selected: on }), tokens, mode, kit);
+  const parts = useComponentParts(chip, chipVariant({ selected: on }));
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,

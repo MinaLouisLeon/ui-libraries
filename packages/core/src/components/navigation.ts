@@ -1,3 +1,4 @@
+import type { LookFile } from "../look/schema";
 import type { ColorMode, Tokens } from "../tokens";
 import type { Loose, PartStyle, ResolvedPart } from "./component";
 import { defineComponent, resolveComponent } from "./component";
@@ -171,9 +172,11 @@ export function resolveTabBar(
   tokens: Tokens,
   mode: ColorMode,
   kit: KitMetrics = DEFAULT_KIT,
+  look?: LookFile,
 ): ResolvedTabBar {
-  const active = resolveComponent(tabBar, { active: "first" }, tokens, mode, kit);
-  const inactive = resolveComponent(tabBar, { active: "second" }, tokens, mode, kit);
+  // Tab 1 when it is the active tab, and when another one is (a look styles tab 1 only).
+  const active = resolveComponent(tabBar, { active: "first" }, tokens, mode, kit, look);
+  const inactive = resolveComponent(tabBar, { active: "second" }, tokens, mode, kit, look);
   return {
     layout: kit.id === "desktop" ? "top" : "bottom",
     root: active.root,

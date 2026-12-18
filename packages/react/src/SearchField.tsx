@@ -2,7 +2,6 @@ import type { SearchFieldOptions } from "@mihawksolutions/core";
 import {
   DISABLED_OPACITY,
   resolveColor,
-  resolveComponent,
   searchField,
   searchFieldVariant,
 } from "@mihawksolutions/core";
@@ -11,6 +10,7 @@ import { useState } from "react";
 import { Glyph } from "./Glyph";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type SearchFieldProps = SearchFieldOptions &
   Omit<InputHTMLAttributes<HTMLInputElement>, "disabled" | "type" | "style"> & {
@@ -33,8 +33,8 @@ export function SearchField({
   onBlur,
   ...input
 }: SearchFieldProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(searchField, searchFieldVariant(), tokens, mode, kit);
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(searchField, searchFieldVariant());
   const [focused, setFocused] = useState(false);
 
   return (

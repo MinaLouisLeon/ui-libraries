@@ -1,4 +1,5 @@
 import type { Platform } from "../effect";
+import type { LookFile } from "../look/schema";
 import type { IconRole } from "./icons";
 import type { KitId, KitMetrics } from "./kit";
 import { DEFAULT_KIT } from "./kit";
@@ -103,22 +104,34 @@ export function defineComponent<const A extends VariantAxes, P extends string>(
 
 /**
  * The parts' styles for one variant in one kit: the base, then every override whose `when`
- * matches, merged the way mihawk-design merges a kit file's `variantOverrides`.
+ * matches, merged the way mihawk-design merges a kit file's `variantOverrides`. A look's
+ * overrides for the component (`components[id].overrides`) follow, in the same way. Pass a
+ * look that `validateLook` accepted: unknown parts and axes are ignored here.
  */
 export function componentParts<A extends VariantAxes, P extends string>(
   definition: ComponentDefinition<A, P>,
   variant: Partial<Variant<A>> = {},
   kit: KitMetrics = DEFAULT_KIT,
+  look?: LookFile,
 ): Record<P, PartStyle> {
   const styles = definition.build(kit);
   const full = { ...definition.defaults, ...variant } as Record<string, string>;
   const parts = { ...styles.parts } as Record<P, PartStyle>;
-  for (const override of styles.overrides) {
-    const matches = Object.entries(override.when).every(([axis, value]) => full[axis] === value);
-    if (!matches) continue;
-    for (const [part, style] of Object.entries(override.parts) as [P, PartStyle][]) {
-      parts[part] = { ...parts[part], ...style };
+  const apply = (
+    when: Readonly<Record<string, string | undefined>>,
+    patch: Readonly<Record<string, Loose<PartStyle> | undefined>>,
+  ) => {
+    if (!Object.entries(when).every(([axis, value]) => full[axis] === value)) return;
+    for (const [part, style = {}] of Object.entries(patch)) {
+      // Only the definition's own parts (in this kit): a look can't add parts.
+      if (!(part in parts)) continue;
+      const set = Object.entries(style).filter(([, value]) => value !== undefined);
+      parts[part as P] = { ...parts[part as P], ...Object.fromEntries(set) };
     }
+  };
+  for (const override of styles.overrides) apply(override.when, override.parts);
+  for (const override of look?.components[definition.id]?.overrides ?? []) {
+    apply(override.when ?? {}, override.parts ?? {});
   }
   return parts;
 }
@@ -197,8 +210,9 @@ export function resolveComponent<A extends VariantAxes, P extends string>(
   tokens: Tokens,
   mode: ColorMode,
   kit: KitMetrics = DEFAULT_KIT,
+  look?: LookFile,
 ): Record<P, ResolvedPart> {
-  const parts = componentParts(definition, variant, kit);
+  const parts = componentParts(definition, variant, kit, look);
   return Object.fromEntries(
     Object.entries(parts).map(([name, part]) => [
       name,

@@ -1,8 +1,8 @@
 import type { BadgeOptions } from "@mihawksolutions/core";
-import { badge, badgeVariant, resolveComponent } from "@mihawksolutions/core";
+import { badge, badgeVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes } from "react";
 import { partCss } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type BadgeProps = BadgeOptions &
   HTMLAttributes<HTMLSpanElement> & {
@@ -12,8 +12,7 @@ export type BadgeProps = BadgeOptions &
 
 /** mihawk-design kit's Badge: a small pill with a short label. */
 export function Badge({ tone, label, children, style, ...rest }: BadgeProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(badge, badgeVariant({ tone }), tokens, mode, kit);
+  const parts = useComponentParts(badge, badgeVariant({ tone }));
   return (
     <span
       {...rest}

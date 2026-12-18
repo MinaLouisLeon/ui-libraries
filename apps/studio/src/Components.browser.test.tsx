@@ -13,6 +13,7 @@ import { userEvent } from "vitest/browser";
 import { ComponentPage } from "./components/ComponentPage";
 import type { ComponentStage } from "./components/componentStage";
 import { DEFAULT_COMPONENT_STAGE, KIT_IDS, variantCombinations } from "./components/componentStage";
+import { emptyLook } from "./looks/ops";
 import { Studio } from "./Studio";
 
 const registry = createRegistry(builtInEffects);
@@ -139,6 +140,8 @@ describe("Component page", () => {
           stage={stage}
           onStage={() => {}}
           projectTokens={undefined}
+          look={emptyLook()}
+          onLookChange={() => {}}
         />,
       );
       expect(
@@ -147,5 +150,73 @@ describe("Component page", () => {
       ).toHaveLength(variantCombinations(definition.axes).length);
       unmount();
     }
+  });
+});
+
+describe("Component styles panel", () => {
+  const panel = () => within(screen.getByRole("complementary", { name: "Component styles" }));
+  const sample = (label: string) =>
+    within(screen.getByRole("listitem", { name: label })).getByRole("button");
+  const tokens = KIT_TOKENS.desktop;
+
+  it("restyles only the chosen variants, and resets", async () => {
+    await renderStudio("/component/button");
+    const primaryBefore = getComputedStyle(sample("primary · md · default")).backgroundColor;
+    const secondaryBefore = getComputedStyle(sample("secondary · md · default")).backgroundColor;
+
+    fireEvent.change(panel().getByRole("combobox", { name: "kind" }), {
+      target: { value: "primary" },
+    });
+    fireEvent.change(panel().getByRole("combobox", { name: "ms-style-button-root-fill token" }), {
+      target: { value: "$color.danger" },
+    });
+
+    await waitFor(() =>
+      expect(getComputedStyle(sample("primary · md · default")).backgroundColor).toBe(
+        rgb("$color.danger", tokens),
+      ),
+    );
+    expect(getComputedStyle(sample("primary · sm · default")).backgroundColor).toBe(
+      rgb("$color.danger", tokens),
+    );
+    expect(getComputedStyle(sample("secondary · md · default")).backgroundColor).toBe(
+      secondaryBefore,
+    );
+    expect(panel().getByRole("list", { name: "Changes in this look" }).textContent).toContain(
+      "kind: primary",
+    );
+
+    fireEvent.click(panel().getByRole("button", { name: "Reset Background" }));
+    await waitFor(() =>
+      expect(getComputedStyle(sample("primary · md · default")).backgroundColor).toBe(
+        primaryBefore,
+      ),
+    );
+    expect(panel().queryByRole("button", { name: "Reset Background" })).toBeNull();
+  });
+
+  it("starts afresh on another component", async () => {
+    const { view } = await renderStudio("/component/button");
+    const kind = () => panel().getByRole("combobox", { name: "kind" }) as HTMLSelectElement;
+    fireEvent.change(kind(), { target: { value: "primary" } });
+    expect(kind().value).toBe("primary");
+    // The icon button also has a "kind" axis, but no "primary" value.
+    view.rerender(
+      <div style={{ height: 900 }}>
+        <Studio registry={registry} location="/component/icon-button" onNavigate={() => {}} />
+      </div>,
+    );
+    await waitFor(() => expect(screen.getByRole("listitem", { name: "filled" })).toBeTruthy());
+    expect(kind().value).toBe("");
+    fireEvent.change(
+      panel().getByRole("combobox", { name: "ms-style-icon-button-root-fill token" }),
+      {
+        target: { value: "$color.danger" },
+      },
+    );
+    expect(panel().queryByRole("alert")).toBeNull();
+    expect(panel().getByRole("list", { name: "Changes in this look" }).textContent).toContain(
+      "every variant",
+    );
   });
 });

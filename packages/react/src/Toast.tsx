@@ -1,10 +1,10 @@
 import type { ToastOptions } from "@mihawksolutions/core";
-import { resolveComponent, toast, toastVariant } from "@mihawksolutions/core";
+import { toast, toastVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { Glyph } from "./Glyph";
 import { partCss } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type ToastProps = ToastOptions &
   HTMLAttributes<HTMLDivElement> & {
@@ -20,8 +20,7 @@ export type ToastProps = ToastOptions &
  * Showing, stacking and hiding toasts is left to the app.
  */
 export function Toast({ tone, message, icon, children, style, ...rest }: ToastProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(toast, toastVariant({ tone }), tokens, mode, kit);
+  const parts = useComponentParts(toast, toastVariant({ tone }));
 
   return (
     <div

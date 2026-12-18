@@ -1,16 +1,11 @@
 import type { SidebarItemOptions } from "@mihawksolutions/core";
-import {
-  resolveComponent,
-  sidebar,
-  sidebarItem,
-  sidebarItemVariant,
-  sidebarVariant,
-} from "@mihawksolutions/core";
+import { sidebar, sidebarItem, sidebarItemVariant, sidebarVariant } from "@mihawksolutions/core";
 import type { CSSProperties, HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
   /** The app's name at the top; also names the navigation for screen readers. */
@@ -24,8 +19,7 @@ export type SidebarProps = Omit<HTMLAttributes<HTMLElement>, "title"> & {
  * its parent, with the app's name over its items. It draws the same in the phone kits.
  */
 export function Sidebar({ title, children, style, ...rest }: SidebarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(sidebar, sidebarVariant(), tokens, mode, kit);
+  const parts = useComponentParts(sidebar, sidebarVariant());
   return (
     <nav
       aria-label={title}
@@ -77,8 +71,8 @@ export function SidebarItem({
   onPointerUp,
   ...rest
 }: SidebarItemProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(sidebarItem, sidebarItemVariant({ active }), tokens, mode, kit);
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(sidebarItem, sidebarItemVariant({ active }));
   const { handlers, feedback } = useInteraction<HTMLElement>({
     onFocus,
     onBlur,

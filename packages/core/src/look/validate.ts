@@ -1,7 +1,11 @@
 import type { z } from "zod";
+import { COMPONENTS } from "../components/all";
+import type { ComponentDefinition } from "../components/component";
+import { componentParts } from "../components/component";
+import { KITS } from "../components/kit";
 import type { EffectRegistry } from "../registry";
 import { migrateLook } from "./migrations";
-import type { LookFile } from "./schema";
+import type { ComponentOverride, LookFile } from "./schema";
 import { LookFile as LookFileSchema } from "./schema";
 
 export type LookPath = readonly (string | number)[];
@@ -9,13 +13,17 @@ export type LookPath = readonly (string | number)[];
 export type LookIssueCode =
   | "invalid-structure"
   | "unsupported-version"
+  | "migration-failed"
   | "unknown-effect"
+  | "unknown-component"
+  | "unknown-variant"
+  | "unknown-part"
   | "invalid-param"
   | "presets-on-non-effect";
 
 export type LookIssue = {
   code: LookIssueCode;
-  /** Exact location in the file, e.g. ["components", "button", "variants", "primary", "effects", 0, "params", "speed"]. */
+  /** Exact location in the file, e.g. ["components", "button", "overrides", 0, "effects", 0, "params", "speed"]. */
   path: LookPath;
   message: string;
 };
@@ -40,6 +48,63 @@ function zodIssues(error: z.ZodError, code: LookIssueCode, prefix: LookPath = []
   }));
 }
 
+const BASE_COMPONENTS = new Map<string, ComponentDefinition>(
+  (COMPONENTS as readonly ComponentDefinition[]).map((definition) => [definition.id, definition]),
+);
+
+/** A component's part names in any kit (the tab bar's parts differ per kit). */
+function partNames(definition: ComponentDefinition): Set<string> {
+  const names = new Set<string>();
+  for (const kit of Object.values(KITS)) {
+    for (const name of Object.keys(componentParts(definition, {}, kit))) names.add(name);
+  }
+  return names;
+}
+
+/**
+ * Parts that exist in the definition but that components never read: the kit numbers the tab
+ * bar's three tabs, and every tab is drawn from the first (see resolveTabBar).
+ */
+const UNREAD_PART = /^(tab|label|line|indicator|icon)[23]$/;
+
+function checkOverride(
+  definition: ComponentDefinition,
+  override: ComponentOverride,
+  at: LookPath,
+  issues: LookIssue[],
+) {
+  for (const [axis, value] of Object.entries(override.when ?? {})) {
+    const values = definition.axes[axis];
+    if (!values) {
+      const axes = Object.keys(definition.axes);
+      issues.push({
+        code: "unknown-variant",
+        path: [...at, "when", axis],
+        message: `"${definition.id}" has no "${axis}" variants${axes.length > 0 ? ` (it has: ${axes.join(", ")})` : ""}`,
+      });
+    } else if (!values.includes(value)) {
+      issues.push({
+        code: "unknown-variant",
+        path: [...at, "when", axis],
+        message: `"${value}" is not a "${axis}" of "${definition.id}" (one of: ${values.join(", ")})`,
+      });
+    }
+  }
+  const names = partNames(definition);
+  for (const part of Object.keys(override.parts ?? {})) {
+    const unread = definition.id === "tab-bar" && UNREAD_PART.test(part);
+    if (!names.has(part) || unread) {
+      issues.push({
+        code: "unknown-part",
+        path: [...at, "parts", part],
+        message: unread
+          ? `Every tab is drawn from the first tab's parts: use "${part.slice(0, -1)}1" with "when": { "active": … }`
+          : `"${definition.id}" has no part "${part}" (its parts: ${[...names].filter((name) => !UNREAD_PART.test(name) || definition.id !== "tab-bar").join(", ")})`,
+      });
+    }
+  }
+}
+
 /**
  * Checks a parsed look file (plain JSON) against the format and the registered effects.
  * Older files are migrated first. On success, every effect's settings have their defaults filled.
@@ -49,7 +114,13 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
   if (!migrated.ok) {
     return {
       ok: false,
-      issues: [{ code: "unsupported-version", path: ["lookVersion"], message: migrated.message }],
+      issues: [
+        {
+          code: migrated.reason === "newer" ? "unsupported-version" : "migration-failed",
+          path: migrated.path,
+          message: migrated.message,
+        },
+      ],
     };
   }
 
@@ -77,12 +148,21 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
     const componentPath = ["components", componentKey];
     const next: LookFile["components"][string] = { ...component };
 
-    if (component.variants) {
-      const variants: NonNullable<typeof component.variants> = {};
-      for (const [variantKey, variant] of Object.entries(component.variants)) {
-        const variantPath = [...componentPath, "variants", variantKey];
-        const effects = variant.effects?.map((use, index) => {
-          const usePath = [...variantPath, "effects", index];
+    if (component.overrides) {
+      const definition = BASE_COMPONENTS.get(componentKey);
+      const overridesPath = [...componentPath, "overrides"];
+      if (!definition) {
+        issues.push({
+          code: "unknown-component",
+          path: overridesPath,
+          message: `Overrides are only for base components, and "${componentKey}" is not one`,
+        });
+      }
+      next.overrides = component.overrides.map((override, index) => {
+        const at = [...overridesPath, index];
+        if (definition) checkOverride(definition, override, at, issues);
+        const effects = override.effects?.map((use, effectIndex) => {
+          const usePath = [...at, "effects", effectIndex];
           if (!registry.has(use.effect)) {
             issues.push({
               code: "unknown-effect",
@@ -94,9 +174,8 @@ export function validateLook(raw: unknown, registry: EffectRegistry): LookValida
           const params = checkParams(use.effect, use.params, [...usePath, "params"]);
           return params ? { ...use, params } : use;
         });
-        variants[variantKey] = effects ? { ...variant, effects } : variant;
-      }
-      next.variants = variants;
+        return effects ? { ...override, effects } : override;
+      });
     }
 
     if (component.presets) {

@@ -1,16 +1,11 @@
 import type { IconButtonOptions } from "@mihawksolutions/core";
-import {
-  DISABLED_OPACITY,
-  iconButton,
-  iconButtonVariant,
-  resolveComponent,
-} from "@mihawksolutions/core";
+import { DISABLED_OPACITY, iconButton, iconButtonVariant } from "@mihawksolutions/core";
 import type { ReactNode } from "react";
 import type { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Glyph } from "./Glyph";
 import { viewStyle } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type IconButtonProps = IconButtonOptions &
   Omit<PressableProps, "disabled" | "style" | "children"> & {
@@ -23,8 +18,7 @@ export type IconButtonProps = IconButtonOptions &
 
 /** mihawk-design kit's Icon button: a round Pressable named by `label`. */
 export function IconButton({ kind, disabled, label, icon, style, ...rest }: IconButtonProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(iconButton, iconButtonVariant({ kind }), tokens, mode, kit);
+  const parts = useComponentParts(iconButton, iconButtonVariant({ kind }));
   const color = parts.icon.color ?? "#000000";
   const size = parts.icon.iconSize ?? 18;
 

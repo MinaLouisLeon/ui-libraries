@@ -1,15 +1,14 @@
 import type { CardOptions } from "@mihawksolutions/core";
-import { card, cardVariant, resolveComponent } from "@mihawksolutions/core";
+import { card, cardVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes } from "react";
 import { partCss } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type CardProps = CardOptions & HTMLAttributes<HTMLDivElement>;
 
 /** mihawk-design kit's Card: a column of content on a raised or outlined surface. */
 export function Card({ variant, style, children, ...rest }: CardProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(card, cardVariant({ variant }), tokens, mode, kit);
+  const parts = useComponentParts(card, cardVariant({ variant }));
   return (
     <div
       {...rest}

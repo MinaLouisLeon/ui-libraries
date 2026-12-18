@@ -1,16 +1,12 @@
 import type { IconButtonOptions } from "@mihawksolutions/core";
-import {
-  DISABLED_OPACITY,
-  iconButton,
-  iconButtonVariant,
-  resolveComponent,
-} from "@mihawksolutions/core";
+import { DISABLED_OPACITY, iconButton, iconButtonVariant } from "@mihawksolutions/core";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { IconSlot } from "./Button";
 import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type IconButtonProps = IconButtonOptions &
   Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled" | "children"> & {
@@ -37,8 +33,8 @@ export function IconButton({
   onPointerUp,
   ...rest
 }: IconButtonProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(iconButton, iconButtonVariant({ kind }), tokens, mode, kit);
+  const { tokens, mode } = useMihawkTheme();
+  const parts = useComponentParts(iconButton, iconButtonVariant({ kind }));
   const { handlers, feedback } = useInteraction<HTMLButtonElement>({
     onFocus,
     onBlur,

@@ -507,10 +507,10 @@ import it later.
   and dark, in the iOS and Material kits, and of the dialog. Native: typecheck with parity,
   preview app section and the Android bundle. Not yet run on a phone.
 
-**Components in the Studio** (after step 5, in three PRs; this is the first):
+**Components in the Studio** (after step 5, in three PRs):
 - **Plan:**
-  1. **Show** (this PR): every base component in the Studio, live.
-  2. **Edit:** a look can restyle components, the library applies it on both platforms, and the
+  1. **Show** (PR 1): every base component in the Studio, live.
+  2. **Edit** (PR 2): a look can restyle components, the library applies it on both platforms, and the
      Studio edits it.
   3. **Effects on components:** a look attaches effects (Edge light, Material surface, …) to
      component variants, applied on both platforms and edited in the Studio.
@@ -522,7 +522,7 @@ import it later.
   - Entries change parts with the same fields as definitions (`PartStyle`).
   - This replaces the single-name `variants` map in §4, so PR 2 bumps `lookVersion` and adds a
     migration. PR 3 puts `effects` on the same entries, which is why restyling comes first.
-- **Done in this PR:**
+- **Done in PR 1:**
   - **Components tab:** a live tile for each of the 18 components, in its default variant.
   - **Component page** (`/component/<id>`): every combination of the component's axes (16 for
     Button), live: they react to hover, press and keyboard focus, but stay in the variant shown.
@@ -548,6 +548,47 @@ import it later.
   screenshot tests are in their own file, which `tsconfig.json` leaves out, like the React
   package's browser tests.
 
+**Components in the Studio, PR 2: edit** (done):
+- **Look format 2** (§4): a base component's look is a list of `overrides`. Each has a `when`
+  (axis values; leave an axis out to match all its values, leave `when` out to match every
+  variant) and `parts`, styles by part name.
+  - Part fields: fill, color, radius, opacity, typography, border, shadow, padding, gap, height,
+    width, minHeight and iconSize (`PART_LOOK_FIELDS`). Layout fields that a kit's structure
+    depends on (`visible`, `x`, `y`, `icon`, `align`) stay out.
+  - Overrides apply after the kit's own styles, in file order, so a later entry wins where
+    two match. A field set in an override replaces the kit's value for that part; other fields
+    keep it.
+  - `when` is compared by value: key order doesn't matter.
+- **Migration 1 → 2** (`look/migrations/v1.ts`): each v1 variant name becomes one `when`
+  (`"primary"` → `{ "kind": "primary" }`), from a table frozen as the components were at format
+  2, so the result never changes. A v1 `style` goes on the `root` part, except `color`, which
+  meant the text and goes on the component's text part (`label` for Button). `effects` move
+  across unchanged. A name the table doesn't know is an error with its path, not dropped.
+- **Validation:** `validateLook` checks overrides against `COMPONENTS`: the component exists,
+  each `when` axis and value exists, each part exists, and the field values parse. Messages
+  name the choices (“"huge" is not a "size" of "button" (one of: md, sm)”).
+  - Tab bar: every tab is drawn from tab 1's parts (`label1`, `tab1`, …), styled by
+    `when: { "active": … }`; `label2` and the like are rejected with that advice.
+- **Library:** `MihawkThemeProvider` takes a `look` (React and native). Every base component
+  reads its parts through one `useComponentParts` hook, which applies the look's overrides.
+- **Studio:** the component page has a **Styles in this look** panel beside the stage:
+  - choose the variants an edit applies to (each axis, or “any”) and a part;
+  - the part's fields show the value drawn now, with the inspector's controls (tokens first);
+    a blue dot and **Reset** mark a field the look sets; **Add a style** sets a field the
+    kit leaves alone;
+  - **Changes in this look** lists the look's entries for the component: pick one to edit it,
+    or reset it.
+  - Edits go to the open look like any other edit (unsaved until saved), and every sample on
+    the page, and the gallery tiles, show them at once. The panel starts afresh on each
+    component.
+- Checks: core tests for the migration (every v1 name, colour to the text part, unknown names),
+  validation messages, override order and matching; React browser tests (a look restyles
+  Button, the dialog's buttons and the tab bar); Studio unit tests for the look operations
+  (set, reset, `when` in any order, errors); Studio browser tests for the panel (only the chosen
+  variants change, reset, a new component starts afresh). The component page screenshots were
+  retaken: the stage is narrower beside the panel. Native: typecheck with parity. Not yet run
+  on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -557,19 +598,24 @@ store or reference it.
 ```jsonc
 // looks/brand-default.look.json
 {
-  "lookVersion": 1,
+  "lookVersion": 2,
   "name": "Brand default",
   "tokens": "./tokens.json",          // optional; same format as mihawk-design tokens.json
   "components": {
     "button": {
-      "variants": {
-        "primary": {
-          "style": { "fill": "$color.primary", "radius": "$radius.full" },
-          "effects": [
+      "overrides": [
+        {
+          "when": { "kind": "primary" },   // every size and state of primary
+          "parts": { "root": { "fill": "$color.primary", "radius": "$radius.full" } },
+          "effects": [                     // applied in PR 3
             { "effect": "edge-light", "params": { "mode": "focus", "color": "$color.primaryContainer" } }
           ]
+        },
+        {
+          "when": { "kind": "ghost", "size": "sm" },
+          "parts": { "label": { "color": "$color.text" } }
         }
-      }
+      ]
     },
     "thinking-indicator": {
       "presets": {
@@ -581,14 +627,16 @@ store or reference it.
 }
 ```
 
-**Changes in the "components in the Studio" PR 2** (see §3.4): the `variants` map keyed by
-one name becomes a list of `when` entries, as in mihawk-design's kit files, with a
-`lookVersion` bump and a migration.
+**Format 2** (since "components in the Studio" PR 2, see §3.4): format 1's `variants` map,
+keyed by one name, became the `overrides` list of `when` entries, as in mihawk-design's kit
+files. Format 1 files are migrated when read.
 
 Rules:
 - Every `params` block is validated against that effect's zod schema. Unknown effects and
   invalid values are errors, with the exact path, as in mihawk-design's validation.
 - Values may be tokens (`$color.primary`) or raw values.
+- `overrides` are for base components (checked against their axes and parts); `presets` are for
+  effect components.
 - `lookVersion` is bumped and a migration added whenever the format changes. This is the same
   process mihawk-design uses for `schemaVersion`.
 
@@ -597,7 +645,8 @@ Rules:
 ### 5.1 Main screens
 
 1. **Gallery**: every component and effect as a live tile, filtered by kind. Effects and base
-   components have their own tabs, and each component has a page with all its variants.
+   components have their own tabs, and each component has a page with all its variants and a
+   panel that edits the open look's styles for it.
 2. **Editor**: one component, large, in the middle:
    - **Inspector** (right): controls generated from the zod schema (slider for a number with
      min/max, dropdown for an enum, colour picker that offers tokens first, toggle for a boolean).

@@ -1,4 +1,5 @@
 import { LOOK_VERSION } from "../version";
+import { LookMigrationError, migrateV1 } from "./v1";
 
 /** Upgrades a look file from version `from` to `from + 1`. Takes and returns plain JSON. */
 export type LookMigration = {
@@ -6,11 +7,19 @@ export type LookMigration = {
   migrate(look: Record<string, unknown>): Record<string, unknown>;
 };
 
-/** One entry per format change, in order. Empty while the format is at version 1. */
-export const LOOK_MIGRATIONS: readonly LookMigration[] = [];
+/** One entry per format change, in order. */
+export const LOOK_MIGRATIONS: readonly LookMigration[] = [{ from: 1, migrate: migrateV1 }];
 
 export type MigrationResult =
-  { ok: true; look: unknown; migratedFrom: number | null } | { ok: false; message: string };
+  | { ok: true; look: unknown; migratedFrom: number | null }
+  | {
+      ok: false;
+      /** "newer": a format this library doesn't know yet; "failed": a step couldn't carry it over. */
+      reason: "newer" | "failed";
+      /** Where in the file (the old file's path for a failed step). */
+      path: (string | number)[];
+      message: string;
+    };
 
 /** Brings a parsed look file up to LOOK_VERSION. Leaves anything that isn't an object unchanged. */
 export function migrateLook(raw: unknown): MigrationResult {
@@ -24,6 +33,8 @@ export function migrateLook(raw: unknown): MigrationResult {
   if (version > LOOK_VERSION) {
     return {
       ok: false,
+      reason: "newer",
+      path: ["lookVersion"],
       message: `This look file uses format version ${version}, newer than this library supports (${LOOK_VERSION}). Update @mihawksolutions/core.`,
     };
   }
@@ -33,9 +44,19 @@ export function migrateLook(raw: unknown): MigrationResult {
   for (let from = version; from < LOOK_VERSION; from++) {
     const step = LOOK_MIGRATIONS.find((migration) => migration.from === from);
     if (!step) {
-      return { ok: false, message: `No migration from look format version ${from}` };
+      return {
+        ok: false,
+        reason: "failed",
+        path: ["lookVersion"],
+        message: `No migration from look format version ${from}`,
+      };
     }
-    look = { ...step.migrate(look), lookVersion: from + 1 };
+    try {
+      look = { ...step.migrate(look), lookVersion: from + 1 };
+    } catch (error) {
+      if (!(error instanceof LookMigrationError)) throw error;
+      return { ok: false, reason: "failed", path: [...error.path], message: error.message };
+    }
   }
   return { ok: true, look, migratedFrom: version };
 }

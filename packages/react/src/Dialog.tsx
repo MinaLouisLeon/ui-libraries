@@ -1,16 +1,10 @@
 import type { DialogOptions } from "@mihawksolutions/core";
-import {
-  DIALOG_ACTIONS,
-  DIALOG_SCRIM_OPACITY,
-  dialog,
-  dialogVariant,
-  resolveComponent,
-} from "@mihawksolutions/core";
+import { DIALOG_ACTIONS, DIALOG_SCRIM_OPACITY, dialog, dialogVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "./Button";
 import { partCss } from "./partStyle";
-import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type DialogProps = DialogOptions &
   Omit<HTMLAttributes<HTMLDialogElement>, "title" | "onCancel"> & {
@@ -49,8 +43,7 @@ export function Dialog({
   onClick,
   ...rest
 }: DialogProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(dialog, dialogVariant(), tokens, mode, kit);
+  const parts = useComponentParts(dialog, dialogVariant());
   const ref = useRef<HTMLDialogElement>(null);
   const openRef = useRef(open);
   const id = useId();

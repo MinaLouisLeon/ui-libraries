@@ -1,10 +1,11 @@
 import type { IconRole, ResolvedPart, TopBarOptions } from "@mihawksolutions/core";
-import { resolveComponent, topBar, topBarVariant } from "@mihawksolutions/core";
+import { topBar, topBarVariant } from "@mihawksolutions/core";
 import type { HTMLAttributes, MouseEventHandler, ReactNode } from "react";
 import { Glyph } from "./Glyph";
 import { useInteraction } from "./interaction";
 import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
+import { useComponentParts } from "./useComponentParts";
 
 export type TopBarProps = TopBarOptions &
   Omit<HTMLAttributes<HTMLElement>, "title"> & {
@@ -80,13 +81,9 @@ export function TopBar({
   style,
   ...rest
 }: TopBarProps) {
-  const { tokens, mode, kit } = useMihawkTheme();
-  const parts = resolveComponent(
+  const parts = useComponentParts(
     topBar,
     topBarVariant({ leading: leading ?? (onBack ? "back" : "none") }),
-    tokens,
-    mode,
-    kit,
   );
 
   return (

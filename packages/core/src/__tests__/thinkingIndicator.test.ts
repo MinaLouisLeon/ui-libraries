@@ -94,7 +94,7 @@ describe("thinking indicator", () => {
   it("is registered and usable in a look with presets", () => {
     const result = validateLook(
       {
-        lookVersion: 1,
+        lookVersion: 2,
         name: "t",
         components: {
           "thinking-indicator": {
