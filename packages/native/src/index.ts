@@ -40,6 +40,8 @@ export { VoiceRing } from "./VoiceRing";
 export type { VoiceRingProps } from "./VoiceRing";
 export { RevealLoader } from "./RevealLoader";
 export type { RevealLoaderProps } from "./RevealLoader";
+export { ScreenWave } from "./ScreenWave";
+export type { ScreenWaveProps } from "./ScreenWave";
 export { MihawkThemeProvider, useMihawkTheme } from "./theme";
 export type { MihawkTheme } from "./theme";
 export { useEffectParams } from "./useEffectParams";

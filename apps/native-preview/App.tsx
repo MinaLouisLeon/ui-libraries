@@ -25,6 +25,7 @@ import {
   Radio,
   RadioGroup,
   RevealLoader,
+  ScreenWave,
   SearchField,
   Sidebar,
   SidebarItem,
@@ -289,6 +290,24 @@ function RevealDemo() {
   );
 }
 
+/** Two screens: "Next" spreads the wave from the button, "Back" closes it in on the button. */
+function WaveDemo() {
+  const [step, setStep] = useState(0);
+  const [back, setBack] = useState(false);
+  const go = (next: number) => {
+    setBack(next < step);
+    setStep(next);
+  };
+  return (
+    <ScreenWave screen={step} direction={back ? "back" : "forward"} style={styles.waveArea}>
+      <View style={[styles.waveScreen, step === 1 && styles.waveScreenTwo]}>
+        <Text style={styles.cardText}>{step === 0 ? "Inbox" : "Message"}</Text>
+        <Button label={step === 0 ? "Open" : "Back"} onPress={() => go(step === 0 ? 1 : 0)} />
+      </View>
+    </ScreenWave>
+  );
+}
+
 function DemoCard({ label }: { label: string }) {
   return (
     <View style={styles.card}>
@@ -344,6 +363,8 @@ export default function App() {
         <VoiceDemo />
         <Text style={styles.title}>Reveal loader</Text>
         <RevealDemo />
+        <Text style={styles.title}>Screen wave</Text>
+        <WaveDemo />
         <Text style={styles.title}>Material surface · tilt the phone</Text>
         {MATERIALS.map((material) => (
           <MaterialSurface key={material} material={material} radius={14}>
@@ -364,6 +385,16 @@ export default function App() {
 const styles = StyleSheet.create({
   voice: { gap: 20, alignItems: "center" },
   picture: { width: 96, height: 72, borderRadius: 10 },
+  waveArea: { width: 300, height: 200, borderRadius: 14, overflow: "hidden" },
+  waveScreen: {
+    flex: 1,
+    padding: 20,
+    gap: 16,
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    backgroundColor: "#1E293B",
+  },
+  waveScreenTwo: { backgroundColor: "#134E4A", alignItems: "flex-end" },
   root: { padding: 32, gap: 28, alignItems: "center", backgroundColor: "#0B1120", flexGrow: 1 },
   title: { fontSize: 20, fontWeight: "600", color: "#F1F5F9", marginTop: 40 },
   card: {

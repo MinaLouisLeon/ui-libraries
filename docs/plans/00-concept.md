@@ -65,7 +65,7 @@ Each item is an idea area, not a spec. The visual design is done in the Studio (
 | **Liquid group** | Children that melt together when close and separate smoothly | blur, threshold, fill, motion preset | SVG filter (blur + alpha threshold) | Skia (blur + colour-matrix) |
 | **Voice glow / voice ring** | Light that reacts to sound level: a glow under an element or a ring of its own | level source (mic / number), sensitivity, attack, release, colours, state | Canvas 2D + Web Audio | Skia + an audio-level module |
 | **Reveal loader** | A placeholder that animates while an image loads, then resolves into the image | pattern (pixels, noise, sweep), speed, reveal duration | Canvas 2D (built: no WebGL context per image) | Skia picture of the same cells |
-| **Screen wave** | A screen transition that starts from the pressed element and sweeps to the next view | origin, direction, colour, duration, easing | WebGL2 with a crossfade fallback | Skia shader + Reanimated |
+| **Screen wave** | A screen transition that starts from the pressed element and sweeps to the next view | origin, direction, colour, duration, easing | Canvas 2D (built: a coloured wave covers the swap; fade with reduced motion) | Skia path + Reanimated |
 
 Mascot avatars were considered and dropped (2026-12-18).
 
@@ -719,6 +719,47 @@ import it later.
   Native: typecheck with parity, a preview section and the Android bundle. Not yet run on a
   phone.
 
+**Screen wave** (step 6, last of three):
+- **How it works (decided: cover, swap, clear).** Neither platform can feed live screens to a
+  shader (WebGL can't read the DOM; Skia can't draw React Native views without an async
+  snapshot), so the effect never draws the screens. A coloured wave grows from the point until
+  it covers the area, the screens swap underneath, and a hole opens from the same point to
+  clear it, like a ripple. Only one screen is mounted at a time, so the screens keep their own
+  state, ids and focus, and nothing is drawn twice.
+- **Core:** `screenWave` (wrapper) in `effects/screenWave.ts`. Settings: fallback origin
+  (center, top, bottom, start, end; start and end follow the text direction), direction
+  (forward spreads out; back closes in from the edges and shrinks into the point), colour,
+  duration, easing (standard, emphasized, linear Bézier curves) and wobble of the edge.
+  - **The point is a run-time input** like `level`: `inputs: ["point"]` and `PointProps`
+    (pixels from the wrapper's top-left). Without it, the wave starts where the user last
+    pressed inside the wrapper, else at the setting.
+  - `screenWaveFrame` gives the wave's outer edge and its hole as outlines (filled even-odd).
+    At the swap (halfway) it covers the whole area from any origin, corners included; with
+    reduced motion it fades the colour in and out instead.
+- **Behaviour:** `<ScreenWave screen={key}>` keeps the old children up until the swap. A change
+  while it covers swaps to the newest screen; a change while it clears starts a new wave.
+  The wave stays full until the new screen is committed, so a slow screen is never shown half
+  drawn (on native the swap goes back to the JS thread while the wave runs on the UI thread).
+  Input is blocked while it moves; the wave is `aria-hidden`.
+  - Wrap the screen's viewport (a fixed height), not a long scrolling page. The old screen's
+    focused element goes away at the swap: moving focus into the new screen is the app's job. With `time` (and the screen
+  being left as `previous`) it shows that point of the transition, for screenshots and the
+  Studio's scrubber. Still frames follow their props alone: a new screen while scrubbing
+  starts no wave.
+- **Web:** Canvas 2D over the screen; the press point is the pointer's position relative to
+  the wrapper. **Native:** a Skia path on the UI thread, swap and end sent back with
+  `scheduleOnRN`; the press point is the touch's page position minus the wrapper's
+  `measureInWindow`.
+- **Studio:** two CSS-drawn sample screens. The tile moves between them by itself; on the stage
+  the screen's own button moves on and the wave starts where it was pressed.
+- Checks: core tests (easing, origins, full cover at the swap from every corner and the
+  centre, forward grows from the point, back closes in, a clean circle without wobble, reduced
+  motion); React browser tests (cover, swap at the midpoint, clear, blocked input, the press
+  point, changes while covering and while clearing, separate screen state, still frames) and a
+  screenshot of covering, the swap and clearing; Studio browser test for the stage button.
+  Native: typecheck with parity, a preview section (open and back) and the Android bundle.
+  Not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
@@ -859,8 +900,8 @@ the workspace. Because they will be public, from the start:
 5. **Base components**: the kit list (button, card, field, …) styled from tokens, web and native.
    Done: all 18 of mihawk-design's kit components (5a–5d).
    Then: components in the Studio (show, edit, effects on components): done.
-6. **The remaining effects** from §3.2, one at a time: Voice glow and ring (done), Reveal
-   loader (done), Screen wave.
+6. **The remaining effects** from §3.2, one at a time: Voice glow and ring, Reveal
+   loader and Screen wave: done.
 7. **First public release** of the `@mihawksolutions/*` packages on npm.
 8. **Connection plan** (§8): write the plan for merging into mihawk-design.
 

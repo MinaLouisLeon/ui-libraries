@@ -233,6 +233,19 @@ describe("State bar and playback", () => {
     expect(onLookChange).not.toHaveBeenCalled();
   });
 
+  it("plays the screen wave from the sample screen's button", async () => {
+    const { onLookChange } = await renderStudio("screen-wave");
+    const stage = within(screen.getByTestId("stage"));
+    const layer = () =>
+      screen.getByTestId("stage").querySelector('[data-mihawk-layer="screen-wave"]');
+    expect(layer()).toBeNull();
+    fireEvent.click(stage.getByRole("button", { name: "Open" }));
+    expect(layer()).not.toBeNull();
+    await waitFor(() => expect(stage.getByText("Message")).toBeTruthy(), { timeout: 3000 });
+    await waitFor(() => expect(layer()).toBeNull(), { timeout: 3000 });
+    expect(onLookChange).not.toHaveBeenCalled();
+  });
+
   it("applies stage options", async () => {
     await renderStudio("material-surface");
     const stage = screen.getByTestId("stage");
