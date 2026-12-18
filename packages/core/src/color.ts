@@ -34,3 +34,36 @@ export function withAlpha(color: string, alpha: number): string {
   const a = Math.round(Math.min(1, Math.max(0, rgba[3] * alpha)) * 1000) / 1000;
   return `rgba(${rgba[0]}, ${rgba[1]}, ${rgba[2]}, ${a})`;
 }
+
+/**
+ * A weighted mix of raw colours, with opacity multiplied by `alpha`, as "rgba(…)".
+ * Weights don't need to add up to 1. If any colour isn't hex, the heaviest colour is used as is.
+ */
+export function mixColors(
+  colors: readonly string[],
+  weights: readonly number[],
+  alpha: number,
+): string {
+  "worklet";
+  let total = 0;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let a = 0;
+  let heaviest = 0;
+  for (let i = 0; i < colors.length; i++) {
+    const w = Math.max(0, weights[i] ?? 0);
+    if (w > (weights[heaviest] ?? 0)) heaviest = i;
+    if (w === 0) continue;
+    const rgba = parseHex(colors[i] ?? "");
+    if (!rgba) return withAlpha(colors[heaviest] ?? colors[i] ?? "transparent", alpha);
+    r += rgba[0] * w;
+    g += rgba[1] * w;
+    b += rgba[2] * w;
+    a += rgba[3] * w;
+    total += w;
+  }
+  if (total === 0) return "rgba(0, 0, 0, 0)";
+  const out = Math.round(Math.min(1, Math.max(0, (a / total) * alpha)) * 1000) / 1000;
+  return `rgba(${Math.round(r / total)}, ${Math.round(g / total)}, ${Math.round(b / total)}, ${out})`;
+}

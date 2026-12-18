@@ -136,6 +136,28 @@ import it later.
   - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
   - The Skia-on-web (CanvasKit) preview check from §3.2 is put off to the Studio editor (step 3).
 
+**Thinking indicator** (step 2b):
+- A group of dots (5–12) with six states:
+  - idle: a dim breathing ring
+  - thinking: a turning ring with a wave
+  - searching: a sweeping head with a trail
+  - writing: a bouncing line
+  - done: a check mark, in `doneColor`
+  - error: an exclamation mark, in `errorColor`. An X was tried first, but with an even number of
+    dots its centre became a small square and didn't read clearly.
+- Changing state moves each dot from its place in the old state to its place in the new one
+  (`transition` ms, eased). Both poses keep animating while they blend.
+- Decisions:
+  - With `time` set, the indicator shows that frame of the current state with no morph, so
+    screenshots are exact.
+  - Paused in the middle of a morph, it holds the in-between frame.
+  - Interrupting a morph starts the new one from whichever state was more visible.
+- The poses are pure maths in `core` (`thinkingPose`, `thinkingFrame`). Web draws on a `<canvas>`
+  at the device pixel ratio. Native draws a Skia picture on the UI thread.
+- Accessibility: both expose the state as a status label ("Thinking", "Done", …), which can be
+  changed with `label`.
+- The native version is typechecked and bundled, but not yet run on a phone.
+
 ## 4. The "look" format: the contract between everything
 
 A **look** is the Studio's saved output: a JSON file that says how components look and move.
