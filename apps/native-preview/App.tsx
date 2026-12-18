@@ -2,11 +2,18 @@ import { MATERIALS, THINKING_STATES } from "@mihawksolutions/core";
 import {
   Button,
   Card,
+  Checkbox,
+  Chip,
   EdgeLight,
+  IconButton,
   LiquidGroup,
   LiquidItem,
   MaterialSurface,
   MihawkThemeProvider,
+  Radio,
+  RadioGroup,
+  SearchField,
+  Switch,
   TextField,
   ThinkingIndicator,
 } from "@mihawksolutions/native";
@@ -69,6 +76,28 @@ function BaseDemo() {
           keyboardType="email-address"
         />
         <TextField label="Disabled" value="Can't change this" disabled />
+        <SearchField />
+        <View style={styles.wrap}>
+          <IconButton label="Add" />
+          <IconButton label="Add" kind="filled" />
+          <IconButton label="Add" kind="filled" disabled />
+          <Chip label="Chip" />
+          <Chip label="Selected" defaultSelected />
+          <Chip label="Disabled" disabled />
+        </View>
+        <View style={styles.wrap}>
+          <Checkbox label="Remember me" />
+          <Checkbox label="On" defaultChecked />
+          <Checkbox label="Disabled" disabled />
+        </View>
+        <RadioGroup label="Size" defaultValue="m" style={styles.wrap}>
+          <Radio value="s" label="Small" />
+          <Radio value="m" label="Medium" />
+          <Radio value="l" label="Large" disabled />
+        </RadioGroup>
+        <Switch label="Wi-Fi" defaultChecked />
+        <Switch label="Bluetooth" />
+        <Switch label="Disabled" disabled />
       </View>
     </MihawkThemeProvider>
   );

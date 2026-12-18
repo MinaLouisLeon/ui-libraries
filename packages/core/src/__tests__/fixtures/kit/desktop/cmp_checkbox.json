@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_checkbox",
+  "name": "Checkbox",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Label"
+    }
+  },
+  "variants": {
+    "checked": ["off", "on"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Checkbox",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "c_box",
+        "type": "frame",
+        "name": "Box",
+        "size": {
+          "width": 20,
+          "height": 20
+        },
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "align": "center",
+          "justify": "center"
+        },
+        "style": {
+          "fill": "$color.clear",
+          "border": {
+            "width": 2,
+            "color": "$color.textMuted"
+          },
+          "radius": "$radius.sm"
+        },
+        "children": [
+          {
+            "id": "c_check",
+            "type": "icon",
+            "icon": "lucide:check",
+            "color": "$color.onPrimary",
+            "visible": false,
+            "size": 16
+          }
+        ]
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "style": {
+          "color": "$color.text",
+          "typography": "$typography.body.md"
+        },
+        "bind": {
+          "text": "label"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_box": {
+          "style": {
+            "fill": "$color.primary",
+            "border": {
+              "width": 2,
+              "color": "$color.primary"
+            }
+          }
+        },
+        "c_check": {
+          "visible": true
+        }
+      }
+    }
+  ]
+}

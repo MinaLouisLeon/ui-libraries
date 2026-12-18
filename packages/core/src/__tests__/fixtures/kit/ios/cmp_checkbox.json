@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_checkbox",
+  "name": "Checkbox",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Label"
+    }
+  },
+  "variants": {
+    "checked": ["off", "on"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_box": {
+          "style": {
+            "fill": "$color.primary",
+            "border": {
+              "width": 2,
+              "color": "$color.primary"
+            }
+          }
+        },
+        "c_check": {
+          "visible": true
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Checkbox",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "c_box",
+        "type": "frame",
+        "name": "Box",
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "align": "center",
+          "justify": "center"
+        },
+        "size": {
+          "width": 20,
+          "height": 20
+        },
+        "style": {
+          "fill": "$color.clear",
+          "radius": "$radius.sm",
+          "border": {
+            "width": 2,
+            "color": "$color.textMuted"
+          }
+        },
+        "children": [
+          {
+            "id": "c_check",
+            "type": "icon",
+            "icon": "lucide:check",
+            "size": 16,
+            "color": "$color.onPrimary",
+            "visible": false
+          }
+        ]
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
+}

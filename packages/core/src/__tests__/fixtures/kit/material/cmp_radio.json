@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_radio",
+  "name": "Radio",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Label"
+    }
+  },
+  "variants": {
+    "checked": ["off", "on"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_outer": {
+          "style": {
+            "border": {
+              "width": 2,
+              "color": "$color.primary"
+            }
+          }
+        },
+        "c_dot": {
+          "visible": true
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Radio",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "c_outer",
+        "type": "frame",
+        "name": "Ring",
+        "layout": {
+          "mode": "stack",
+          "direction": "row",
+          "align": "center",
+          "justify": "center"
+        },
+        "size": {
+          "width": 20,
+          "height": 20
+        },
+        "style": {
+          "fill": "$color.clear",
+          "radius": "$radius.full",
+          "border": {
+            "width": 2,
+            "color": "$color.textMuted"
+          }
+        },
+        "children": [
+          {
+            "id": "c_dot",
+            "type": "frame",
+            "name": "Dot",
+            "visible": false,
+            "size": {
+              "width": 10,
+              "height": 10
+            },
+            "style": {
+              "fill": "$color.primary",
+              "radius": "$radius.full"
+            }
+          }
+        ]
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
+}

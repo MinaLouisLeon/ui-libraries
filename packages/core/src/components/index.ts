@@ -4,3 +4,8 @@ export { KIT_TOKENS } from "./kitTokens";
 export * from "./button";
 export * from "./card";
 export * from "./textField";
+export * from "./icons";
+export * from "./iconButton";
+export * from "./searchField";
+export * from "./toggles";
+export * from "./chip";

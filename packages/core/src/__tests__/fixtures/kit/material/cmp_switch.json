@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_switch",
+  "name": "Switch",
+  "props": {
+    "label": {
+      "type": "string",
+      "optional": true
+    }
+  },
+  "variants": {
+    "checked": ["off", "on"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "checked": "on"
+      },
+      "overrides": {
+        "c_track": {
+          "style": {
+            "fill": "$color.primary"
+          }
+        },
+        "c_knob": {
+          "x": 22,
+          "style": {
+            "fill": "$color.onPrimary"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Switch",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.sm",
+      "align": "center"
+    },
+    "children": [
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Label",
+        "bind": {
+          "text": "label"
+        },
+        "size": {
+          "width": "fill"
+        },
+        "style": {
+          "typography": "$typography.body.md",
+          "color": "$color.text"
+        }
+      },
+      {
+        "id": "c_track",
+        "type": "frame",
+        "name": "Track",
+        "layout": {
+          "mode": "free"
+        },
+        "size": {
+          "width": 52,
+          "height": 32
+        },
+        "style": {
+          "fill": "$color.surfaceVariant",
+          "radius": "$radius.full"
+        },
+        "children": [
+          {
+            "id": "c_knob",
+            "type": "frame",
+            "name": "Knob",
+            "position": "absolute",
+            "x": 2,
+            "y": 2,
+            "size": {
+              "width": 28,
+              "height": 28
+            },
+            "style": {
+              "fill": "$color.surface",
+              "radius": "$radius.full",
+              "shadow": "$shadow.card"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

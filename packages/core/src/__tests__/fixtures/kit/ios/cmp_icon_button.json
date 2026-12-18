@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_icon_button",
+  "name": "Icon button",
+  "props": {
+    "icon": {
+      "type": "icon",
+      "default": "lucide:plus"
+    }
+  },
+  "variants": {
+    "kind": ["standard", "filled"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "kind": "filled"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primary"
+          }
+        },
+        "c_icon": {
+          "color": "$color.onPrimary"
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Icon button",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "align": "center",
+      "justify": "center"
+    },
+    "size": {
+      "width": 50,
+      "height": 50
+    },
+    "style": {
+      "fill": "$color.clear",
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:plus",
+        "size": 22,
+        "color": "$color.text",
+        "bind": {
+          "icon": "icon"
+        }
+      }
+    ]
+  }
+}

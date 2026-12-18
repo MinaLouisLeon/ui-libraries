@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 6,
+  "id": "cmp_chip",
+  "name": "Chip",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Chip"
+    },
+    "icon": {
+      "type": "icon",
+      "optional": true
+    }
+  },
+  "variants": {
+    "selected": ["off", "on"]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "selected": "on"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primaryContainer",
+            "border": {
+              "width": 1,
+              "color": "$color.primaryContainer"
+            }
+          }
+        },
+        "c_icon": {
+          "color": "$color.primary"
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    }
+  ],
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Chip",
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.xs",
+      "align": "center",
+      "padding": [0, "$spacing.md", 0, "$spacing.md"]
+    },
+    "size": {
+      "width": "hug",
+      "height": 32
+    },
+    "style": {
+      "fill": "$color.clear",
+      "radius": "$radius.sm",
+      "border": {
+        "width": 1,
+        "color": "$color.border"
+      }
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "material:check",
+        "size": 18,
+        "color": "$color.textMuted",
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Chip",
+        "bind": {
+          "text": "label"
+        },
+        "style": {
+          "typography": "$typography.label.md",
+          "color": "$color.text"
+        }
+      }
+    ]
+  }
+}

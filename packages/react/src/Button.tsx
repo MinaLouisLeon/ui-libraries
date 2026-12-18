@@ -1,8 +1,8 @@
 import type { ButtonOptions } from "@mihawksolutions/core";
-import { button, buttonVariant, resolveColor, resolveComponent } from "@mihawksolutions/core";
+import { button, buttonVariant, resolveComponent } from "@mihawksolutions/core";
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
-import { useState } from "react";
-import { partCss, tint } from "./partStyle";
+import { useInteraction } from "./interaction";
+import { partCss } from "./partStyle";
 import { useMihawkTheme } from "./theme";
 
 export type ButtonProps = ButtonOptions &
@@ -42,10 +42,14 @@ export function Button({
     mode,
     kit,
   );
-  const [hovered, setHovered] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const [focusRing, setFocusRing] = useState(false);
-  const labelColor = parts.label.color ?? "currentColor";
+  const { handlers, feedback } = useInteraction<HTMLButtonElement>({
+    onFocus,
+    onBlur,
+    onPointerEnter,
+    onPointerLeave,
+    onPointerDown,
+    onPointerUp,
+  });
 
   const root: CSSProperties = {
     boxSizing: "border-box",
@@ -58,69 +62,54 @@ export function Button({
     whiteSpace: "nowrap",
     cursor: disabled ? "default" : "pointer",
     ...partCss(parts.root),
-    ...(!disabled && (pressed || hovered)
-      ? { backgroundImage: tint(labelColor, pressed ? 16 : 8) }
-      : {}),
-    ...(focusRing
-      ? {
-          outline: `2px solid ${resolveColor("$color.primary", tokens, mode)}`,
-          outlineOffset: 2,
-        }
-      : { outline: "none" }),
+    ...feedback(parts.label.color ?? "currentColor", disabled, tokens, mode),
     ...style,
   };
 
   return (
     <button
       {...rest}
+      {...handlers}
       type={type}
       disabled={disabled}
       data-mihawk-component="button"
       style={root}
-      onFocus={(event) => {
-        setFocusRing(event.currentTarget.matches(":focus-visible"));
-        onFocus?.(event);
-      }}
-      onBlur={(event) => {
-        setFocusRing(false);
-        onBlur?.(event);
-      }}
-      onPointerEnter={(event) => {
-        setHovered(true);
-        onPointerEnter?.(event);
-      }}
-      onPointerLeave={(event) => {
-        setHovered(false);
-        setPressed(false);
-        onPointerLeave?.(event);
-      }}
-      onPointerDown={(event) => {
-        setPressed(true);
-        onPointerDown?.(event);
-      }}
-      onPointerUp={(event) => {
-        setPressed(false);
-        onPointerUp?.(event);
-      }}
     >
       {icon !== undefined && (
-        <span
-          aria-hidden
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            width: parts.icon.iconSize,
-            height: parts.icon.iconSize,
-            fontSize: parts.icon.iconSize,
-            color: parts.icon.color,
-          }}
-        >
+        <IconSlot size={parts.icon.iconSize} color={parts.icon.color}>
           {icon}
-        </span>
+        </IconSlot>
       )}
       <span style={partCss(parts.label)}>{children ?? label}</span>
     </button>
+  );
+}
+
+/** An app-supplied icon, sized and coloured like the kit's icon node. */
+export function IconSlot({
+  size,
+  color,
+  children,
+}: {
+  size: number | undefined;
+  color: string | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0,
+        width: size,
+        height: size,
+        fontSize: size,
+        color,
+      }}
+    >
+      {children}
+    </span>
   );
 }

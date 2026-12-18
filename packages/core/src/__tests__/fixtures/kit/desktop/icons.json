@@ -1,0 +1,20 @@
+{
+  "back": "lucide:arrow-left",
+  "chevron": "lucide:chevron-right",
+  "search": "lucide:search",
+  "check": "lucide:check",
+  "close": "lucide:x",
+  "add": "lucide:plus",
+  "more": "lucide:ellipsis-vertical",
+  "home": "lucide:house",
+  "explore": "lucide:compass",
+  "person": "lucide:user",
+  "settings": "lucide:settings",
+  "bell": "lucide:bell",
+  "info": "lucide:info",
+  "success": "lucide:circle-check",
+  "error": "lucide:circle-alert",
+  "star": "lucide:star",
+  "folder": "lucide:folder",
+  "users": "lucide:users"
+}

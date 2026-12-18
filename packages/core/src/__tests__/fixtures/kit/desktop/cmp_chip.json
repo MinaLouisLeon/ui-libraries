@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 5,
+  "id": "cmp_chip",
+  "name": "Chip",
+  "props": {
+    "label": {
+      "type": "string",
+      "default": "Chip"
+    },
+    "icon": {
+      "type": "icon",
+      "optional": true
+    }
+  },
+  "variants": {
+    "selected": ["off", "on"]
+  },
+  "base": {
+    "id": "c_root",
+    "type": "frame",
+    "name": "Chip",
+    "size": {
+      "width": "hug",
+      "height": 32
+    },
+    "layout": {
+      "mode": "stack",
+      "direction": "row",
+      "gap": "$spacing.xs",
+      "padding": [0, "$spacing.md", 0, "$spacing.md"],
+      "align": "center"
+    },
+    "style": {
+      "fill": "$color.clear",
+      "border": {
+        "width": 1,
+        "color": "$color.border"
+      },
+      "radius": "$radius.full"
+    },
+    "children": [
+      {
+        "id": "c_icon",
+        "type": "icon",
+        "icon": "lucide:check",
+        "color": "$color.textMuted",
+        "size": 18,
+        "bind": {
+          "icon": "icon"
+        }
+      },
+      {
+        "id": "c_label",
+        "type": "text",
+        "text": "Chip",
+        "style": {
+          "color": "$color.text",
+          "typography": "$typography.label.md"
+        },
+        "bind": {
+          "text": "label"
+        }
+      }
+    ]
+  },
+  "variantOverrides": [
+    {
+      "when": {
+        "selected": "on"
+      },
+      "overrides": {
+        "c_root": {
+          "style": {
+            "fill": "$color.primaryContainer",
+            "border": {
+              "width": 1,
+              "color": "$color.primaryContainer"
+            }
+          }
+        },
+        "c_icon": {
+          "color": "$color.primary"
+        },
+        "c_label": {
+          "style": {
+            "color": "$color.primary"
+          }
+        }
+      }
+    }
+  ]
+}
