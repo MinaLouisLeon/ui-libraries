@@ -1,0 +1,159 @@
+import type { ColorMode } from "@mihawksolutions/core";
+import { resolveColor } from "@mihawksolutions/core";
+import type {
+  EdgeLightProps,
+  LiquidGroupProps,
+  MaterialSurfaceProps,
+  ThinkingIndicatorProps,
+} from "@mihawksolutions/react";
+import {
+  EdgeLight,
+  LiquidGroup,
+  LiquidItem,
+  MaterialSurface,
+  ThinkingIndicator,
+  useMihawkTheme,
+} from "@mihawksolutions/react";
+import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState } from "react";
+
+/** What every preview gets: the effect's complete settings plus how to play them. */
+export type PreviewProps = {
+  params: Record<string, unknown>;
+  paused: boolean;
+  /** A fixed frame (scrubbing). Undefined plays live, so morphs and springs show. */
+  time: number | undefined;
+  /** Forces a trigger (hover, focus, press) on, for effects that have one. */
+  engaged: boolean | undefined;
+  /** "tile" in the gallery, "stage" in the editor. */
+  size: "tile" | "stage";
+};
+
+export type Preview = (props: PreviewProps) => ReactNode;
+
+/** `paused` and `time` as component props: `time` left out (not undefined) when playing live. */
+const play = (paused: boolean, time: number | undefined) =>
+  time === undefined ? { paused } : { paused, time };
+
+/** Raw colours from the current theme, for the sample content inside wrapper effects. */
+function useSampleColors() {
+  const { tokens, mode } = useMihawkTheme();
+  const color = (name: string, fallbackMode: ColorMode = mode) =>
+    resolveColor(`$color.${name}`, tokens, fallbackMode);
+  return {
+    surface: color("surface"),
+    text: color("text"),
+    muted: color("textMuted"),
+    onPrimary: color("onPrimary"),
+    border: color("border"),
+  };
+}
+
+function SampleButton({ label, large }: { label: string; large: boolean }) {
+  const colors = useSampleColors();
+  return (
+    <div
+      style={{
+        padding: large ? "16px 32px" : "12px 22px",
+        border: `1px solid ${colors.border}`,
+        borderRadius: 6,
+        background: colors.surface,
+        color: colors.text,
+        font: `500 ${large ? 16 : 14}px/1.2 system-ui, sans-serif`,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {label}
+    </div>
+  );
+}
+
+export const EdgeLightPreview: Preview = ({ params, paused, time, engaged, size }) => (
+  <EdgeLight
+    {...(params as EdgeLightProps)}
+    {...play(paused, time)}
+    {...(engaged === undefined ? {} : { engaged })}
+  >
+    <SampleButton label="Ask anything…" large={size === "stage"} />
+  </EdgeLight>
+);
+
+export const ThinkingPreview: Preview = ({ params, paused, time, size }) => {
+  const setting = params as ThinkingIndicatorProps;
+  // Tiles use a fixed size so the grid stays even; the stage shows the real size setting.
+  return (
+    <ThinkingIndicator
+      {...setting}
+      size={size === "tile" ? 48 : setting.size}
+      {...play(paused, time)}
+    />
+  );
+};
+
+export const MaterialPreview: Preview = ({ params, paused, time }) => {
+  const colors = useSampleColors();
+  const material = (params as MaterialSurfaceProps).material;
+  const text = material === "glass" ? colors.text : "#0F172A";
+  return (
+    <MaterialSurface {...(params as MaterialSurfaceProps)} {...play(paused, time)}>
+      <div
+        style={{
+          width: 180,
+          padding: "16px 18px",
+          color: text,
+          font: "600 15px/1.3 system-ui, sans-serif",
+        }}
+      >
+        Mihawk card
+        <div style={{ font: "400 12px/1.4 system-ui, sans-serif", opacity: 0.7 }}>
+          {material} surface
+        </div>
+      </div>
+    </MaterialSurface>
+  );
+};
+
+/** Flips between two states every `ms` while `on`; for gallery tiles that show a change. */
+function useToggle(on: boolean, ms: number): boolean {
+  const [value, setValue] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const timer = setInterval(() => setValue((v) => !v), ms);
+    return () => clearInterval(timer);
+  }, [on, ms]);
+  return value;
+}
+
+/** A small action menu: three actions spring out of a main button. The tile opens and closes. */
+export const LiquidPreview: Preview = ({ params, paused, time, size }) => {
+  const colors = useSampleColors();
+  const tileOpen = useToggle(size === "tile", 1600);
+  const state =
+    size === "tile" ? (tileOpen ? "open" : "closed") : (params as LiquidGroupProps).state;
+  const label: CSSProperties = { color: colors.onPrimary, font: "600 15px system-ui, sans-serif" };
+  return (
+    <LiquidGroup
+      {...(params as LiquidGroupProps)}
+      state={state}
+      {...play(paused, time)}
+      width={220}
+      height={170}
+    >
+      {[-1, 0, 1].map((i) => (
+        <LiquidItem
+          key={i}
+          x={i * 62}
+          y={-38 + Math.abs(i) * 22}
+          closedY={42}
+          width={46}
+          height={46}
+        >
+          <span style={label}>{i + 2}</span>
+        </LiquidItem>
+      ))}
+      <LiquidItem x={0} y={42} closedY={42} width={60} height={60}>
+        <span style={{ ...label, fontSize: 22 }}>+</span>
+      </LiquidItem>
+    </LiquidGroup>
+  );
+};

@@ -77,7 +77,7 @@ system is proven before the rest are added.
 On React Native every effect is drawn with
 [React Native Skia](https://shopify.github.io/react-native-skia/) and animated with Reanimated.
 Skia also runs on the web (CanvasKit), which can let the Studio preview the native version of an
-effect in the browser. This needs a check in step 2.
+effect in the browser. This check is still open (see Studio editor in §3.4).
 
 ### 3.3 Shape of one component definition
 
@@ -134,7 +134,8 @@ import it later.
     of vitest, and the screenshot matcher types attach to another copy. Vitest still runs them.
 - Not checked yet:
   - The native version is typechecked and bundled (`expo export`), but not yet run on a phone.
-  - The Skia-on-web (CanvasKit) preview check from §3.2 is put off to the Studio editor (step 3).
+  - The Skia-on-web (CanvasKit) preview check from §3.2 was put off to the Studio editor, then
+    again (see Studio editor below).
     CanvasKit already runs in Node tests (see Material surface).
 - Known bug (found in step 2d): `html-to-image` drops the CSS mask that cuts the gradient down to
   a ring, so captures show the whole box filled. `capture.browser.test.tsx` marks it with
@@ -211,6 +212,54 @@ import it later.
   - Browser tests include a reviewed screenshot, and an `html-to-image` capture that keeps the
     bridge between two items.
 - Not checked yet: running on a phone. The native version is typechecked and bundled.
+
+**Studio editor** (step 3):
+- **Gallery**: every registered effect as a live tile with the look's settings, filtered by kind.
+  Tiles show the effect at work (Edge light forced on, Liquid group opening and closing).
+- **Editor**: the effect on a stage, with the state bar and playback below and
+  the inspector on the right.
+- **Inspector**: built from each setting's zod schema, read through zod's JSON Schema output:
+  - a number with limits gives a slider with a number box
+  - a list of choices gives a segmented control (up to 4) or a dropdown
+  - a colour gives the project's colour tokens first, then a custom colour; Edge light's colour
+    can switch to a gradient (type, angle, stops)
+  - a radius gives the radius tokens or a custom number
+  - a yes/no gives a checkbox, a number without limits a number box
+  - any other shape gives a JSON text box, so a new setting always gets a control
+
+  Each value is checked against its setting before it is stored; a refused value shows the
+  setting's own error message (for unions, the clearest one) and is not stored.
+- **Look ops** (`apps/studio/src/looks/ops.ts`): every change goes through it, as planned in
+  §5.3. Settings are stored in `components[<effect id>].presets.default.params`, only where they
+  differ from the defaults; empty presets and components are removed. A test checks that the
+  result passes `validateLook`, so step 4 can save it as it is. The Studio reports every change
+  through `onLookChange` and starts from `initialLook`, for the step 4 `api` and mihawk-design.
+- Decisions:
+  - **States are previewed, not stored.** The app decides an effect's state at run time, so
+    `state` is left out of the inspector and the state bar only changes the preview. Edge light's
+    trigger is previewed the same way: Real (follow pointer and focus), On or Off.
+  - **Playback:** Play shows the effect live, so morphs and springs show. Pause holds the frame.
+    The time slider shows a fixed `time`; this scrubs the looping motion, not a morph or spring,
+    which `time` skips by design (§2).
+  - **Speed and reduced motion are a preview-only provider.** `MihawkMotionProvider`
+    (`@mihawksolutions/react`) scales the clock every web component runs on, so 0.25× also slows
+    morphs and springs, and it can force reduced motion for the components below it. It never
+    changes a setting. React Native doesn't have it yet; the Studio is web-only for now.
+  - **Stage options:** light or dark mode, plain, grid or busy background (busy shows how glass
+    holds up), width (fill, tablet 768, phone 390), right-to-left, and placing the effect alone,
+    in a card or in a form.
+  - **The Studio never touches the page URL.** It keeps the open effect itself, or a host controls
+    it (`openEffect` + `onOpenEffect`). Only the standalone app (`StandaloneStudio.tsx`) keeps it in the URL
+    hash (`#/effect/<id>`), so inside mihawk-design the host keeps its own routing.
+  - The Studio's own styles stay inside `.mihawk-studio` with the `ms:` prefix; buttons and form
+    controls are reset there, not globally.
+- Checks: unit tests for field detection and look ops (including a made-up effect whose new
+  settings still get controls), and a `studio-browser` Vitest project that runs the Studio in
+  Chromium: gallery and filter, every setting has a control, edits and resets reach the look,
+  bad values are refused, gradients, states, triggers, pause/scrub/play and stage options.
+- **Not done: the Skia-on-web check.** Previewing the native components in the Studio needs
+  react-native-web, Reanimated and Skia's CanvasKit loader on the web, and a Babel pass for the
+  worklets plugin, which the current Vite setup doesn't have. That is a build change of its own. CanvasKit itself already runs in the core tests. Where it goes in the build order is still to be decided.
 
 ## 4. The "look" format: the contract between everything
 

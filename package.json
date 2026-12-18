@@ -17,8 +17,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "bun run --filter '*' typecheck",
-    "test:browser": "vitest run --project browser",
-    "test:browser:update": "vitest run --project browser --update",
+    "test:browser": "vitest run --project browser --project studio-browser",
+    "test:browser:update": "vitest run --project browser --project studio-browser --update",
     "test:all": "vitest run"
   },
   "devDependencies": {
