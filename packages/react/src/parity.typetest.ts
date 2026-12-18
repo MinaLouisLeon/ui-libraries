@@ -2,19 +2,26 @@
 // Not exported; checked by `bun run typecheck`.
 import type {
   ImplementsEffect,
+  LiquidItemGeometry,
   edgeLight,
+  liquidGroup,
   materialSurface,
   thinkingIndicator,
 } from "@mihawksolutions/core";
 import type { ComponentProps } from "react";
 import type { EdgeLight } from "./EdgeLight";
+import type { LiquidGroup, LiquidItem } from "./LiquidGroup";
 import type { MaterialSurface } from "./MaterialSurface";
 import type { ThinkingIndicator } from "./ThinkingIndicator";
 
 type Assert<T extends true> = T;
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
 export type Parity = [
   Assert<ImplementsEffect<typeof edgeLight, ComponentProps<typeof EdgeLight>>>,
   Assert<ImplementsEffect<typeof thinkingIndicator, ComponentProps<typeof ThinkingIndicator>>>,
   Assert<ImplementsEffect<typeof materialSurface, ComponentProps<typeof MaterialSurface>>>,
+  Assert<ImplementsEffect<typeof liquidGroup, ComponentProps<typeof LiquidGroup>>>,
+  // Item geometry isn't an effect setting, but both platforms' LiquidItem take exactly this.
+  Assert<Same<Omit<ComponentProps<typeof LiquidItem>, "children">, LiquidItemGeometry>>,
 ];

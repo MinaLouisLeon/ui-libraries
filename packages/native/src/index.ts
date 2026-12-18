@@ -1,5 +1,7 @@
 export { EdgeLight } from "./EdgeLight";
 export type { EdgeLightProps } from "./EdgeLight";
+export { LiquidGroup, LiquidItem } from "./LiquidGroup";
+export type { LiquidGroupProps, LiquidItemProps } from "./LiquidGroup";
 export { MaterialSurface } from "./MaterialSurface";
 export type { MaterialSurfaceProps } from "./MaterialSurface";
 export { ThinkingIndicator } from "./ThinkingIndicator";
