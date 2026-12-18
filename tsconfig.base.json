@@ -3,6 +3,8 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    // Inside this repo, @mihawksolutions/* packages resolve to their source (see package exports).
+    "customConditions": ["mihawk-source"],
     "jsx": "react-jsx",
 
     "strict": true,

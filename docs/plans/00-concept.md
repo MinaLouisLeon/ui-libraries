@@ -902,13 +902,20 @@ the workspace. Because they will be public, from the start:
    Then: components in the Studio (show, edit, effects on components): done.
 6. **The remaining effects** from §3.2, one at a time: Voice glow and ring, Reveal
    loader and Screen wave: done.
-7. **First public release** of the `@mihawksolutions/*` packages on npm.
-8. **Connection plan** (§8): write the plan for merging into mihawk-design.
+7. **First public release** of the `@mihawksolutions/*` packages on npm, version 0.1.0, and the
+   standalone Studio on Vercel. Release prep is done: the packages build to `dist/` (ESM and
+   typings), are packed and checked in an app outside the repo, and the steps are in
+   `docs/releasing.md`. Publishing itself is done by hand.
+8. **More components** after the release, until the set is complete.
+9. **Merge into mihawk-design** (§8), only once the component set is complete (decided
+   2026-12-19): the Studio inside the desktop app, the "Open native view" Tauri window (§3.4,
+   "Skia on the web") and the choice between options A–C.
 
 ## 8. Connecting to mihawk-design (later)
 
-**Decided:** the Studio will be merged into mihawk-design (option D). How components and looks are
-used inside projects (options A–C) is decided later (put off again after step 5). Each option builds on the definitions
+**Decided:** the Studio will be merged into mihawk-design (option D), after the first release and
+after the component set is complete (step 9, decided 2026-12-19). How components and looks are
+used inside projects (options A–C) is decided then. Each option builds on the definitions
 in `core` and the look format.
 
 | Option | How it works | Changes in mihawk-design |

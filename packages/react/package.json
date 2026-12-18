@@ -1,20 +1,43 @@
 {
   "name": "@mihawksolutions/react",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Mihawk UI for React (web): animated, token-driven components.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MinaLouisLeon/ui-libraries.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/MinaLouisLeon/ui-libraries/tree/main/packages/react#readme",
+  "bugs": "https://github.com/MinaLouisLeon/ui-libraries/issues",
   "type": "module",
   "sideEffects": false,
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "mihawk-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
+    "dist",
     "src",
+    "!src/**/__tests__",
+    "!src/**/__screenshots__",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/**/*.typetest.ts",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p ."
+    "build": "tsdown",
+    "prepublishOnly": "tsdown",
+    "typecheck": "tsc --noEmit -p .",
+    "pack": "bun pm pack --destination ../../.packs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -26,10 +49,13 @@
     "react-dom": "^19.3.1"
   },
   "dependencies": {
-    "@mihawksolutions/core": "workspace:*"
+    "@mihawksolutions/core": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

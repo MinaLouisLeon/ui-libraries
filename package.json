@@ -11,6 +11,8 @@
   "scripts": {
     "dev": "bun run --filter @mihawksolutions/studio dev",
     "build": "bun run --filter '*' build",
+    "build:packages": "bun run --filter './packages/*' build",
+    "pack:packages": "bun run build:packages && bun run --filter './packages/*' pack",
     "test": "vitest run --project core --project studio",
     "test:watch": "vitest --project core --project studio",
     "lint": "eslint .",
@@ -34,6 +36,7 @@
     "globals": "^17.14.0",
     "playwright": "^1.65.1",
     "prettier": "^3.10.1",
+    "tsdown": "^0.23.10",
     "typescript": "~6.0",
     "typescript-eslint": "^8.73.0",
     "vitest": "^5.1.1"
